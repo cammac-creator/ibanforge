@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-18",
+ "generated_at": "2026-11-30",
  "source": "ISO 13616 registry (lengths, layouts, examples) + the IBANforge validate route",
  "count": 89,
  "countries": {
@@ -5159,12 +5159,21 @@
      "code": "XK",
      "name": "Kosovo"
     },
-    "bic": null,
+    "bic": {
+     "code": "NLPRXKPR",
+     "bic8": "NLPRXKPR",
+     "bank_name": "Banka e Re e Kosovës (merged into NLB Prishtina)",
+     "city": "Pristina",
+     "source": "IBANforge curated bank-code map",
+     "as_of": "2026-11",
+     "basis": "curated_map",
+     "authoritative": false,
+     "lei": "485100004FEO5ULFDP03"
+    },
     "bank_code_check": {
      "value": "12",
-     "status": "not_in_register",
-     "reason": "absent_from_reference_data",
-     "match": null,
+     "status": "verified",
+     "match": "register",
      "register": "IBANforge composite bank-code map (assembled from BIC directories, not a national bank-code register)",
      "authoritative": false,
      "as_of": "2026-11"
@@ -5173,7 +5182,11 @@
      "member": false,
      "vop_required": false
     },
-    "issuer": null,
+    "issuer": {
+     "type": "bank",
+     "name": "Banka e Re e Kosovës (merged into NLB Prishtina)",
+     "classification": "default"
+    },
     "risk_indicators": {
      "country_risk": "standard",
      "sepa_reachable": false,
