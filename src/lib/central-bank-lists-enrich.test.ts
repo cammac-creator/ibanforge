@@ -21,13 +21,23 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
  */
 const { fixture, ibanFor } = await vi.hoisted(async () => {
   const m = await import('../test-support/restricted-fixtures.js');
+  const { restrictedTable } = await import('./restricted-family.js');
+  const { createRequire } = await import('node:module');
+  const require = createRequire(import.meta.url);
+  const Db = require('better-sqlite3');
   const installed = m.installRestrictedFixture();
+  const db = new Db(installed.bicPath);
+  for (const sql of restrictedTable('bic', 'curated_bank_codes').ddl) db.prepare(sql).run();
+  db.close();
   return { fixture: installed, ibanFor: m.ibanFor };
 });
 afterAll(() => fixture.restore());
 
 const { validateIBAN } = await import('./iban.js');
 const { enrichResult, registerCoverage, servedRegisterCoverage } = await import('./enrich.js');
+const { buildComplianceResponse } = await import('./compliance-response.js');
+const { auditTable } = await import('./audit-file.js');
+const { resetStatements } = await import('./bic-lookup.js');
 const { nationalRegisterIsExhaustive, normaliseCode, resetNationalRegisterStatements } =
   await import('./national-registers.js');
 const { centralBankListRegisterName } = await import('./central-bank-list-credit.js');
@@ -62,7 +72,7 @@ function loadLists(): void {
   );
   insert.run('KZ', '801', 'Alpha Bank inventée', 'ZZALKZKA', KZ_SOURCE, '2026-11-30');
   insert.run('KZ', '802', 'Beta Bank inventée', null, KZ_SOURCE, '2026-11-30');
-  insert.run('GE', 'ZB', 'Gamma Bank inventée', 'ZZGAGE22', GE_SOURCE, '2025-06-19');
+  insert.run('GE', 'YB', 'Gamma Bank inventée', 'ZZGAGE22', GE_SOURCE, '2025-06-19');
   insert.run('MD', 'ZA', 'Delta Banque inventée', null, MD_SOURCE, '2026-11-30');
   insert.run('UA', '990001', 'Epsilon Bank inventée', null, UA_SOURCE, '2026-11-30');
   // Un code que la carte publique porte (clé UA:305299) : la liste le nomme, la clé reste.
@@ -90,7 +100,7 @@ describe('KZ, GE, MD, UA: the central bank lists, partial and private', () => {
     unloadLists();
     for (const [name, iban] of Object.entries({
       kz: kz('801'),
-      ge: ge('ZB'),
+      ge: ge('YB'),
       md: md('ZA'),
       ua: ua('990001'),
     })) {
@@ -130,15 +140,15 @@ describe('KZ, GE, MD, UA: the central bank lists, partial and private', () => {
   });
 
   it('a Georgian code made of LETTERS is read, dated by its edition', () => {
-    expect(normaliseCode('GE', 'ZB')).toBe('ZB');
-    expect(normaliseCode('GE', 'zb')).toBeNull();
-    expect(normaliseCode('GE', 'ZBX')).toBeNull();
+    expect(normaliseCode('GE', 'YB')).toBe('YB');
+    expect(normaliseCode('GE', 'yb')).toBeNull();
+    expect(normaliseCode('GE', 'YBX')).toBeNull();
     expect(normaliseCode('MD', 'Z1')).toBe('Z1');
     expect(normaliseCode('KZ', '5')).toBe('005');
     expect(normaliseCode('UA', '990001')).toBe('990001');
-    const r = check(ge('ZB'));
+    const r = check(ge('YB'));
     expect(r.bank_code_check).toMatchObject({
-      value: 'ZB',
+      value: 'YB',
       status: 'verified',
       authoritative: false,
       as_of: '2025-06',
@@ -167,7 +177,7 @@ describe('KZ, GE, MD, UA: the central bank lists, partial and private', () => {
   it('a code the lists do not hold keeps the answer it had, never `not_allocated`', () => {
     for (const [name, iban] of Object.entries({
       kz: kz('803'),
-      ge: ge('ZC'),
+      ge: ge('YC'),
       md: md('ZB'),
       ua: ua('990003'),
     })) {
@@ -219,6 +229,67 @@ describe('KZ, GE, MD, UA: the central bank lists, partial and private', () => {
     expect(r.bank_code_holder).toBe('inferred');
   });
 
+  // Kazakhstan, Géorgie, Moldavie : comme la Turquie (src/lib/tr-enrich.test.ts), un code que la
+  // liste nomme SANS BIC garde le plancher `bank_code_data_unavailable` tant qu'aucune clé du
+  // pays n'est servie (la liste répond seule) ; il le perd quand les clés sont servies. Un code
+  // listé AVEC un BIC est criblé comme les autres : le plancher ne le concerne pas.
+  it('on the compliance check, a code named with no BIC keeps the floor while no map key is served', () => {
+    unloadLists();
+    loadLists();
+    const seen = () => ({
+      kzNoBic: buildComplianceResponse(kz('802')).compliance,
+      mdNoBic: buildComplianceResponse(md('ZA')).compliance,
+      geWithBic: buildComplianceResponse(ge('YB')).compliance,
+    });
+    const alone = seen();
+    for (const name of ['kzNoBic', 'mdNoBic'] as const) {
+      expect(alone[name].flags, name).toContain('bank_code_data_unavailable');
+      expect(alone[name].flags, name).not.toContain('bank_code_unverified');
+      expect(alone[name].risk_score, name).toBeGreaterThanOrEqual(50);
+    }
+    expect(alone.geWithBic.flags).not.toContain('bank_code_data_unavailable');
+    // Les clés compilées de chaque pays sont servies (un code que la liste ne nomme pas) :
+    // la liste n'est plus seule, le plancher tombe pour les codes qu'elle nomme sans BIC.
+    const db = new Database(fixture.bicPath);
+    const key = db.prepare(
+      "INSERT INTO curated_bank_codes (country, code, bic, source, as_of) VALUES (?, ?, ?, 'Remplissage', '2026-01-01')",
+    );
+    key.run('KZ', '899', 'XMPZKZ22XXX');
+    key.run('MD', 'Q9', 'XMPZMD22XXX');
+    key.run('GE', 'QZ', 'XMPZGE22XXX');
+    db.close();
+    resetStatements();
+    resetNationalRegisterStatements();
+    const withKeys = seen();
+    for (const name of ['kzNoBic', 'mdNoBic'] as const) {
+      expect(withKeys[name].flags, name).not.toContain('bank_code_data_unavailable');
+      expect(withKeys[name].risk_score ?? 0, name).toBeLessThan(alone[name].risk_score ?? 0);
+    }
+    const cleanup = new Database(fixture.bicPath);
+    cleanup.prepare('DELETE FROM curated_bank_codes').run();
+    cleanup.close();
+    resetStatements();
+    resetNationalRegisterStatements();
+  });
+
+  // L'audit de fichier : la ligne d'un code que la liste nomme porte le crédit daté de la ligne ;
+  // un code absent de la liste garde le nom du pays, et sans la surcouche aucune liste n'est nommée.
+  it('the file audit names a list only when it is loaded, with the dated credit for a listed code', () => {
+    const rows = [[kz('801')], [kz('803')], [ua('990002')]];
+    unloadLists();
+    for (const row of auditTable(['IBAN'], rows).rows) {
+      expect(row.register_basis, row.iban_input).toBe('none');
+      expect(row.register, row.iban_input).toBeNull();
+    }
+    loadLists();
+    const [listed, unlisted, retired] = auditTable(['IBAN'], rows).rows;
+    expect(listed.register_basis).toBe('partial');
+    expect(listed.register).toBe(check(kz('801')).bank_code_check?.register);
+    expect(listed.register).toMatch(/read by IBANforge on 2026-11-30/);
+    expect(unlisted.register).toBe(registerCoverage('KZ').register);
+    expect(retired.register).toMatch(/in liquidation/);
+  });
+
   it('the four lists are partial, never authoritative, and a miss is never a refusal', () => {
     for (const cc of ['KZ', 'GE', 'MD', 'UA']) {
       expect(registerCoverage(cc).basis, cc).toBe('partial');
@@ -233,7 +304,7 @@ describe('KZ, GE, MD, UA: the central bank lists, partial and private', () => {
     unloadLists();
     for (const [name, iban] of Object.entries({
       kz: kz('801'),
-      ge: ge('ZB'),
+      ge: ge('YB'),
       md: md('ZA'),
       ua: ua('990001'),
     }))

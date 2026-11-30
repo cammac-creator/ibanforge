@@ -131,6 +131,17 @@ export interface ComplianceResponse extends IBANValidationResult {
   meta: ComplianceMeta;
 }
 
+/**
+ * Les pays dont une liste privée peut nommer un code SANS BIC, alors que les clés de leur
+ * carte composite viennent aussi de la surcouche : la Turquie (18/11/2026), puis le
+ * Kazakhstan, la Géorgie et la Moldavie (30/11/2026, listes de leurs banques centrales, sans BIC
+ * pour la Moldavie et pour un participant kazakh ou géorgien dont le BIC n'est pas celui du
+ * pays). Même règle : tant qu'aucune clé du pays n'est servie, la liste répond SEULE, et rien
+ * ne dit qu'une clé n'aurait pas nommé un autre établissement ; le plancher reste. Un code
+ * listé AVEC un BIC n'est pas concerné : `bic8` n'est pas null, l'établissement est criblé.
+ */
+const LIST_NAMES_CODE_WITHOUT_BIC: ReadonlySet<string> = new Set(['TR', 'KZ', 'GE', 'MD']);
+
 export function buildComplianceResponse(iban: string): ComplianceResponse {
   const result: IBANValidationResult = validateIBAN(iban);
   enrichResult(result);
@@ -168,6 +179,7 @@ export function buildComplianceResponse(iban: string): ComplianceResponse {
   // licence (29/09/2026): the bank axis cannot be screened, and the score is
   // held at elevated rather than left to add up to `low`.
   //
+  // Kazakhstan, Géorgie et Moldavie (30/11/2026) : la même règle que la Turquie ci-dessous.
   // Turquie (18/11/2026) : la liste des participants de la TCMB (membre `register_tr`)
   // nomme un code sans BIC, donc sans criblage de l'établissement. Quand les clés de la
   // TBB (`map_tr`) sont servies, elle ne répond qu'après elles, et le code nommé perd
@@ -184,9 +196,9 @@ export function buildComplianceResponse(iban: string): ComplianceResponse {
     bic8 === null &&
     UNLICENSED_MAP_COUNTRIES.has(countryCode) &&
     (result.bank_code_check?.reason === 'no_reference_data_for_country' ||
-      (countryCode === 'TR' &&
+      (LIST_NAMES_CODE_WITHOUT_BIC.has(countryCode) &&
         result.bank_code_check?.status === 'verified' &&
-        !restoredMapKeysLoaded('TR')));
+        !restoredMapKeysLoaded(countryCode)));
 
   // Russie (28/10/2026) : l'axe banque passe aux listes l'établissement entier, siège
   // et succursales (src/lib/ru-institution.ts). `null` tant que cette lecture n'a pas
