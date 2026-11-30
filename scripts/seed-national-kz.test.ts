@@ -29,7 +29,7 @@ const page = (rows: string[]) =>
 const ROWS = [
   row(1, 'ZZALKZKA', '801', 'АО &quot;Банк Альфа&quot;'),
   row(2, 'ZZBEKZ2X', '802', 'Beta   Bank &amp; Co'),
-  row(3, 'ZZGARUMM', '803', 'г.Москва Межгосударственный Гамма'),
+  row(3, 'ZZGARUMM', '803', 'Участник Гамма'),
   row(4, '', '004', 'Бюджет inventé'),
 ];
 
@@ -57,7 +57,7 @@ describe('parseKazakhstanPage', () => {
     expect(rows.map((r) => [r.n, r.bic, r.code, r.name])).toEqual([
       [1, 'ZZALKZKA', '801', 'АО "Банк Альфа"'],
       [2, 'ZZBEKZ2X', '802', 'Beta Bank & Co'],
-      [3, 'ZZGARUMM', '803', 'г.Москва Межгосударственный Гамма'],
+      [3, 'ZZGARUMM', '803', 'Участник Гамма'],
       [4, '', '004', 'Бюджет inventé'],
     ]);
   });
@@ -94,7 +94,7 @@ describe('buildKazakhstanRegister', () => {
       ['004', 'Бюджет inventé', null, '2026-11-30'],
       ['801', 'АО "Банк Альфа"', 'ZZALKZKA', '2026-11-30'],
       ['802', 'Beta Bank & Co', 'ZZBEKZ2X', '2026-11-30'],
-      ['803', 'г.Москва Межгосударственный Гамма', null, '2026-11-30'],
+      ['803', 'Участник Гамма', null, '2026-11-30'],
     ]);
     expect(entries.every((e) => e.source === KZ_SOURCE)).toBe(true);
     expect(notes).toEqual(['803: published BIC dropped (foreign_bic)']);

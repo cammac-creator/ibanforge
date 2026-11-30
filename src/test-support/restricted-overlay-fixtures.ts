@@ -222,20 +222,20 @@ export function completeRestrictedFamily(bicPath: string, compliancePath: string
         '2026-01-15',
       );
       // Kazakhstan, Géorgie, Moldavie et Ukraine (30/11/2026, listes des banques centrales) :
-      // des codes de la forme de chaque pays, que ni les vraies listes ni les clés de remplissage
-      // de la carte ci-dessous (KZ 9xx, GE `Q?`, MD `Q?`) ne portent ; aucun n'est choisi d'après
+      // des codes de la forme de chaque pays (KZ 3xx, GE `Y?`, MD `Z?`, UA 990xxx), qu'aucune vraie
+      // liste ni aucune clé de remplissage de la carte ci-dessous (KZ 9xx, GE `Q?`, MD `Q?`) ne porte ; aucun n'est choisi d'après
       // une vraie liste. L'Ukraine : MFO 990xxx.
       pad(
         'KZ',
         floorOf('register_kz'),
-        Array.from({ length: 40 }, (_, i) => String(800 + i)),
+        Array.from({ length: 40 }, (_, i) => String(300 + i)),
         'Remplissage',
         '2026-01-15',
       );
       pad(
         'GE',
         floorOf('register_ge'),
-        Array.from({ length: 20 }, (_, i) => `Z${String.fromCharCode(65 + i)}`),
+        Array.from({ length: 20 }, (_, i) => `Y${String.fromCharCode(65 + i)}`),
         'Remplissage',
         '2026-01-15',
       );

@@ -21,8 +21,8 @@
  * ## Le BIC
  *
  * Un BIC n'est gardé que s'il a la forme d'un BIC kazakh (positions 5 et 6 : `KZ`). La liste
- * porte aussi des participants étrangers (par exemple un établissement interétatique de
- * Moscou, BIC `…RUMM`) : leur nom est servi, jamais leur BIC (`bic: null`).
+ * peut porter un participant dont le BIC est celui d'un autre pays : son nom est servi, jamais
+ * son BIC (`bic: null`).
  *
  * ## Le nom
  *

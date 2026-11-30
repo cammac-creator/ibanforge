@@ -19,10 +19,10 @@ import {
  */
 const DATASET = [
   ['Name', 'RTGS Code', 'IBAN Code'],
-  ['National Bank inventée', 'ZZNBGE22', 'ZA'],
-  ['JSC “Alpha Bank ”', 'ZZALGE22', 'ZB'],
-  ['JSC "Beta Bank"', 'ZZBEDE22', 'ZC'],
-  ['Trésor inventé', '', 'ZD'],
+  ['National Bank inventée', 'ZZNBGE22', 'YA'],
+  ['JSC “Alpha Bank ”', 'ZZALGE22', 'YB'],
+  ['JSC "Beta Bank"', 'ZZBEDE22', 'YC'],
+  ['Trésor inventé', '', 'YD'],
 ];
 
 const nextData = (content: Record<string, unknown>, dataset: unknown = DATASET) =>
@@ -61,22 +61,22 @@ describe('parseGeorgiaPage', () => {
 describe('parseGeorgiaDataset', () => {
   it('reads the rows, spaces collapsed', () => {
     expect(parseGeorgiaDataset(DATASET).map((r) => [r.code, r.name, r.rtgs])).toEqual([
-      ['ZA', 'National Bank inventée', 'ZZNBGE22'],
-      ['ZB', 'JSC “Alpha Bank ”', 'ZZALGE22'],
-      ['ZC', 'JSC "Beta Bank"', 'ZZBEDE22'],
-      ['ZD', 'Trésor inventé', ''],
+      ['YA', 'National Bank inventée', 'ZZNBGE22'],
+      ['YB', 'JSC “Alpha Bank ”', 'ZZALGE22'],
+      ['YC', 'JSC "Beta Bank"', 'ZZBEDE22'],
+      ['YD', 'Trésor inventé', ''],
     ]);
   });
   it('refuses a header, a code, a row or a name that is not what it expects', () => {
     expect(() =>
       parseGeorgiaDataset([
         ['Nom', 'BIC', 'Code'],
-        ['a', 'b', 'ZA'],
+        ['a', 'b', 'YA'],
       ]),
     ).toThrow(/header/);
     expect(() => parseGeorgiaDataset([DATASET[0], ['A', 'ZZ', 'z1']])).toThrow(/two-letter/);
     expect(() => parseGeorgiaDataset([DATASET[0], DATASET[1], DATASET[1]])).toThrow(/listed twice/);
-    expect(() => parseGeorgiaDataset([DATASET[0], ['', 'ZZ', 'ZA']])).toThrow(/no name/);
+    expect(() => parseGeorgiaDataset([DATASET[0], ['', 'ZZ', 'YA']])).toThrow(/no name/);
     expect(() => parseGeorgiaDataset([DATASET[0], ['A', 'ZZ']])).toThrow(/three cells/);
     expect(() => parseGeorgiaDataset([DATASET[0]])).toThrow(/no participant/);
   });
@@ -95,13 +95,13 @@ describe('buildGeorgiaRegister and readGeorgiaLive', () => {
   it('serves the IBAN code, the Georgian BIC, dated by the edition', () => {
     const { entries, notes } = buildGeorgiaRegister(parseGeorgiaDataset(DATASET), '2025-06-19');
     expect(entries.map((e) => [e.code, e.bic, e.as_of])).toEqual([
-      ['ZA', 'ZZNBGE22', '2025-06-19'],
-      ['ZB', 'ZZALGE22', '2025-06-19'],
-      ['ZC', null, '2025-06-19'],
-      ['ZD', null, '2025-06-19'],
+      ['YA', 'ZZNBGE22', '2025-06-19'],
+      ['YB', 'ZZALGE22', '2025-06-19'],
+      ['YC', null, '2025-06-19'],
+      ['YD', null, '2025-06-19'],
     ]);
     expect(entries[0].source).toBe(GE_SOURCE);
-    expect(notes).toEqual(['ZC: published BIC dropped (foreign_bic)']);
+    expect(notes).toEqual(['YC: published BIC dropped (foreign_bic)']);
   });
 
   it('reads the page, dates it by the file name, refuses a future edition', async () => {
