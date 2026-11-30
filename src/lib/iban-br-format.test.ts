@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { BBAN_SPECS, checkBBANStructure, getBBANFieldSpec } from './countries.js';
 import { validateIBAN } from './iban.js';
+import { lookupByCountryBank } from './bic-lookup.js';
 
 /** Un IBAN de `country` sur `bban`, clé de contrôle (mod 97) calculée. */
 function ibanOver(country: string, bban: string): string {
@@ -79,5 +80,32 @@ describe('IBAN du Brésil, format du registre SWIFT d’août 2026', () => {
     expect(getBBANFieldSpec('DE', 0, 8)).toBe('8!n');
     expect(checkBBANStructure('BR', 'AB12CD34' + '00001' + '0000012345' + '21').ok).toBe(true);
     expect(checkBBANStructure('BR', '12345678' + '0000X' + '0000012345' + 'C1').ok).toBe(false);
+  });
+
+  it('dit le détail avec les classes du nouveau format, même avec un ISPB alphanumérique', () => {
+    // ISPB alphanumérique, puis une lettre dans l'agence : « 8 chiffres » serait faux pour la banque.
+    const r = validateIBAN(ibanOver('BR', 'AB12CD34' + '0000X' + '0000012345' + 'C1'));
+    expect(r.valid).toBe(false);
+    expect(r.error_detail).toContain('branch code must be 5 digits');
+    expect(r.error_detail).toContain("found 'X' at BBAN position 13");
+    expect(r.error_detail).toContain('8!c5!n10!n1!c1!c');
+    expect(r.error_detail).not.toMatch(/bank code must be 8 digits/);
+    expect(checkBBANStructure('BR', 'AB12CD34' + '00001' + '00000X2345' + 'C1')).toEqual({
+      ok: false,
+      detail: expect.stringContaining('account number must be 10 digits'),
+    });
+  });
+
+  it('range les champs du BBAN dans le même ordre que la bibliothèque', () => {
+    const lib = validateIBAN('DE89370400440532013000');
+    expect(Object.keys(lib.bban ?? {})).toEqual(['bank_code', 'account_number']);
+    const br = validateIBAN(ISPB_ALPHANUMERIQUE);
+    expect(Object.keys(br.bban ?? {})).toEqual(['bank_code', 'account_number', 'branch_code']);
+  });
+
+  it('ne cherche jamais un ISPB comme préfixe de BIC', () => {
+    // Un ISPB alphanumérique inventé qui est aussi le début d'un BIC existant ne reçoit aucun BIC.
+    expect(lookupByCountryBank('BR', 'ITAUBRSP')).toBeNull();
+    expect(lookupByCountryBank('BR', 'AB12CD34')).toBeNull();
   });
 });

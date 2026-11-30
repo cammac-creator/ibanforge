@@ -1,7 +1,7 @@
 import { validate } from 'iban-core';
 import type { IBANValidationResult } from '../types.js';
 import { getSepaInfo } from './countries.js';
-import { BR_BBAN_SPEC, BR_BBAN_SPEC_LEGACY, isBrBban } from './iban-br-format.js';
+import { brStructureDetail, isBrBban } from './iban-br-format.js';
 
 /**
  * Adapter over the open-source library (t23).
@@ -45,8 +45,8 @@ function adaptBrazil<T extends ReturnType<typeof validate>>(result: T): T {
       check_digits: result.iban.slice(2, 4),
       bban: {
         bank_code: bban.slice(0, 8),
-        branch_code: bban.slice(8, 13),
         account_number: bban.slice(13, 23),
+        branch_code: bban.slice(8, 13),
       },
       sepa: getSepaInfo('BR'),
       formatted: result.iban.replace(/(.{4})/g, '$1 ').trim(),
@@ -54,6 +54,6 @@ function adaptBrazil<T extends ReturnType<typeof validate>>(result: T): T {
   }
   return {
     ...result,
-    error_detail: result.error_detail?.replace(BR_BBAN_SPEC_LEGACY, BR_BBAN_SPEC),
+    error_detail: brStructureDetail(bban),
   };
 }

@@ -20,7 +20,7 @@ import {
   getSepaInfo as libGetSepaInfo,
 } from 'iban-core';
 import type { SepaScheme } from 'iban-core';
-import { BR_BBAN_SPEC, brFieldSpec, isBrBban } from './iban-br-format.js';
+import { BR_BBAN_SPEC, brFieldSpec, brStructureDetail, isBrBban } from './iban-br-format.js';
 
 type SepaInfo = ReturnType<typeof libGetSepaInfo>;
 
@@ -114,10 +114,8 @@ export function checkBBANStructure(
   bban: string,
 ): ReturnType<typeof libCheckBBANStructure> {
   if (countryCode === 'BR' && isBrBban(bban)) return { ok: true };
+  if (countryCode === 'BR') return { ok: false, detail: brStructureDetail(bban) };
   const result = libCheckBBANStructure(countryCode, bban);
-  if (countryCode === 'BR' && !result.ok && 'detail' in result && result.detail) {
-    return { ...result, detail: result.detail.replace(LIB_BBAN_SPECS.BR ?? '', BR_BBAN_SPEC) };
-  }
   return result;
 }
 

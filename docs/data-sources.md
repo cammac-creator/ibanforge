@@ -1289,13 +1289,14 @@ même registre de São Tomé que les trois clés retirées ; les clés britanniq
 08/04/2026 dont le BIC existe.
 
 **Clés brésiliennes et kosovares, 30/11/2026, et format de l'IBAN brésilien.** Le contrôle du
-18/11 avait laissé `XK:23` à confronter et n'avait retiré que six clés brésiliennes sur dix ; les
-deux listes officielles ont été relues en entier.
+18/11 avait laissé `XK:23` à confronter et n'avait retiré que six des douze clés brésiliennes ; les six
+restantes (`00000000`, `02038232`, `33646988`, `60701190`, `60746948`, `90400888`) et les clés
+kosovares ont été confrontées aux deux listes officielles, relues en entier.
 
 - **Brésil**, liste des participants du STR de la Banque centrale du Brésil
   (`https://www.bcb.gov.br/content/estabilidadefinanceira/str1/ParticipantesSTR.csv`, licence
   ODbL, lue le 30/11/2026 ; le code de banque de l'IBAN est l'ISPB, les huit premiers caractères du
-  BBAN). Quatre clés touchées, deux gardées (`BR:60701190` Itaú et `BR:90400888` Santander, justes).
+  BBAN). Quatre des six clés touchées (deux corrigées, deux retirées), deux gardées (`BR:60701190` Itaú et `BR:90400888` Santander, justes).
   `BR:00000000` : le STR dit Banco do Brasil, la carte servait `BCBRBRDFXXX` (Banque centrale) :
   corrigée en `BRASBRRJXXX`. `BR:60746948` : le STR dit Banco Bradesco, la carte servait
   `BBVABRSPXXX` (BBVA Brasil) : corrigée en `BBDEBRSPXXX`. `BR:02038232` : le STR dit Banco
