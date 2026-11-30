@@ -1288,6 +1288,42 @@ même registre de São Tomé que les trois clés retirées ; les clés britanniq
 08/04/2026 (tout BIC britannique de l'annuaire, sociétés comprises) ; et le reste du lot du
 08/04/2026 dont le BIC existe.
 
+**Clés brésiliennes et kosovares, 30/11/2026, et format de l'IBAN brésilien.** Le contrôle du
+18/11 avait laissé `XK:23` à confronter et n'avait retiré que six clés brésiliennes sur dix ; les
+deux listes officielles ont été relues en entier.
+
+- **Brésil**, liste des participants du STR de la Banque centrale du Brésil
+  (`https://www.bcb.gov.br/content/estabilidadefinanceira/str1/ParticipantesSTR.csv`, licence
+  ODbL, lue le 30/11/2026 ; le code de banque de l'IBAN est l'ISPB, les huit premiers caractères du
+  BBAN). Quatre clés touchées, deux gardées (`BR:60701190` Itaú et `BR:90400888` Santander, justes).
+  `BR:00000000` : le STR dit Banco do Brasil, la carte servait `BCBRBRDFXXX` (Banque centrale) :
+  corrigée en `BRASBRRJXXX`. `BR:60746948` : le STR dit Banco Bradesco, la carte servait
+  `BBVABRSPXXX` (BBVA Brasil) : corrigée en `BBDEBRSPXXX`. `BR:02038232` : le STR dit Banco
+  Sicoob, la carte servait `DEUTBRSPXXX` (Deutsche Bank) et aucun BIC de Sicoob n'est attesté dans
+  notre annuaire : retirée. `BR:33646988` : absent du STR, servait le BIC de Banco do Brasil sous un
+  autre code : retirée.
+- **Kosovo**, « Structure of Kosovo banking accounts standard numbers », version 5, Banque centrale
+  du Kosovo (déposée en novembre 2024,
+  `https://bqk-kos.org/wp-content/uploads/2024/11/V-5-Structure_of_Kosovo_banking_accounts_standard_numbers-1-1.docx`),
+  table « Banks Codes (National ID) » : `XK:21` et `XK:22` étaient intervertis (21 = Turkiye Is
+  Bankasi `ISBKXKPR`, 22 = Ziraat Bankasi `TCZBXKPR`) ; `XK:23` est Banka Credins Kosovo
+  `CDISXKPR` (la carte servait `PHHAXKPR`, PriBank) ; `XK:12`, la Banka e Re e Kosovës fusionnée
+  dans NLB Prishtina, est ajoutée avec le BIC de NLB. Le BIC de Credins manque seulement à
+  l'annuaire, comme les clés gardées le 18/11 : la clé porte le nom de la liste. `XK:18`
+  (Komercijalna Banka) n'a aucun BIC dans la liste : pas de clé. `XK:50` (Paysera) n'est pas touchée.
+- **Ce que répond un code retiré** : `valid: true`, `bank_code_check.status: not_in_register`,
+  `reason: absent_from_reference_data`, `bic: null`, comme pour les clés retirées le 18/11.
+  `src/db/composite-map-control.test.ts` tient les listes ; `scripts/build-bic-data.ts` porte les
+  clés kosovares corrigées, pour qu'une reconstruction ne les défasse pas.
+- **Format de l'IBAN brésilien.** Le registre IBAN de SWIFT dit, depuis août 2026,
+  `BR2!n8!c5!n10!n1!c1!c` : identifiant de banque alphanumérique sur huit caractères, type de compte
+  lettre ou chiffre, longueur 29 inchangée. La bibliothèque `iban-core` (paquet `ibanforge@2.1.0`)
+  porte encore `8!n5!n10!n1!a1!c` et refusait en `invalid_bban_structure` un IBAN au nouveau format.
+  L'API le rattrape sans toucher au paquet (`src/lib/iban-br-format.ts`, `validateIBAN`, et les
+  descriptions de `src/lib/countries.ts`, même exception documentée que `SEPA_MEMBERS_EXTRA`) ;
+  à retirer quand la bibliothèque publiée suit le registre. Le texte du registre a été lu en miroir
+  texte, non sur le PDF de SWIFT.
+
 **Clés CZ, 25/09/2026** : les 36 clés tchèques ont été confrontées au číselník
 de la ČNB (édition 254). Deux nommaient des codes supprimés, `CZ:4000` (Expobank
 CZ puis Max banka, supprimé le 09/04/2025 à la fusion avec Banka CREDITAS) et
