@@ -19,7 +19,8 @@
  *
  * Une exception écrite (27.11.2026, demande de Claude-Alain) : l'alerte
  * `quota:paying-key` de `src/lib/quota-notice.ts` (une clé qui PAIE approche de
- * son plafond du mois) porte le PRÉFIXE de la clé, parce que c'est ce qui lui
+ * son plafond du mois) et, depuis le 30.11.2026, sa sœur `quota:paying-credits`
+ * (les crédits ACHETÉS d'une clé tombent à 10 %) portent le PRÉFIXE de la clé, parce que c'est ce qui lui
  * permet de retrouver le client dans son tableau de bord avant que celui-ci ne
  * soit coupé. Jamais l'adresse du titulaire ni son domaine (`ops-alert.ts`,
  * règle 3 : un domaine d'entreprise nomme un client presque autant que son
