@@ -64,6 +64,10 @@ const PARTIAL_REGISTER_PUBLISHERS = [
   'Bank of Mongolia',
   'Bank of Russia',
   'e-nettet A/S',
+  'National Bank of Kazakhstan',
+  'National Bank of Georgia',
+  'National Bank of Moldova',
+  'National Bank of Ukraine',
 ];
 
 describe('l’essentiel des fichiers destinés aux assistants', () => {

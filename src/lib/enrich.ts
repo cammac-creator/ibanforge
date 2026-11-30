@@ -28,6 +28,14 @@ import {
 import { SM_CREDIT, SM_REGISTER_NAME, smCredit, smRegisterName } from './sm-credit.js';
 import { IL_MN_REGISTER_NAME, ilMnCredit, ilMnRegisterName, isIlMn } from './il-mn-credit.js';
 import { DK_REGISTER_NAME, dkCredit, dkRegisterName, isDkList } from './dk-credit.js';
+import {
+  CENTRAL_BANK_LIST_REGISTER_NAME,
+  centralBankListCredit,
+  centralBankListRegisterName,
+  centralBankListRetiredRegisterName,
+  isCentralBankList,
+  listedCodeDropsCompositeBic,
+} from './central-bank-list-credit.js';
 import { TR_LIST_NAME, trRegisterName } from './tr-credit.js';
 import { RU_REGISTER_NAME, ruCredit, ruRegisterName } from './ru-credit.js';
 import { lookupNlPsp } from './nl-psp.js';
@@ -299,6 +307,20 @@ const NON_EXHAUSTIVE_REGISTERS: Record<string, string> = {
   DK: DK_REGISTER_NAME,
   FO: DK_REGISTER_NAME,
   GL: DK_REGISTER_NAME,
+  // Kazakhstan, Géorgie, Moldavie et Ukraine (30/11/2026) : les listes de leurs banques
+  // centrales, servies depuis la surcouche privée (membres `register_kz`, `register_ge`,
+  // `register_md`, `register_ua`, `register_ua_retired`). Le nom seul ici ; un code listé porte
+  // le crédit daté de sa ligne (centralBankListRegisterName).
+  //
+  // 🚨 Comme le Danemark, et à la différence d'Israël, de la Mongolie et de la Russie, ces
+  // quatre pays ne sont PAS dans privateRegisterNotLoaded : avant la liste, la carte composite
+  // y répondait déjà (les clés ibancalculator de KZ, GE et MD de la surcouche, les quatorze
+  // clés publiques de l'Ukraine). Sans la surcouche, la liste n'est pas lue et la réponse reste
+  // celle d'avant, jamais « non consulté ».
+  KZ: CENTRAL_BANK_LIST_REGISTER_NAME.KZ,
+  GE: CENTRAL_BANK_LIST_REGISTER_NAME.GE,
+  MD: CENTRAL_BANK_LIST_REGISTER_NAME.MD,
+  UA: CENTRAL_BANK_LIST_REGISTER_NAME.UA,
 };
 
 /**
@@ -361,7 +383,8 @@ export function registerCoverage(countryCode: string): RegisterCoverage {
  */
 export function servedRegisterCoverage(countryCode: string): RegisterCoverage {
   const cc = countryCode.toUpperCase();
-  if (isDkList(cc) && !nationalRegisterAvailable(cc)) return { basis: 'none', register: null };
+  if ((isDkList(cc) || isCentralBankList(cc)) && !nationalRegisterAvailable(cc))
+    return { basis: 'none', register: null };
   return registerCoverage(cc);
 }
 
@@ -849,7 +872,9 @@ function decideBankCode(
                 ? ruRegisterName(reg.source, reg.as_of)
                 : isDkList(cc) && reg.source && reg.as_of
                   ? dkRegisterName(reg.source, reg.as_of)
-                  : partial,
+                  : isCentralBankList(cc) && reg.source && reg.as_of
+                    ? centralBankListRegisterName(cc, reg.source, reg.as_of)
+                    : partial,
         // The point of this whole branch. The register named this institution,
         // which is worth serving; it still does not license reading a MISS as a
         // denial, and `authoritative` is the field that says so.
@@ -867,7 +892,9 @@ function decideBankCode(
         // La Russie de même : le mois du jour ouvrable du répertoire lu. Le Danemark, les
         // îles Féroé et le Groenland : le mois de l'édition de la liste d'e-nettet.
         as_of:
-          (isIlMn(cc) || cc === 'RU' || isDkList(cc) ? reg.as_of?.slice(0, 7) : undefined) ??
+          (isIlMn(cc) || cc === 'RU' || isDkList(cc) || isCentralBankList(cc)
+            ? reg.as_of?.slice(0, 7)
+            : undefined) ??
           asOf ??
           as_of,
       });
@@ -903,7 +930,18 @@ function decideBankCode(
         value: bankCode,
         status: 'verified',
         match: 'register',
-        register: partial,
+        // Ukraine (30/11/2026) : une banque que la liste de la Banque nationale dit en
+        // liquidation. `retired: true` seul ne dit pas pourquoi : le texte le dit, avec la date
+        // que la liste donne, sous le crédit daté de la ligne.
+        register:
+          isCentralBankList(cc) && retired.source && retired.as_of
+            ? centralBankListRetiredRegisterName(
+                cc,
+                retired.source,
+                retired.as_of,
+                retired.retired_on,
+              )
+            : partial,
         authoritative: false,
         retired: true as const,
         retired_on: retired.retired_on,
@@ -915,7 +953,10 @@ function decideBankCode(
           town: null,
           country: cc,
         },
-        as_of: editionMonth() ?? as_of,
+        as_of:
+          (isCentralBankList(cc) ? retired.as_of?.slice(0, 7) : undefined) ??
+          editionMonth() ??
+          as_of,
       });
     }
     // No return: fall through. A San Marino code the page does not list gets
@@ -1432,6 +1473,13 @@ function resolveBank(cc: string, bankCode: string): BankResolution {
   // qu'elles portent ; un code listé dont la ligne n'a pas de BIC valide répond donc
   // `bic: null` plutôt que la clé composite, qui nommerait une autre banque que celle
   // de `bank_code_check.institution`. Un code absent de la liste garde la carte.
+  //
+  // Le Kazakhstan, la Géorgie, la Moldavie et l'Ukraine (30/11/2026) : la liste de la banque
+  // centrale gagne de même. Kazakhstan et Géorgie publient un BIC à côté du code (retenu
+  // seulement s'il a la forme d'un BIC du pays) ; la Moldavie n'en publie pas, et ses clés de
+  // la carte (copie ibancalculator) ne sont pas retenues pour un code que la liste nomme.
+  // L'Ukraine n'en publie pas non plus, mais un code listé garde la clé publique de la carte :
+  // elle a été recoupée par le nom (listedCodeDropsCompositeBic).
   if (
     cc === 'AT' ||
     cc === 'BE' ||
@@ -1441,11 +1489,12 @@ function resolveBank(cc: string, bankCode: string): BankResolution {
     cc === 'IL' ||
     cc === 'MN' ||
     cc === 'RU' ||
-    isDkList(cc)
+    isDkList(cc) ||
+    isCentralBankList(cc)
   ) {
     try {
       const reg = nationalRegisterAvailable(cc) ? lookupNationalCode(cc, bankCode) : null;
-      if (reg && !reg.bic && isDkList(cc)) bic = null;
+      if (reg && !reg.bic && (isDkList(cc) || listedCodeDropsCompositeBic(cc))) bic = null;
       if (reg?.bic) {
         bic = {
           code: reg.bic,
@@ -1493,7 +1542,9 @@ function resolveBank(cc: string, bankCode: string): BankResolution {
                   ? ruCredit(reg.source, reg.as_of)
                   : isDkList(cc) && reg.source && reg.as_of
                     ? dkCredit(reg.source, reg.as_of)
-                    : (reg.source ?? NATIONAL_REGISTERS[cc] ?? NON_EXHAUSTIVE_REGISTERS[cc]),
+                    : isCentralBankList(cc) && reg.source && reg.as_of
+                      ? centralBankListCredit(cc, reg.source, reg.as_of)
+                      : (reg.source ?? NATIONAL_REGISTERS[cc] ?? NON_EXHAUSTIVE_REGISTERS[cc]),
           // Year-month, as this field is documented. Slovakia and Czechia
           // state an effective date of their own and San Marino carries the
           // day we read its page; AT and BE are dated by the reference set,

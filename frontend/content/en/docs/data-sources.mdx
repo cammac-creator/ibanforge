@@ -46,7 +46,7 @@ San Marino sits on its own because it breaks the rule the table above is built o
 - a listed code answers `verified` with the institution the Central Bank names — and `authoritative: false`;
 - a code absent from the list answers exactly what San Marino answered before this register existed: `not_in_register` with reason **`absent_from_reference_data`**. Never `not_allocated`, and never a reason to stop a payment.
 
-One flag does go the other way: `bic.basis` is `national_register` and `bic.authoritative` is `true`, because the BIC printed beside a listed code is the Central Bank's own pairing. San Marino, Montenegro, Serbia, Israel, Mongolia, Russia, Denmark, the Faroe Islands and Greenland are where the two authority flags part company, in the opposite direction from Switzerland: each of these lists prints its own BIC beside the codes it carries.
+One flag does go the other way: `bic.basis` is `national_register` and `bic.authoritative` is `true`, because the BIC printed beside a listed code is the Central Bank's own pairing. San Marino, Montenegro, Serbia, Israel, Mongolia, Russia, Denmark, the Faroe Islands, Greenland, Kazakhstan and Georgia are where the two authority flags part company, in the opposite direction from Switzerland: each of these lists prints its own BIC beside the codes it carries.
 
 **The Central Bank has confirmed this use in writing (16 October 2026).** bcsm.sm does not publish terms of use (checked 06/09/2026), so we asked. The Central Bank answered that naming the bank behind a San Marino IBAN from its list, including for paying customers, is acceptable provided that the information is accurately reproduced, appropriately attributed to its source, and not presented in a misleading manner. It accepted the credit *Source: Central Bank of the Republic of San Marino, Operating Banks* together with the date the page was read, and every answer built from the list carries both. Its e-mail was sent in good faith and creates no obligation for the Bank: a written confirmation that this use is acceptable, not a licence. It concerns the use we described, in API answers; the list itself stays out of this repository.
 
@@ -68,6 +68,10 @@ The same rule holds for every list below: a listed code names its holder, with t
 | **MN** | Bank of Mongolia (Mongolbank), unified register of payment system participants | payment system participants; only its SWIFT column is served as a BIC |
 | **RU** | Bank of Russia, BIC directory of the Bank of Russia payment system (ED807) | the credit institutions and branches it lists as active and unrestricted, not its other participants |
 | **DK / FO / GL** | e-nettet A/S, IBAN overview for Denmark, Greenland and the Faroe Islands | registration numbers mapped to banks and their BICs, not the allocation of the registration-number space |
+| **KZ** | National Bank of Kazakhstan, directory of BIC of the Republic of Kazakhstan | the participants that hold a BIC and a bank code, not the allocation of the bank-code space; the BIC is served only when it is a Kazakh BIC |
+| **GE** | National Bank of Georgia, IBAN bank codes | the RTGS participants with their IBAN code, name and BIC, not the allocation of the bank-code space |
+| **MD** | National Bank of Moldova, list of IBAN identifiers of the payment system participants | banks and other participants, with no BIC, not the allocation of the identifier space |
+| **UA** | National Bank of Ukraine, open data set of banks and their branches | head offices only, by their MFO code; a bank the list gives as in liquidation comes back `retired`, never as a refusal |
 
 Italy's register is open data and ships with this repository. The other lists are served by the hosted API from its private data, with the source named in every answer built from them; a deployment without that data does not name them.
 

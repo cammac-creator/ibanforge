@@ -318,12 +318,18 @@ function pruneStaleNationalCodes(data: Record<string, BicDataEntry>): Record<str
 function pruneRetiredItalianCodes(
   data: Record<string, BicDataEntry>,
 ): Record<string, BicDataEntry> {
-  const retired = retiredNationalCodes('IT');
-  if (retired.size === 0) return data;
-  for (const key of Object.keys(data)) {
-    if (!key.startsWith('IT:')) continue;
-    const code = normaliseCode('IT', key.slice(3));
-    if (code && retired.has(code)) delete data[key];
+  // L'Ukraine (30/11/2026) : les banques que la liste de la Banque nationale dit en
+  // liquidation, rangées dans la même table par la surcouche privée. Même raison, même geste :
+  // une clé publique qui nommerait une banque en liquidation ne survit pas à l'affirmation du
+  // registre, le verdict dit la liquidation.
+  for (const cc of ['IT', 'UA'] as const) {
+    const retired = retiredNationalCodes(cc);
+    if (retired.size === 0) continue;
+    for (const key of Object.keys(data)) {
+      if (!key.startsWith(`${cc}:`)) continue;
+      const code = normaliseCode(cc, key.slice(3));
+      if (code && retired.has(code)) delete data[key];
+    }
   }
   return data;
 }

@@ -97,6 +97,11 @@ describe('la famille « sous conditions », une seule constante', () => {
       'register_fo',
       'register_gl',
       'register_tr',
+      'register_kz',
+      'register_ge',
+      'register_md',
+      'register_ua',
+      'register_ua_retired',
     ]);
     expect(membersOf('compliance').map((m) => m.id)).toEqual([
       'un',
@@ -131,6 +136,11 @@ describe('la famille « sous conditions », une seule constante', () => {
       'register_fo',
       'register_gl',
       'register_tr',
+      'register_kz',
+      'register_ge',
+      'register_md',
+      'register_ua',
+      'register_ua_retired',
       'seco',
       'finma_register',
     ]);
@@ -160,12 +170,16 @@ describe('la famille « sous conditions », une seule constante', () => {
       'BE',
       'DK',
       'FO',
+      'GE',
       'GL',
       'IL',
+      'KZ',
+      'MD',
       'MN',
       'RU',
       'SM',
       'TR',
+      'UA',
     ]);
     expect([...restrictedBicSources()].sort()).toEqual(['eba_step2', 'nbp', 'oenb']);
   });
@@ -273,6 +287,7 @@ describe('surcouche : extraction, contrôle, fusion', () => {
       'curated_bank_codes',
       'fi_monetary_codes',
       'national_bank_codes',
+      'national_bank_codes_retired',
       'overlay_members',
       'overlay_meta',
       'pra_banks',
@@ -586,6 +601,11 @@ describe('surcouche : extraction, contrôle, fusion', () => {
         register_fo: 'applied:identical',
         register_gl: 'applied:identical',
         register_tr: 'applied:identical',
+        register_kz: 'applied:identical',
+        register_ge: 'applied:identical',
+        register_md: 'applied:identical',
+        register_ua: 'applied:identical',
+        register_ua_retired: 'applied:identical',
       });
       expect(result.state).toBe('kept_public');
       const out = openDb(result.path!, true);
