@@ -1095,6 +1095,11 @@ export function lookupByCountryBank(countryCode: string, bankCode: string): Bank
   // map's place, overlay or not. See UNLICENSED_MAP_COUNTRIES.
   if (UNLICENSED_MAP_COUNTRIES.has(countryCode)) return null;
 
+  // Brésil : le code de banque est l'ISPB, un identifiant de la Banque centrale (huit caractères,
+  // lettres possibles depuis le registre SWIFT d'août 2026), jamais un préfixe de BIC. Sans clé
+  // dans la carte, la réponse est « absent de nos données », pas un BIC trouvé par préfixe.
+  if (countryCode === 'BR') return null;
+
   // Strategy 2: SQLite fallback — bic8 starts with bank code (works for some countries)
   const db = getBicDB();
   const row = db

@@ -120,15 +120,20 @@ console.log('  VA: 1 entry (IOR)');
 const XK_BANKS: Record<string, BICEntry> = {
   '10': { bic: 'CBRKXKPR', bank_name: 'Central Bank of the Republic of Kosovo', city: 'Pristina' },
   '11': { bic: 'MBKOXKPR', bank_name: 'ProCredit Bank', city: 'Pristina' },
+  // 12 ajouté le 30/11/2026 : la liste de la BQK (V5, 2024) donne la Banka e Re e Kosovës
+  // fusionnée dans NLB Prishtina, donc le BIC de NLB (docs/data-sources.md, 30/11/2026).
+  '12': { bic: 'NLPRXKPR', bank_name: 'Banka e Re e Kosovës (merged into NLB Prishtina)', city: 'Pristina' },
   '13': { bic: 'BPBXXKPR', bank_name: 'Banka per Biznes', city: 'Pristina' },
   '14': { bic: 'EKOMXKPR', bank_name: 'Banka Ekonomike', city: 'Pristina' },
   '15': { bic: 'RBKOXKPR', bank_name: 'Raiffeisen Bank Kosovo', city: 'Pristina' },
   '17': { bic: 'NLPRXKPR', bank_name: 'NLB Banka', city: 'Pristina' },
   '19': { bic: 'NCBAXKPR', bank_name: 'Banka Kombetare Tregtare (BKT)', city: 'Pristina' },
   '20': { bic: 'TEBKXKPR', bank_name: 'TEB SH.A.', city: 'Pristina' },
-  '21': { bic: 'TCZBXKPR', bank_name: 'Ziraat Bankasi', city: 'Pristina' },
-  '22': { bic: 'ISBKXKPR', bank_name: 'Turkiye Is Bankasi', city: 'Pristina' },
-  '23': { bic: 'PHHAXKPR', bank_name: 'PriBank', city: 'Pristina' },
+  // 21 et 22 étaient intervertis, 23 portait un BIC retiré : corrigés le 30/11/2026 d'après la
+  // liste de la BQK (V5, 2024), voir docs/data-sources.md.
+  '21': { bic: 'ISBKXKPR', bank_name: 'Turkiye Is Bankasi', city: 'Pristina' },
+  '22': { bic: 'TCZBXKPR', bank_name: 'Ziraat Bankasi', city: 'Pristina' },
+  '23': { bic: 'CDISXKPR', bank_name: 'Banka Credins Kosovo', city: 'Pristina' },
   // 25 retiré le 18/11/2026 : la liste de la banque centrale du Kosovo donne ce BIC sous un
   // autre code (docs/data-sources.md, « Clés confrontées le 18/11/2026 »).
   '50': { bic: 'PAYKXKP2', bank_name: 'Paysera Kosovo', city: 'Pristina' },

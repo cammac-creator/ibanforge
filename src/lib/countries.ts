@@ -5,18 +5,22 @@
 // Do not add logic in this file.
 export {
   getCountryRisk,
-  checkBBANStructure,
-  getBBANFieldSpec,
   IBAN_LENGTHS,
   BBAN_STRUCTURE,
-  BBAN_SPECS,
   COUNTRY_NAMES,
   EXAMPLE_IBANS,
 } from 'iban-core';
 export type { BBANStructure, BbanCheckResult, SepaScheme } from 'iban-core';
 
-import { COUNTRY_NAMES as LIB_COUNTRY_NAMES, getSepaInfo as libGetSepaInfo } from 'iban-core';
+import {
+  BBAN_SPECS as LIB_BBAN_SPECS,
+  COUNTRY_NAMES as LIB_COUNTRY_NAMES,
+  checkBBANStructure as libCheckBBANStructure,
+  getBBANFieldSpec as libGetBBANFieldSpec,
+  getSepaInfo as libGetSepaInfo,
+} from 'iban-core';
 import type { SepaScheme } from 'iban-core';
+import { BR_BBAN_SPEC, brFieldSpec, brStructureDetail, isBrBban } from './iban-br-format.js';
 
 type SepaInfo = ReturnType<typeof libGetSepaInfo>;
 
@@ -94,6 +98,36 @@ export function getSepaInfo(countryCode: string): SepaInfo {
 // ---------------------------------------------------------------------------
 // The one thing that did NOT move: getCountryName.
 //
+
+// ---------------------------------------------------------------------------
+// Brazil: the SWIFT IBAN Registry format of August 2026 (see iban-br-format.ts).
+// The library still describes and checks the old one; these four wrappers say
+// the one in force, and change nothing for any other country.
+// ---------------------------------------------------------------------------
+
+/** The library's BBAN patterns, with Brazil's at the format in force. */
+export const BBAN_SPECS: Readonly<Record<string, string>> = { ...LIB_BBAN_SPECS, BR: BR_BBAN_SPEC };
+
+/** Structure check of a BBAN; Brazil's follows the format of August 2026. */
+export function checkBBANStructure(
+  countryCode: string,
+  bban: string,
+): ReturnType<typeof libCheckBBANStructure> {
+  if (countryCode === 'BR' && isBrBban(bban)) return { ok: true };
+  if (countryCode === 'BR') return { ok: false, detail: brStructureDetail(bban) };
+  const result = libCheckBBANStructure(countryCode, bban);
+  return result;
+}
+
+/** SWIFT notation of one BBAN field; Brazil's follows the format of August 2026. */
+export function getBBANFieldSpec(
+  countryCode: string,
+  start: number,
+  length: number,
+): string | null {
+  if (countryCode === 'BR') return brFieldSpec(start, length);
+  return libGetBBANFieldSpec(countryCode, start, length);
+}
 
 // ---------------------------------------------------------------------------
 // The other thing that did NOT move: COUNTRY_RISK_AS_OF.

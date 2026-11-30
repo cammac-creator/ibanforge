@@ -117,4 +117,16 @@ describe('GET /v1/iban/structure (list)', () => {
     expect(ch!.iban_length).toBe(21);
     expect(ch!.sepa_member).toBe(true);
   });
+
+  it('describes the Brazilian BBAN at the SWIFT registry format of August 2026', async () => {
+    const res = await makeApp().request('/v1/iban/structure/BR');
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      bban_pattern: string;
+      bban: { bank_code: { charset: string; length: number }; branch_code: { charset: string } };
+    };
+    expect(body.bban_pattern).toBe('8!c5!n10!n1!c1!c');
+    expect(body.bban.bank_code).toMatchObject({ length: 8, charset: '8!c' });
+    expect(body.bban.branch_code.charset).toBe('5!n');
+  });
 });
