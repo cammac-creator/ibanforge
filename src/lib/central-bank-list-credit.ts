@@ -78,14 +78,84 @@ export function centralBankListRetiredRegisterName(
 }
 
 /**
- * Un code listé sans BIC valide du pays répond `bic: null` plutôt que la clé de la carte
- * composite, comme le Danemark : pour le Kazakhstan, la Géorgie et la Moldavie, ces clés sont
- * une compilation copiée chez un concurrent (ibancalculator) que la liste officielle contredit
- * peut-être, et la clé nommerait alors une autre banque que `bank_code_check.institution`.
- * L'Ukraine n'en fait pas partie : ses quatorze clés publiques ont toutes été recoupées par le
- * nom avec la liste le 30/11/2026, et un code listé sans BIC (la liste n'en publie jamais) garde
- * la clé que la carte porte.
+ * Un code listé sans BIC (la liste n'en publie pas, ou son BIC n'est pas celui du pays) :
+ * pour le Kazakhstan, la Géorgie et la Moldavie, la clé de la carte composite (copie
+ * ibancalculator) n'est gardée que si son établissement CONCORDE avec le nom de la liste
+ * (`listNameMatchesBank`) ; sinon `bic: null`, comme le Danemark, parce que la clé nommerait
+ * peut-être une autre banque que `bank_code_check.institution`. Concordante, la clé garde son
+ * BIC, donc son criblage : une liste ne fait jamais perdre un criblage (règle du 01/12/2026).
+ * L'Ukraine garde toujours la clé publique d'un code listé : ses quatorze clés ont toutes été
+ * recoupées par le nom avec la liste le 30/11/2026.
  */
 export function listedCodeDropsCompositeBic(cc: string): boolean {
   return cc === 'KZ' || cc === 'GE' || cc === 'MD';
+}
+
+/** Les mots qui ne distinguent pas une banque d'une autre (formes juridiques, « banque »…). */
+const GENERIC_WORDS = new Set([
+  'bank',
+  'banka',
+  'banca',
+  'banque',
+  'banco',
+  'bc',
+  'bcb',
+  'jsc',
+  'ojsc',
+  'cjsc',
+  'pjsc',
+  'sa',
+  'ag',
+  'as',
+  'ao',
+  'srl',
+  'plc',
+  'ltd',
+  'llc',
+  'limited',
+  'co',
+  'group',
+  'the',
+  'of',
+  'and',
+  'in',
+  'de',
+  'commercial',
+  'joint',
+  'stock',
+  'company',
+  'public',
+  'open',
+  'national',
+  'state',
+  'bnk',
+]);
+
+function significantWords(name: string): Set<string> {
+  const words = name
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 3 && !GENERIC_WORDS.has(w));
+  return new Set(words);
+}
+
+/**
+ * Le nom de la liste et le nom de la banque que porte la clé nomment-ils le même établissement ?
+ * Oui quand les mots distinctifs (lettres latines, sans formes juridiques ni « bank ») de l'un
+ * sont tous ceux de l'autre, et qu'il y en a au moins un. Un nom sans lettres latines (russe,
+ * ukrainien) ne concorde jamais : rien ne se devine d'une translittération.
+ */
+export function listNameMatchesBank(
+  listName: string,
+  bankName: string | null | undefined,
+): boolean {
+  if (!bankName) return false;
+  const a = significantWords(listName);
+  const b = significantWords(bankName);
+  if (a.size === 0 || b.size === 0) return false;
+  const [small, large] = a.size <= b.size ? [a, b] : [b, a];
+  for (const w of small) if (!large.has(w)) return false;
+  return true;
 }

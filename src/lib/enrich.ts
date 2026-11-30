@@ -34,6 +34,7 @@ import {
   centralBankListRegisterName,
   centralBankListRetiredRegisterName,
   isCentralBankList,
+  listNameMatchesBank,
   listedCodeDropsCompositeBic,
 } from './central-bank-list-credit.js';
 import { TR_LIST_NAME, trRegisterName } from './tr-credit.js';
@@ -1494,7 +1495,16 @@ function resolveBank(cc: string, bankCode: string): BankResolution {
   ) {
     try {
       const reg = nationalRegisterAvailable(cc) ? lookupNationalCode(cc, bankCode) : null;
-      if (reg && !reg.bic && (isDkList(cc) || listedCodeDropsCompositeBic(cc))) bic = null;
+      if (reg && !reg.bic && isDkList(cc)) bic = null;
+      // Kazakhstan, Géorgie, Moldavie (rev. du 01/12/2026) : la clé de la carte est gardée, donc
+      // criblée, quand son établissement concorde avec le nom de la liste ; sinon `bic: null`.
+      if (
+        reg &&
+        !reg.bic &&
+        listedCodeDropsCompositeBic(cc) &&
+        !(bic && listNameMatchesBank(reg.name, bic.bank_name))
+      )
+        bic = null;
       if (reg?.bic) {
         bic = {
           code: reg.bic,
