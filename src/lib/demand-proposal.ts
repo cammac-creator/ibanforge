@@ -58,6 +58,10 @@ export interface DemandProposal {
  */
 export const REGISTER_HINTS: Readonly<Record<string, string>> = {
   TR: 'TCMB : la liste des participants EFT (code banque à 5 chiffres = 0 + code de participant, banques seulement) est le membre `register_tr` de la surcouche privée, servi seulement quand la surcouche servie le porte (`GET /health` le nomme sous restricted_overlays.bic.absent sinon) ; pour un code absent alors qu’elle est servie, chercher une édition plus récente, sinon la liste FAST (établissements de paiement, lecture de leur code non vérifiée)',
+  KZ: 'Banque nationale du Kazakhstan, « Справочник БИК РК » : la liste (membre `register_kz` de la surcouche privée, servi seulement quand la surcouche servie le porte ; `GET /health` le nomme sous restricted_overlays.bic.absent sinon) est partielle ; pour un code absent alors qu’elle est servie, relire la page de la Banque nationale',
+  GE: 'Banque nationale de Géorgie, « IBAN Bank Codes » : la liste (membre `register_ge` de la surcouche privée, servi seulement quand la surcouche servie le porte) est partielle ; pour un code absent alors qu’elle est servie, chercher une édition plus récente du fichier lié depuis la page',
+  MD: 'Banque nationale de Moldavie, identifiants IBAN des participants au système de paiement : la liste (membre `register_md` de la surcouche privée, servi seulement quand la surcouche servie le porte) est partielle et sans BIC ; pour un code absent alors qu’elle est servie, relire le PDF lié depuis la page',
+  UA: 'Banque nationale d’Ukraine, jeu ouvert get_data_branch : les banques têtes (membres `register_ua` et `register_ua_retired` de la surcouche privée, servis seulement quand la surcouche servie les porte) sont lues, en activité ou en liquidation ; pour un code absent alors qu’elle est servie, vérifier si c’est le MFO d’une agence ou d’une banque hors du jeu',
   CN: 'CNAPS, codes de compensation publiés par la PBOC',
   LT: 'Bank of Lithuania, liste des codes banque ; la lettre est prête (fiche registres nationaux)',
   GB: 'sort codes Vocalink, sous licence : la table ne va jamais dans le dépôt public',

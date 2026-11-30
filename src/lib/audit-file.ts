@@ -30,6 +30,7 @@ import {
   type RegisterBasis,
 } from './enrich.js';
 import { checkPostalAddress, type AddressScheme } from './address-conformity.js';
+import { isCentralBankList } from './central-bank-list-credit.js';
 import { POSTCODE_LOCALITY_WARNINGS, loadChLocalities } from './ch-localities.js';
 import type { IBANValidationResult } from '../types.js';
 
@@ -1628,8 +1629,13 @@ export function auditTable(
         // d'e-nettet, seulement quand c'est la liste qui a nommé le code. Une clé de la
         // carte composite répond aussi `verified` / `register` dans ces pays, avec ou sans
         // la surcouche : elle garde le nom du pays (relecture de la PR 638, point 3).
+        // Le Kazakhstan, la Géorgie, la Moldavie et l'Ukraine (30/11/2026) de même : leurs clés
+        // de la carte composite répondent aussi `verified` / `register`.
         if (
-          (row.country === 'DK' || row.country === 'FO' || row.country === 'GL') &&
+          (row.country === 'DK' ||
+            row.country === 'FO' ||
+            row.country === 'GL' ||
+            isCentralBankList(row.country)) &&
           coverage.basis === 'partial' &&
           check?.status === 'verified' &&
           check.match === 'register' &&
