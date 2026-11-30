@@ -116,6 +116,10 @@ function fakeSeeders(sourcePath: string, net: Network) {
           ['FO', 'register_fo'],
           ['GL', 'register_gl'],
           ['TR', 'register_tr'],
+          ['KZ', 'register_kz'],
+          ['GE', 'register_ge'],
+          ['MD', 'register_md'],
+          ['UA', 'register_ua'],
         ] as const) {
           if (down.has(member)) {
             note(member, 0);
@@ -155,6 +159,35 @@ function fakeSeeders(sourcePath: string, net: Network) {
             )
             .run().changes;
           note('register_ru_licences', n);
+        }
+        // Les banques ukrainiennes en liquidation (30/11/2026), membre à part du même
+        // seeder, tombent avec leur liste (table des codes radiés, celle de l'Italie).
+        if (down.has('register_ua') || down.has('register_ua_retired')) {
+          if (!silent.has('register_ua_retired'))
+            reportSeedMember(
+              { member: 'register_ua_retired', state: 'failed', cause: 'http_503' },
+              env,
+            );
+        } else {
+          const exists = db
+            .prepare(
+              "SELECT 1 FROM main.sqlite_master WHERE type = 'table' AND name = 'national_bank_codes_retired'",
+            )
+            .get();
+          if (!exists)
+            for (const sql of RESTRICTED_TABLES.bic.find(
+              (t) => t.name === 'national_bank_codes_retired',
+            )!.ddl)
+              db.prepare(sql).run();
+          const n = db
+            .prepare(
+              `INSERT INTO main.national_bank_codes_retired
+                 (country, code, name, retired_on, successor_code, successor_name, source, as_of)
+               SELECT country, code, name, retired_on, successor_code, successor_name, source, as_of
+               FROM src.national_bank_codes_retired WHERE country = 'UA' ORDER BY rowid`,
+            )
+            .run().changes;
+          note('register_ua_retired', n);
         }
       } else if (script === 'seed-pra-banks.ts') {
         if (down.has('pra')) {

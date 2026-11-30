@@ -10,7 +10,9 @@
  * et la Russie (décision « Nommer seulement », scripts/seed-national-ru.ts), et depuis
  * le 18/11/2026 le Danemark, les îles Féroé et le Groenland (liste IBAN d'e-nettet,
  * un seul fichier pour les trois, scripts/seed-national-dk.ts) et la Turquie (liste des
- * participants des systèmes de paiement de la TCMB, scripts/seed-national-tr.ts).
+ * participants des systèmes de paiement de la TCMB, scripts/seed-national-tr.ts), et depuis le 30/11/2026 le Kazakhstan, la Géorgie, la
+ * Moldavie et l'Ukraine (listes de leurs banques centrales, scripts/seed-national-kz.ts, -ge.ts,
+ * -md.ts et -ua.ts ; les banques ukrainiennes en liquidation vont dans la table des codes radiés).
  * Nommer un pays hors de son mode est refusé.
  *
  * ⚠️ FOUR of these five are exhaustive; San Marino is NOT. AT, BE, SK and CZ are
@@ -25,7 +27,7 @@
  *   npx tsx scripts/seed-national.ts          # every public register (SK, CZ)
  *   npx tsx scripts/seed-national.ts CZ       # one
  *   npx tsx scripts/seed-national.ts IT       # Italy, only ever on its own
- *   SEED_FAMILY=restricted npx tsx scripts/seed-national.ts   # AT, BE, SM, IL, MN, RU, DK, FO, GL, TR (private chain)
+ *   SEED_FAMILY=restricted npx tsx scripts/seed-national.ts   # AT, BE, SM, IL, MN, RU, DK, FO, GL, TR, KZ, GE, MD, UA (private chain)
  *
  * ITALIE — Banca d'Italia, registres des banques, des établissements de paiement
  * et de monnaie électronique (open data CC BY 4.0). NON exhaustif, comme
@@ -158,6 +160,7 @@ import { failureCause, reportSeedMember, seedReportActive } from './seed-report.
 import {
   IT_DATASET_PAGE,
   ItalianSourceNotLoaded,
+  ensureRetiredTable,
   reportItalianStatus,
   seedItalianLive,
 } from './seed-national-it.js';
@@ -166,6 +169,11 @@ import { MN_PAGE, readMongoliaLive } from './seed-national-mn.js';
 import { RU_DIRECTORY_URL, readRussiaLive, type RussiaLicence } from './seed-national-ru.js';
 import { DK_PAGE, readDenmarkLive, type DkCountry, type DkLiveRead } from './seed-national-dk.js';
 import { TR_PAGE, readTurkeyLive } from './seed-national-tr.js';
+import { KZ_PAGE, readKazakhstanLive } from './seed-national-kz.js';
+import { GE_PAGE, readGeorgiaLive } from './seed-national-ge.js';
+import { MD_PAGE, readMoldovaLive } from './seed-national-md.js';
+import { UA_URL, readUkraineLive, type UkraineRetired } from './seed-national-ua.js';
+import { RETIRED_TABLE } from '../src/lib/national-registers.js';
 import { assertOutsideRepository } from './restricted-overlay.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -198,6 +206,13 @@ const SOURCES = {
   // Règle du 28/10/2026, case 2 (18/11/2026), chaîne privée seulement : la page du système
   // EFT de la TCMB, qui porte le lien du PDF des participants (scripts/seed-national-tr.ts).
   TR: TR_PAGE,
+  // Règle du 28/10/2026, case 2 (30/11/2026), chaîne privée seulement : les listes des banques
+  // centrales du Kazakhstan, de la Géorgie, de la Moldavie (la page qui porte le lien du PDF)
+  // et de l'Ukraine (scripts/seed-national-kz.ts, -ge.ts, -md.ts, -ua.ts).
+  KZ: KZ_PAGE,
+  GE: GE_PAGE,
+  MD: MD_PAGE,
+  UA: UA_URL,
 } as const;
 
 /**
@@ -233,6 +248,10 @@ const MIN_EXPECTED: Record<string, number> = {
   FO: RESTRICTED_FLOORS.register_fo,
   GL: RESTRICTED_FLOORS.register_gl,
   TR: RESTRICTED_FLOORS.register_tr,
+  KZ: RESTRICTED_FLOORS.register_kz,
+  GE: RESTRICTED_FLOORS.register_ge,
+  MD: RESTRICTED_FLOORS.register_md,
+  UA: RESTRICTED_FLOORS.register_ua,
 };
 
 /**
@@ -781,6 +800,68 @@ async function parseTurkeyLive(): Promise<Entry[]> {
   console.log(`  TR: ${url} read, ${entries.length} participants served`);
   for (const note of notes) console.log(`  TR: ${note}`);
   return entries;
+}
+
+/** Kazakhstan, Géorgie et Moldavie : lus par leurs modules, chaque écart du chargeur dit dans le journal. */
+async function parseKazakhstanLive(): Promise<Entry[]> {
+  const { entries, notes } = await readKazakhstanLive();
+  console.log(`  KZ: ${entries.length} participants served`);
+  for (const note of notes) console.log(`  KZ: ${note}`);
+  return entries;
+}
+
+async function parseGeorgiaLive(): Promise<Entry[]> {
+  const { entries, notes, via } = await readGeorgiaLive();
+  console.log(
+    `  GE: ${entries.length} participants served (${via === 'page' ? 'table of the page' : 'known address'}), edition ${entries[0]?.as_of}`,
+  );
+  for (const note of notes) console.log(`  GE: ${note}`);
+  return entries;
+}
+
+async function parseMoldovaLive(): Promise<Entry[]> {
+  const { entries, notes, url } = await readMoldovaLive();
+  console.log(`  MD: ${url} read, ${entries.length} participants served`);
+  for (const note of notes) console.log(`  MD: ${note}`);
+  return entries;
+}
+
+/**
+ * Ukraine : les banques têtes en activité (nommées), et celles que le jeu dit en liquidation,
+ * gardées pour writeUkraineRetired, qui les écrit dans la table des codes radiés après elles.
+ * Les deux planchers sont vérifiés ICI, avant qu'aucune ligne ne soit écrite : des noms frais à
+ * côté de radiations reprises d'un autre jour, ni l'inverse.
+ */
+let ukrainianRetired: UkraineRetired[] | null = null;
+
+async function parseUkraineLive(): Promise<Entry[]> {
+  ukrainianRetired = null;
+  const { entries, retired, notes } = await readUkraineLive();
+  for (const note of notes) console.log(`  UA: ${note}`);
+  const floor = RESTRICTED_FLOORS.register_ua_retired;
+  if (retired.length < floor)
+    throw new Error(
+      `UA: only ${retired.length} banks in liquidation, expected at least ${floor}. Refusing the data set.`,
+    );
+  ukrainianRetired = retired;
+  return entries;
+}
+
+/** Remplace les banques ukrainiennes en liquidation (membre `register_ua_retired`), sans toucher à l'Italie. */
+function writeUkraineRetired(db: Database.Database): number {
+  const retired = ukrainianRetired;
+  if (!retired) throw new Error('UA: the data set was not read, retired codes not written');
+  ensureRetiredTable(db);
+  db.transaction(() => {
+    db.prepare(`DELETE FROM ${RETIRED_TABLE} WHERE country = 'UA'`).run();
+    const ins = db.prepare(
+      `INSERT INTO ${RETIRED_TABLE} (country, code, name, retired_on, successor_code, successor_name, source, as_of)
+       VALUES ('UA', ?, ?, ?, NULL, NULL, ?, ?)`,
+    );
+    for (const r of retired) ins.run(r.code, r.name, r.retired_on, r.source, r.as_of);
+  })();
+  console.log(`  UA: ${retired.length} banks in liquidation written to ${RETIRED_TABLE}`);
+  return retired.length;
 }
 
 /** Remplace les licences des BIK russes (membre `register_ru_licences`). */
@@ -1493,6 +1574,10 @@ async function main(): Promise<void> {
     ['FO', () => parseDenmarkLive('FO')],
     ['GL', () => parseDenmarkLive('GL')],
     ['TR', parseTurkeyLive],
+    ['KZ', parseKazakhstanLive],
+    ['GE', parseGeorgiaLive],
+    ['MD', parseMoldovaLive],
+    ['UA', parseUkraineLive],
   ];
   // Deux modes, jamais les deux à la fois (seedFamilyFromEnv) :
   // - sans SEED_FAMILY (robots publics, copie d'un contributeur) : les registres
@@ -1530,6 +1615,7 @@ async function main(): Promise<void> {
     if (!member) {
       write(db, cc, await parse());
       if (cc === 'RU') writeRussianLicences(db);
+      if (cc === 'UA') writeUkraineRetired(db);
       continue;
     }
     let failure: unknown = null;
@@ -1555,6 +1641,25 @@ async function main(): Promise<void> {
         console.warn(`  RU: licences NOT loaded (${e instanceof Error ? e.message : String(e)})`);
         reportSeedMember({
           member: 'register_ru_licences',
+          state: 'failed',
+          cause: failureCause(e),
+        });
+      }
+    }
+    // Les banques ukrainiennes en liquidation, membre à part, même règle : en panne avec la
+    // liste (même cause), reprises de la surcouche précédente comme elle ; leur plancher est
+    // vérifié par parseUkraineLive avant qu'aucun nom ne soit écrit.
+    if (cc === 'UA') {
+      try {
+        if (failure) throw failure;
+        const n = writeUkraineRetired(db);
+        reportSeedMember({ member: 'register_ua_retired', state: 'loaded', processed: n });
+      } catch (e) {
+        console.warn(
+          `  UA: retired codes NOT loaded (${e instanceof Error ? e.message : String(e)})`,
+        );
+        reportSeedMember({
+          member: 'register_ua_retired',
           state: 'failed',
           cause: failureCause(e),
         });
