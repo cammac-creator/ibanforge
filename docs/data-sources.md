@@ -8,6 +8,89 @@ sources BIC, et en documentait trois sur les treize utilisées aujourd'hui.
 > qui a été établi et, quand rien ne l'a été, l'écrit. Une licence supposée est
 > pire qu'une licence inconnue : elle empêche d'aller vérifier.
 
+## 30/11/2026 (soir) : le Kazakhstan, la Géorgie, la Moldavie et l'Ukraine, par les listes de leurs banques centrales (cas 2, surcouche privée)
+
+Des codes de banque que l'API ne savait pas nommer (aucune clé publique pour les trois premiers pays,
+quatorze pour l'Ukraine). Les quatre sources viennent de la collecte du 30/11/2026
+(`docs/internal/donnees-fraiches-2026-11-30/`, fiche I) et ont été relues en ligne le même jour.
+Aucune ne publie de condition de réutilisation : **cas 2** de la grille du 28/10/2026, avec sa
+précision du 06/11/2026. Servies depuis le fichier privé du serveur, source citée avec sa date,
+retirées dans les 48 heures sur demande claire (`RESTRICTED_WITHDRAWN=<origine>`). **Aucune ligne dans
+ce dépôt** : les tests n'utilisent que des banques inventées.
+
+| Pays | Éditeur et liste | Adresse | Lu le 30/11/2026 | Origine |
+|---|---|---|---|---|
+| KZ | Banque nationale du Kazakhstan (NBRK), « Справочник БИК РК » | `https://nationalbank.kz/ru/page/spravochnik-bik-rk-ps` | 33 lignes : BIC, code de banque à 3 chiffres, nom russe | `nationalbank.kz` |
+| GE | Banque nationale de Géorgie (NBG), « IBAN Bank Codes » | `https://nbg.gov.ge/en/payment-system/iban` | 21 lignes : nom, code RTGS (BIC8), code IBAN à 2 lettres ; fichier du 19/06/2025 | `nbg.gov.ge` |
+| MD | Banque nationale de Moldavie (BNM), liste des identifiants des participants au système de paiement | PDF lié depuis `https://bnm.md/ro/content/iban` | 20 identifiants de 2 caractères, aucun BIC, aucune date | `bnm.md` |
+| UA | Banque nationale d'Ukraine (NBU), jeu ouvert « get_data_branch » | `https://bank.gov.ua/NBU_BankInfo/get_data_branch?json` | 5 662 lignes, dont 111 banques têtes : 59 en activité, 52 en liquidation ; aucun BIC | `bank.gov.ua` |
+
+**Les conditions.** Aucune phrase d'usage sur les quatre sources (pages lues le 30/11/2026) ; les
+`robots.txt` n'interdisent pas ces adresses (Géorgie : tout permis sauf `/generate-structure-pdf/` ;
+Ukraine : rien d'interdit ; Moldavie : `robots.txt` absent ; Kazakhstan : d'autres pages `/ru/page/…`
+sont interdites, pas celle-ci). Silence n'est pas permission : d'où le cas 2 plutôt que le cas 1.
+
+**Le code, et pourquoi c'est celui de l'IBAN** (table de format de `iban-core`) : Kazakhstan `3!n13!c`
+(code à trois chiffres, zéros à gauche gardés, positions 5 à 7) ; Géorgie `2!a16!n` (deux LETTRES,
+positions 5 et 6) ; Moldavie `20!c` (identifiant de deux caractères, positions 5 et 6) ; Ukraine
+`6!n19!c` (le MFO à six chiffres, positions 5 à 10). Les codes en lettres (Géorgie, Moldavie) se lisent à
+la largeur exacte, sans zéros (`normaliseCode`, `src/lib/national-registers.ts`). Chaque chargeur
+refuse plutôt que deviner : code de la mauvaise forme, code en double, nom vide, numéros d'ordre
+rompus, en-tête absent ou changé, plafond de taille (octets et lignes) et délai (`scripts/bounded-read.ts`).
+
+**Le BIC.** Gardé seulement s'il a la forme d'un BIC du pays (positions 5 et 6 : `KZ` ou `GE`), sinon le
+nom seul et `bic: null` (dans l'édition lue, un participant kazakh interétatique de Moscou porte un BIC
+russe : son nom est servi, pas son BIC). La Moldavie et l'Ukraine n'en publient pas.
+
+**Ce qui est lu.** Kazakhstan : le seul tableau de la page. Géorgie : le tableau de la page (JSON de
+`__NEXT_DATA__`) ; le fichier XLSX connu ne sert que si la page ne répond pas, et son nom porte la date
+de l'édition (`as_of`, dit « edition »). Moldavie : la page imprimable porte le lien du PDF (relu à chaque
+passage, un seul lien sinon échec), l'adresse connue en repli seulement si la page ne répond pas ;
+`pdftotext -layout`. Ukraine : seules les banques TÊTES (`TYP` = 0) sont servies, par `GLMFO` : les
+directions régionales, représentations et agences portent le MFO de leur banque, jamais un MFO d'IBAN à elles.
+Kazakhstan, Moldavie et Ukraine sont datés du jour de lecture (« read by IBANforge on », jamais « publié le »).
+
+**Les banques ukrainiennes en liquidation.** Une tête dont le statut est « Ліквідація » (52 dans l'édition
+lue) n'est ni servie comme vivante, ni écartée en silence : elle va dans la table des codes radiés
+(`national_bank_codes_retired`, la même que celle de l'Italie, `RETIRED_TABLE`), avec la date de statut
+que le jeu donne (`retired_on`) et pas de successeur. La réponse est celle d'un code radié :
+`verified`, `retired: true`, `retired_on`, `authoritative: false`, `bank_code_holder: "inferred"`, la banque
+dans `institution`, et un `register` qui dit « in liquidation (Ліквідація) since <date> ». Une clé publique
+de la carte qui nommerait une banque en liquidation est élaguée au chargement
+(`pruneRetiredItalianCodes`, `src/lib/bic-lookup.ts`, étendue à l'Ukraine). Un autre statut sur une tête
+(le jeu en a un troisième, « Тимчасово призупинено діяльність », qui ne porte que des agences dans l'édition
+lue) fait échouer le chargeur. Membre `register_ua_retired`, repris et en panne avec `register_ua`.
+
+**Ce que ça change dans les réponses.** Listes PARTIELLES (`NON_EXHAUSTIVE_REGISTERS` ; `EXHAUSTIVE` faux) :
+un code listé répond `verified`, `match: "register"`, `authoritative: false`, `bank_code_holder:
+"confirmed"`, la banque dans `institution` (le nom seul), avec le crédit daté et la réserve dans `register`
+(`src/lib/central-bank-list-credit.ts`) ; un code absent garde la réponse d'avant, jamais `not_allocated`.
+La liste GAGNE sur la carte composite là où elle répond : pour le Kazakhstan, la Géorgie et la Moldavie, dont les
+clés viennent de la compilation ibancalculator (membres `map_kz`, `map_ge`, `map_md`, servis « là où la liste
+officielle ne répond pas »), un code listé sans BIC valide répond `bic: null` plutôt que la clé de la carte, qui
+pourrait nommer une autre banque que `institution` (même règle que le Danemark). L'Ukraine garde la clé publique
+d'un code listé : ses quatorze clés ont été recoupées par le nom avec la liste le 30/11/2026 (toutes des têtes en
+activité, noms concordants). Ces quatre pays ne sont PAS dans `privateRegisterNotLoaded` : sans la surcouche,
+ils répondent comme avant (`src/lib/central-bank-lists-enrich.test.ts`).
+
+Avant et après, sur la base publique puis sur la base publique plus les quatre listes (essai local du 30/11/2026,
+hors dépôt, sans les clés ibancalculator de la surcouche) : un code kazakh, géorgien ou moldave listé passe de
+`unavailable` / `no_reference_data_for_country` à `verified` avec sa banque ; un code absent de la liste reste
+`unavailable` ; un code ukrainien actif sans clé passe de `not_in_register` / `absent_from_reference_data` à
+`verified` ; une banque ukrainienne en liquidation passe de `not_in_register` à `verified` + `retired` ;
+un code ukrainien que personne ne porte reste `not_in_register`.
+
+**La conformité** n'est pas changée : un code nommé sans BIC (Moldavie, Ukraine hors clé, ou un participant
+kazakh sans BIC valide) n'est pas confronté aux listes de sanctions, comme les autres listes sans BIC. Point
+ouvert, comme pour la Turquie, l'Estonie et la Serbie.
+
+**Planchers** (`RESTRICTED_FLOORS`, communs aux chargeurs) : `register_kz` 16, `register_ge` 10, `register_md` 10,
+`register_ua` 29, `register_ua_retired` 26 : environ la moitié de l'édition lue. Le plancher des banques
+en liquidation est vérifié avant qu'aucune ligne ne soit écrite (jamais des noms frais à côté de radiations
+reprises d'un autre jour). La chaîne privée prend ces membres au passage mensuel suivant ; une source en panne
+laisse le membre absent ou repris de la surcouche précédente, sans bloquer les autres. Tant que la surcouche
+servie ne les porte pas, `GET /health` les nomme sous `restricted_overlays.bic.absent` et rien ne change.
+
 ## 18/11/2026 (nuit) : la Turquie, par la liste des participants de la TCMB (cas 2, surcouche privée)
 
 Des codes de banque turcs demandés sans réponse, que les clés de la TBB (`map_tr`, surcouche privée
