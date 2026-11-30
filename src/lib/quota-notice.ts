@@ -202,10 +202,15 @@ function alertOperator(p: {
     const text =
       p.plan === 'free'
         ? // Une clé qui a acheté des crédits, tous dépensés : le plafond gratuit
-          // redevient un vrai mur.
-          `Une clé qui a acheté des crédits arrive au bout de ses requêtes gratuites : ${p.keyPrefix} ` +
-          `a franchi ${top} % (${p.used} sur ${p.limit} requêtes gratuites ${span}) et n'a plus de crédits. ` +
-          `Au plafond, ses appels sont refusés jusqu'à une recharge ou la remise à zéro du ${reset}.`
+          // redevient un vrai mur. Une allocation accordée une fois
+          // (`no_recredit`) ne se renouvelle pas : pas de remise à zéro à dire.
+          isNoRecredit(p.keyHash)
+          ? `Une clé qui a acheté des crédits arrive au bout de son allocation : ${p.keyPrefix} ` +
+            `a franchi ${top} % (${p.used} sur ${p.limit} requêtes accordées une fois) et n'a plus de crédits. ` +
+            `Au plafond, ses appels sont refusés jusqu'à une recharge.`
+          : `Une clé qui a acheté des crédits arrive au bout de ses requêtes gratuites : ${p.keyPrefix} ` +
+            `a franchi ${top} % (${p.used} sur ${p.limit} requêtes gratuites ${span}) et n'a plus de crédits. ` +
+            `Au plafond, ses appels sont refusés jusqu'à une recharge ou la remise à zéro du ${reset}.`
         : `Une clé payante approche de son plafond : ${p.keyPrefix} ` +
           `(${p.plan === 'pro' ? 'abonnement Pro' : 'abonnement'}) a franchi ${top} % ` +
           `(${p.used} sur ${p.limit} requêtes ${span}). ` +
@@ -436,6 +441,7 @@ function alertOperatorCredits(p: {
   total: number;
   base?: number;
   allowance?: number;
+  noRecredit?: boolean;
 }): void {
   try {
     if (!keyHasPurchase(p.keyHash)) return;
@@ -443,12 +449,22 @@ function alertOperatorCredits(p: {
     // que les périodes AAAA-MM, celle-ci reste invisible pour lui.
     const lockPeriod = creditsNoticeLock(p.total);
     if (!claimOpsNotice(p.keyHash, lockPeriod, 90)) return;
+    // La règle B débite l'allocation AVANT les crédits : quand les crédits
+    // baissent, l'allocation de la période est déjà dépensée. À zéro, plus rien
+    // ne passe avant une recharge, ou la remise à zéro d'une allocation qui se
+    // renouvelle.
     const after =
       typeof p.allowance === 'number' && p.allowance > 0
-        ? `À zéro, elle retombe à ses ${p.allowance} requêtes par mois, refusées au-delà jusqu'à une recharge.`
+        ? p.noRecredit
+          ? `À zéro, ses appels sont refusés jusqu'à une recharge (son allocation de ${p.allowance} requêtes, accordée une fois, ne se renouvelle pas).`
+          : `À zéro, ses appels sont refusés jusqu'à une recharge ou la remise à zéro de son allocation de ${p.allowance} requêtes.`
         : `À zéro, ses appels sont refusés jusqu'à une recharge.`;
+    // Une sorte à part : le plafond de cinq messages par heure de
+    // `quota:paying-key` ne peut pas taire celui-ci, qui ne revient pas (seul
+    // l'appel qui franchit les 10 % le déclenche, et une recharge change le
+    // verrou). Le verrou rendu ne sert qu'à un rejeu du même franchissement.
     void adminEventAlertSent(
-      'quota:paying-key',
+      'quota:paying-credits',
       `Les crédits achetés d'une clé s'épuisent : ${p.keyPrefix} n'a plus que ${p.remaining} crédits ` +
         `sur ${p.base ?? p.total}. ${after}`,
     )
@@ -496,6 +512,8 @@ export async function maybeSendCreditsWarning(p: {
   base?: number;
   /** L'allocation mensuelle de la clé (200 gratuites, Pro…), 0 ou absent pour une clé née d'un achat. */
   allowance?: number;
+  /** L'allocation a été accordée une fois (`no_recredit`) : elle ne se renouvelle pas. */
+  noRecredit?: boolean;
 }): Promise<CreditsNoticeOutcome> {
   // Claude-Alain d'abord : il veut savoir, que le client soit joignable ou non.
   alertOperatorCredits(p);

@@ -355,6 +355,7 @@ function warnOnCreditsCrossing(k: KeyContext, before: number, after: number): vo
     total: k.creditsTotal ?? 0,
     base,
     allowance: k.allowance,
+    noRecredit: k.noRecredit,
   }).catch((err) =>
     console.error('[credits-notice] warning failed:', err instanceof Error ? err.message : err),
   );

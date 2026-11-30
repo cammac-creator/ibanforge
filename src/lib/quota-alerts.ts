@@ -382,7 +382,10 @@ export function purgeSettingsOfDeadKeys(): number {
   // Trois cas : clé désactivée depuis plus de 30 jours, clé supprimée, et clé
   // ENCORE ACTIVE qui n'a plus d'allocation mensuelle (abonnement terminé, 0
   // écrit en base) : une alerte de quota n'y part jamais, ses adresses ajoutées
-  // n'ont plus d'objet et le titulaire ne peut plus que les retirer.
+  // n'ont plus d'objet et le titulaire ne peut plus que les retirer. Le verrou
+  // `ops-credits-…` d'une clé née d'un achat part avec elles, sans effet : seul
+  // l'appel qui franchit les 10 % du solde envoie ce message, et il ne revient
+  // qu'après une recharge, qui change de verrou.
   const dead = `key_hash IN (SELECT key_hash FROM api_keys WHERE active = 0 AND deactivated_at < datetime('now', '-30 days'))
                 OR key_hash NOT IN (SELECT key_hash FROM api_keys)
                 OR key_hash IN (SELECT key_hash FROM api_keys WHERE active = 1 AND monthly_limit IS NOT NULL AND monthly_limit <= 0)`;

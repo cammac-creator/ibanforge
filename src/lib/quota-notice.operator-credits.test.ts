@@ -177,9 +177,9 @@ describe('les crédits eux-mêmes tombent à 10 %', () => {
     await call();
     expect(operator).toHaveBeenCalledTimes(1);
     const [kind, text] = operator.mock.calls[0];
-    expect(kind).toBe('quota:paying-key');
+    expect(kind).toBe('quota:paying-credits');
     expect(text).toContain(`${prefix} n'a plus que 100 crédits sur 1000`);
-    expect(text).toContain('ses 200 requêtes par mois');
+    expect(text).toContain('la remise à zéro de son allocation de 200 requêtes');
     expect(text).not.toContain('@');
   });
 
@@ -213,7 +213,7 @@ describe('les crédits eux-mêmes tombent à 10 %', () => {
     expect(operator).not.toHaveBeenCalled();
   });
 
-  it('un message tu rend le verrou : il repart au franchissement suivant', async () => {
+  it('un message tu rend le verrou : un rejeu du même franchissement le renvoie', async () => {
     const holder = address('credits-muted');
     const { keyHash, prefix } = freeKey(holder, true);
     operator.mockResolvedValueOnce(false);
@@ -229,5 +229,40 @@ describe('les crédits eux-mêmes tombent à 10 %', () => {
     await settle();
     await call();
     expect(operator).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('une allocation accordée une fois (no_recredit), sur une clé qui a acheté', () => {
+  it('ni l’allocation ni les crédits ne promettent de remise à zéro', async () => {
+    const holder = address('once');
+    const { keyHash, prefix } = freeKey(holder, true);
+    getStatsDB().prepare('UPDATE api_keys SET no_recredit = 1 WHERE key_hash = ?').run(keyHash);
+    await maybeSendQuotaWarning({
+      keyHash,
+      email: holder,
+      keyPrefix: prefix,
+      used: 23,
+      limit: 25,
+      month: '2035-05',
+      crossed: [90],
+    });
+    expect(operator).toHaveBeenCalledTimes(1);
+    const first = operator.mock.calls[0][1];
+    expect(first).toContain('23 sur 25 requêtes accordées une fois');
+    expect(first).not.toContain('remise à zéro');
+
+    await maybeSendCreditsWarning({
+      keyHash,
+      email: holder,
+      keyPrefix: prefix,
+      remaining: 30,
+      total: 300,
+      allowance: 25,
+      noRecredit: true,
+    });
+    expect(operator).toHaveBeenCalledTimes(2);
+    const second = operator.mock.calls[1][1];
+    expect(second).toContain('ne se renouvelle pas');
+    expect(second).not.toContain('remise à zéro');
   });
 });
