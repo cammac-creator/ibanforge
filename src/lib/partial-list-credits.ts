@@ -3,12 +3,13 @@ import { ilMnRegisterName } from './il-mn-credit.js';
 import { ruRegisterName } from './ru-credit.js';
 import { dkRegisterName } from './dk-credit.js';
 import { trRegisterName } from './tr-credit.js';
+import { centralBankListRegisterName } from './central-bank-list-credit.js';
 
 /**
  * The "Data sources and attribution" lines of the API's /llms.txt for the partial
  * lists served from the private overlay: Israel and Mongolia (28/10/2026), Russia
  * (28/10/2026), Denmark, the Faroe Islands and Greenland (18/11/2026) and Türkiye
- * (18/11/2026).
+ * (18/11/2026), and Kazakhstan, Georgia, Moldova and Ukraine (30/11/2026).
  *
  * ## Why this file exists
  *
@@ -55,6 +56,26 @@ const PARTIAL_LISTS: readonly PartialList[] = [
     credit: dkRegisterName,
   },
   { label: 'Turkish bank codes', countries: ['TR'], credit: trRegisterName },
+  {
+    label: 'Kazakh bank codes',
+    countries: ['KZ'],
+    credit: (source, asOf) => centralBankListRegisterName('KZ', source, asOf),
+  },
+  {
+    label: 'Georgian bank codes',
+    countries: ['GE'],
+    credit: (source, asOf) => centralBankListRegisterName('GE', source, asOf),
+  },
+  {
+    label: 'Moldovan bank codes',
+    countries: ['MD'],
+    credit: (source, asOf) => centralBankListRegisterName('MD', source, asOf),
+  },
+  {
+    label: 'Ukrainian bank codes',
+    countries: ['UA'],
+    credit: (source, asOf) => centralBankListRegisterName('UA', source, asOf),
+  },
 ];
 
 /** The countries this file credits, for the test. */
