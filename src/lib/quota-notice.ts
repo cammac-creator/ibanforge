@@ -173,10 +173,22 @@ function alertOperator(p: {
   period?: string;
   crossed: readonly AlertThreshold[];
   plan: 'free' | 'pro' | 'subscription';
+  /** Le solde de crédits d'une clé mixte (allocation puis crédits), absent sinon. */
+  creditsRemaining?: number;
 }): void {
   try {
     const worth = p.crossed.filter((t) => t >= 80);
     if (worth.length === 0 || !isPayingKey(p.keyHash)) return;
+    const credits =
+      typeof p.creditsRemaining === 'number' && p.creditsRemaining > 0 ? p.creditsRemaining : 0;
+    // Une clé sans abonnement qui paie par ses crédits (« free+pack ») : son
+    // allocation est le GRATUIT du mois, et ses crédits prennent le relais sans
+    // coupure (règle B). Vu le 30.11.2026 : « crédits achetés… N sur 200 »
+    // faisait croire à un plafond payé presque atteint, alors que presque tout
+    // le pack restait. Tant qu'il reste des crédits, rien ne s'arrête : aucun
+    // message. Le moment qui compte est l'épuisement des crédits, dit par
+    // `alertOperatorCredits`.
+    if (p.plan === 'free' && credits > 0) return;
     const top = Math.max(...worth) as AlertThreshold;
     // Les seuils plus bas franchis par le même appel sont verrouillés avec lui :
     // un lot qui saute de 70 à 100 % ne produit qu'un message.
@@ -185,20 +197,26 @@ function alertOperator(p: {
     );
     if (claimed.length === 0) return;
     const period = currentPeriodFor(p.keyHash);
-    const formula =
-      p.plan === 'pro'
-        ? 'abonnement Pro'
-        : p.plan === 'subscription'
-          ? 'abonnement'
-          : 'crédits achetés';
+    const span = period.anchored ? 'sur la période de facturation en cours' : 'ce mois-ci';
+    const reset = formatResetOfPeriod(period);
+    const text =
+      p.plan === 'free'
+        ? // Une clé qui a acheté des crédits, tous dépensés : le plafond gratuit
+          // redevient un vrai mur.
+          `Une clé qui a acheté des crédits arrive au bout de ses requêtes gratuites : ${p.keyPrefix} ` +
+          `a franchi ${top} % (${p.used} sur ${p.limit} requêtes gratuites ${span}) et n'a plus de crédits. ` +
+          `Au plafond, ses appels sont refusés jusqu'à une recharge ou la remise à zéro du ${reset}.`
+        : `Une clé payante approche de son plafond : ${p.keyPrefix} ` +
+          `(${p.plan === 'pro' ? 'abonnement Pro' : 'abonnement'}) a franchi ${top} % ` +
+          `(${p.used} sur ${p.limit} requêtes ${span}). ` +
+          (credits > 0
+            ? `Au-delà, ses ${credits} crédits achetés prennent le relais, sans coupure. `
+            : '') +
+          `Remise à zéro le ${reset}.`;
     // Le verrou est pris AVANT l'envoi ; si le message est tu (plafond de
     // l'heure) ou n'est pas parti, il est rendu pour qu'il reparte au prochain
     // franchissement du même seuil.
-    void adminEventAlertSent(
-      'quota:paying-key',
-      `Une clé payante approche de son plafond : ${p.keyPrefix} (${formula}) a franchi ${top} % ` +
-        `(${p.used} sur ${p.limit} requêtes ${period.anchored ? 'sur la période de facturation en cours' : 'ce mois-ci'}). Remise à zéro le ${formatResetOfPeriod(period)}.`,
-    )
+    void adminEventAlertSent('quota:paying-key', text)
       .then((sent) => {
         if (sent) return;
         for (const t of claimed)
@@ -400,6 +418,57 @@ export function crossesCreditsNotice(before: number, after: number, total: numbe
   return before > threshold && after <= threshold;
 }
 
+/**
+ * L'alerte d'EXPLOITATION des crédits (30.11.2026) : le pendant, pour un pack
+ * acheté, de `alertOperator`. Pour une clé qui paie par ses crédits, le vrai
+ * plafond n'est pas l'allocation gratuite du mois mais l'épuisement du pack :
+ * Claude-Alain est prévenu au même moment que le client, à 10 % du solde.
+ *
+ * Seulement une clé dont la lignée a ACHETÉ (un don de crédits n'est pas un
+ * client qui paie). Mêmes règles que `alertOperator` : le préfixe seul, jamais
+ * l'adresse ; un message par recharge (verrou sur le cumul acheté, comme le
+ * mail du client) ; verrou rendu si le message n'est pas parti. Ne lève jamais.
+ */
+function alertOperatorCredits(p: {
+  keyHash: string;
+  keyPrefix: string;
+  remaining: number;
+  total: number;
+  base?: number;
+  allowance?: number;
+}): void {
+  try {
+    if (!keyHasPurchase(p.keyHash)) return;
+    // La période du verrou n'est pas un mois : `account.ts` ne montre au client
+    // que les périodes AAAA-MM, celle-ci reste invisible pour lui.
+    const lockPeriod = creditsNoticeLock(p.total);
+    if (!claimOpsNotice(p.keyHash, lockPeriod, 90)) return;
+    const after =
+      typeof p.allowance === 'number' && p.allowance > 0
+        ? `À zéro, elle retombe à ses ${p.allowance} requêtes par mois, refusées au-delà jusqu'à une recharge.`
+        : `À zéro, ses appels sont refusés jusqu'à une recharge.`;
+    void adminEventAlertSent(
+      'quota:paying-key',
+      `Les crédits achetés d'une clé s'épuisent : ${p.keyPrefix} n'a plus que ${p.remaining} crédits ` +
+        `sur ${p.base ?? p.total}. ${after}`,
+    )
+      .then((sent) => {
+        if (!sent) releaseOpsNotice(p.keyHash, lockPeriod, 90);
+      })
+      .catch((err) =>
+        console.error(
+          '[quota-notice] verrou d’exploitation non rendu :',
+          err instanceof Error ? err.message : err,
+        ),
+      );
+  } catch (err) {
+    console.error(
+      '[quota-notice] alerte d’exploitation des crédits non envoyée :',
+      err instanceof Error ? err.message : err,
+    );
+  }
+}
+
 export type CreditsNoticeOutcome = Exclude<QuotaNoticeOutcome, 'too_new' | 'not_selected'>;
 
 /**
@@ -425,7 +494,11 @@ export async function maybeSendCreditsWarning(p: {
    * « sur N » du mail. Absent = le cumul, comme avant le lot B1.
    */
   base?: number;
+  /** L'allocation mensuelle de la clé (200 gratuites, Pro…), 0 ou absent pour une clé née d'un achat. */
+  allowance?: number;
 }): Promise<CreditsNoticeOutcome> {
+  // Claude-Alain d'abord : il veut savoir, que le client soit joignable ou non.
+  alertOperatorCredits(p);
   // L'adresse de la clé, ou celle de la personne qui a payé pour elle (ZG8).
   const to = serviceContact(p.keyHash, p.email);
   if (!to) return 'no_contact';
