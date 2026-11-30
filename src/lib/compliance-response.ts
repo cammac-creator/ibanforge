@@ -133,7 +133,7 @@ export interface ComplianceResponse extends IBANValidationResult {
 }
 
 /**
- * Règle du 01/12/2026 : une liste de banque centrale (Kazakhstan, Géorgie, Moldavie,
+ * Règle du 30/11/2026 : une liste de banque centrale (Kazakhstan, Géorgie, Moldavie,
  * Ukraine) ne fait JAMAIS baisser le score ni perdre un criblage par rapport à ce que la
  * réponse valait avant elle. Un code qu'elle nomme et qui reste SANS BIC (`bic8` null :
  * Moldavie toujours, participant kazakh ou géorgien au BIC étranger ou absent, banque

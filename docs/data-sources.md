@@ -83,8 +83,10 @@ hors dépôt, sans les clés ibancalculator de la surcouche) : un code kazakh, g
 `verified` ; une banque ukrainienne en liquidation passe de `not_in_register` à `verified` + `retired` ;
 un code ukrainien que personne ne porte reste `not_in_register`.
 
-**La conformité** (route payante, `src/lib/compliance-response.ts`). Règle de l'intégrateur du 01/12/2026 : une liste
-de banque centrale ne fait JAMAIS baisser le score ni perdre un criblage par rapport à la réponse d'avant elle.
+**La conformité** (route payante, `src/lib/compliance-response.ts`). Règle de l'intégrateur du 30/11/2026 : une liste
+de banque centrale ne fait jamais perdre un criblage, et un code qu'elle nomme SANS BIC ne voit jamais son score baisser
+par rapport à la réponse d'avant elle (un code qu'elle nomme AVEC un BIC du pays est désormais criblé : son score
+peut baisser, parce que le criblage a lieu).
 - Un code que la liste nomme et qui reste SANS BIC (Moldavie toujours ; participant kazakh ou géorgien au BIC
   étranger ou absent ; banque ukrainienne) n'est pas criblé : il est compté comme avant la liste, un code non
   vérifié (`bank_code_unverified`), et, pour KZ, GE et MD, le plancher `bank_code_data_unavailable` s'y ajoute

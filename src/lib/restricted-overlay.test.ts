@@ -391,6 +391,8 @@ describe('surcouche : extraction, contrôle, fusion', () => {
       ).n;
     const before = italian(pub);
     pub.close();
+    // Sans ligne italienne dans la base publique, la comparaison plus bas ne prouverait rien.
+    expect(before).toBeGreaterThan(0);
     const merged = (withdrawn: string | undefined, name: string) =>
       buildMergedDatabase({
         kind: 'bic',

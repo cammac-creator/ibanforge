@@ -1477,8 +1477,9 @@ function resolveBank(cc: string, bankCode: string): BankResolution {
   //
   // Le Kazakhstan, la Géorgie, la Moldavie et l'Ukraine (30/11/2026) : la liste de la banque
   // centrale gagne de même. Kazakhstan et Géorgie publient un BIC à côté du code (retenu
-  // seulement s'il a la forme d'un BIC du pays) ; la Moldavie n'en publie pas, et ses clés de
-  // la carte (copie ibancalculator) ne sont pas retenues pour un code que la liste nomme.
+  // seulement s'il a la forme d'un BIC du pays) ; la Moldavie n'en publie pas. Pour un code
+  // listé sans BIC du pays, la clé de la carte (copie ibancalculator) n'est gardée que si son
+  // établissement concorde avec le nom de la liste (listNameMatchesBank), sinon `bic: null`.
   // L'Ukraine n'en publie pas non plus, mais un code listé garde la clé publique de la carte :
   // elle a été recoupée par le nom (listedCodeDropsCompositeBic).
   if (
@@ -1496,7 +1497,7 @@ function resolveBank(cc: string, bankCode: string): BankResolution {
     try {
       const reg = nationalRegisterAvailable(cc) ? lookupNationalCode(cc, bankCode) : null;
       if (reg && !reg.bic && isDkList(cc)) bic = null;
-      // Kazakhstan, Géorgie, Moldavie (rev. du 01/12/2026) : la clé de la carte est gardée, donc
+      // Kazakhstan, Géorgie, Moldavie (révision du 30/11/2026) : la clé de la carte est gardée, donc
       // criblée, quand son établissement concorde avec le nom de la liste ; sinon `bic: null`.
       if (
         reg &&

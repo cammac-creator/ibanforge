@@ -83,7 +83,7 @@ export function centralBankListRetiredRegisterName(
  * ibancalculator) n'est gardée que si son établissement CONCORDE avec le nom de la liste
  * (`listNameMatchesBank`) ; sinon `bic: null`, comme le Danemark, parce que la clé nommerait
  * peut-être une autre banque que `bank_code_check.institution`. Concordante, la clé garde son
- * BIC, donc son criblage : une liste ne fait jamais perdre un criblage (règle du 01/12/2026).
+ * BIC, donc son criblage : une liste ne fait jamais perdre un criblage (règle du 30/11/2026).
  * L'Ukraine garde toujours la clé publique d'un code listé : ses quatorze clés ont toutes été
  * recoupées par le nom avec la liste le 30/11/2026.
  */

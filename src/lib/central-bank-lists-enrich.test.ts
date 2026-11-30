@@ -229,7 +229,7 @@ describe('KZ, GE, MD, UA: the central bank lists, partial and private', () => {
     expect(r.bank_code_holder).toBe('inferred');
   });
 
-  // Règle du 01/12/2026 : une liste de banque centrale ne fait JAMAIS baisser le score ni perdre
+  // Règle du 30/11/2026 : une liste de banque centrale ne fait JAMAIS baisser le score ni perdre
   // un criblage par rapport à la réponse d'avant elle. Les « avant » sont mesurés ici, listes
   // déchargées, dans le même état des clés.
   describe('compliance and enrichment: a list never lowers a score nor loses a screening', () => {
