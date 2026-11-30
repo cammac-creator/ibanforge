@@ -229,47 +229,124 @@ describe('KZ, GE, MD, UA: the central bank lists, partial and private', () => {
     expect(r.bank_code_holder).toBe('inferred');
   });
 
-  // Kazakhstan, Géorgie, Moldavie : comme la Turquie (src/lib/tr-enrich.test.ts), un code que la
-  // liste nomme SANS BIC garde le plancher `bank_code_data_unavailable` tant qu'aucune clé du
-  // pays n'est servie (la liste répond seule) ; il le perd quand les clés sont servies. Un code
-  // listé AVEC un BIC est criblé comme les autres : le plancher ne le concerne pas.
-  it('on the compliance check, a code named with no BIC keeps the floor while no map key is served', () => {
-    unloadLists();
-    loadLists();
-    const seen = () => ({
-      kzNoBic: buildComplianceResponse(kz('802')).compliance,
-      mdNoBic: buildComplianceResponse(md('ZA')).compliance,
-      geWithBic: buildComplianceResponse(ge('YB')).compliance,
+  // Règle du 01/12/2026 : une liste de banque centrale ne fait JAMAIS baisser le score ni perdre
+  // un criblage par rapport à la réponse d'avant elle. Les « avant » sont mesurés ici, listes
+  // déchargées, dans le même état des clés.
+  describe('compliance and enrichment: a list never lowers a score nor loses a screening', () => {
+    const KEY_BIC = { KZ: 'XMPZKZ22XXX', MD: 'XMPZMD22XXX' } as const;
+    const insertKeys = () => {
+      const db = new Database(fixture.bicPath);
+      const key = db.prepare(
+        "INSERT OR REPLACE INTO curated_bank_codes (country, code, bic, source, as_of) VALUES (?, ?, ?, 'Remplissage', '2026-01-01')",
+      );
+      key.run('KZ', '802', KEY_BIC.KZ); // listé « Beta Bank inventée », sans BIC
+      key.run('KZ', '899', KEY_BIC.KZ);
+      key.run('MD', 'ZA', KEY_BIC.MD); // listé « Delta Banque inventée », sans BIC
+      key.run('MD', 'Q9', KEY_BIC.MD);
+      key.run('GE', 'QZ', 'XMPZGE22XXX');
+      const dir = db.prepare(
+        `INSERT OR REPLACE INTO bic_entries (bic8, bic11, institution, country_code, country_name, city, branch_code, source)
+         VALUES (?, ?, ?, ?, ?, '', 'XXX', 'gleif')`,
+      );
+      // La clé kazakhe nomme la MÊME banque que la liste ; la clé moldave en nomme une autre.
+      dir.run('XMPZKZ22', KEY_BIC.KZ, 'BETA BANK INVENTEE JSC', 'KZ', 'Kazakhstan');
+      dir.run('XMPZMD22', KEY_BIC.MD, 'OMEGA FINANCE S.A.', 'MD', 'Moldova');
+      db.close();
+      resetStatements();
+      resetNationalRegisterStatements();
+    };
+    const dropKeys = () => {
+      const db = new Database(fixture.bicPath);
+      db.prepare('DELETE FROM curated_bank_codes').run();
+      db.prepare("DELETE FROM bic_entries WHERE bic8 IN ('XMPZKZ22', 'XMPZMD22')").run();
+      db.close();
+      resetStatements();
+      resetNationalRegisterStatements();
+    };
+    const summary = (iban: string) => {
+      const c = buildComplianceResponse(iban).compliance;
+      return { score: c.risk_score ?? 0, level: c.risk_level, flags: c.flags };
+    };
+    const probes = () => ({
+      kzSameName: kz('802'),
+      mdOtherName: md('ZA'),
+      uaActive: ua('990001'),
+      uaRetired: ua('990002'),
     });
-    const alone = seen();
-    for (const name of ['kzNoBic', 'mdNoBic'] as const) {
-      expect(alone[name].flags, name).toContain('bank_code_data_unavailable');
-      expect(alone[name].flags, name).not.toContain('bank_code_unverified');
-      expect(alone[name].risk_score, name).toBeGreaterThanOrEqual(50);
-    }
-    expect(alone.geWithBic.flags).not.toContain('bank_code_data_unavailable');
-    // Les clés compilées de chaque pays sont servies (un code que la liste ne nomme pas) :
-    // la liste n'est plus seule, le plancher tombe pour les codes qu'elle nomme sans BIC.
-    const db = new Database(fixture.bicPath);
-    const key = db.prepare(
-      "INSERT INTO curated_bank_codes (country, code, bic, source, as_of) VALUES (?, ?, ?, 'Remplissage', '2026-01-01')",
-    );
-    key.run('KZ', '899', 'XMPZKZ22XXX');
-    key.run('MD', 'Q9', 'XMPZMD22XXX');
-    key.run('GE', 'QZ', 'XMPZGE22XXX');
-    db.close();
-    resetStatements();
-    resetNationalRegisterStatements();
-    const withKeys = seen();
-    for (const name of ['kzNoBic', 'mdNoBic'] as const) {
-      expect(withKeys[name].flags, name).not.toContain('bank_code_data_unavailable');
-      expect(withKeys[name].risk_score ?? 0, name).toBeLessThan(alone[name].risk_score ?? 0);
-    }
-    const cleanup = new Database(fixture.bicPath);
-    cleanup.prepare('DELETE FROM curated_bank_codes').run();
-    cleanup.close();
-    resetStatements();
-    resetNationalRegisterStatements();
+    const measure = () =>
+      Object.fromEntries(Object.entries(probes()).map(([k, v]) => [k, summary(v)])) as Record<
+        keyof ReturnType<typeof probes>,
+        ReturnType<typeof summary>
+      >;
+
+    it('without any map key: the floor stays (KZ, MD), UA keeps its score', () => {
+      dropKeys();
+      unloadLists();
+      const before = measure();
+      loadLists();
+      const after = measure();
+      for (const k of Object.keys(before) as Array<keyof typeof before>)
+        expect(after[k].score, k).toBeGreaterThanOrEqual(before[k].score);
+      expect(after.kzSameName.flags).toContain('bank_code_data_unavailable');
+      expect(after.mdOtherName.flags).toContain('bank_code_data_unavailable');
+      expect(after.kzSameName.score).toBe(50);
+      expect(after.mdOtherName.score).toBe(50);
+      // Ukraine : exactement la réponse d'avant, 20 medium, drapeau `bank_code_unverified`.
+      for (const k of ['uaActive', 'uaRetired'] as const) {
+        expect(after[k], k).toEqual(before[k]);
+        expect(after[k].score, k).toBe(20);
+        expect(after[k].level, k).toBe('medium');
+        expect(after[k].flags, k).toContain('bank_code_unverified');
+      }
+    });
+
+    it('with the map keys: a key that agrees with the list keeps its BIC and its screening', () => {
+      dropKeys();
+      unloadLists();
+      insertKeys();
+      const before = measure();
+      loadLists();
+      const after = measure();
+      // Même nom : la clé reste, la réponse de conformité est celle d'avant, criblée.
+      const kzAnswer = check(kz('802'));
+      expect(kzAnswer.bic?.code).toBe(KEY_BIC.KZ);
+      expect(kzAnswer.bank_code_check?.institution?.name).toBe('Beta Bank inventée');
+      // Seul le drapeau sans poids `bank_code_inferred` tombe : la liste, plus sûre que la clé, confirme.
+      expect(after.kzSameName.score).toBe(before.kzSameName.score);
+      expect(after.kzSameName.level).toBe(before.kzSameName.level);
+      expect(after.kzSameName.flags).toEqual(
+        before.kzSameName.flags.filter((f) => f !== 'bank_code_inferred'),
+      );
+      expect(after.kzSameName.flags).not.toContain('no_bank_resolved');
+      // Autre nom : `bic: null` comme aujourd'hui, plancher, score jamais plus bas.
+      const mdAnswer = check(md('ZA'));
+      expect(mdAnswer.bic).toBeNull();
+      expect(mdAnswer.bank_code_check?.institution?.name).toBe('Delta Banque inventée');
+      expect(after.mdOtherName.flags).toContain('bank_code_data_unavailable');
+      expect(after.mdOtherName.score).toBeGreaterThanOrEqual(before.mdOtherName.score);
+      expect(after.mdOtherName.score).toBeGreaterThanOrEqual(50);
+      // Ukraine : pas de baisse.
+      expect(after.uaActive).toEqual(before.uaActive);
+      expect(after.uaRetired).toEqual(before.uaRetired);
+      dropKeys();
+    });
+
+    it('an Italian retired code does not move: the Ukrainian path is the Ukraine only', () => {
+      const db = new Database(fixture.bicPath);
+      db.prepare(
+        `INSERT OR REPLACE INTO national_bank_codes_retired (country, code, name, retired_on, successor_code, successor_name, source, as_of)
+         VALUES ('IT', '99999', 'Banca inventata', '2020-01-01', NULL, NULL, 'Remplissage', '2026-01-01')`,
+      ).run();
+      db.close();
+      resetNationalRegisterStatements();
+      const it = ibanFor('IT', `X${'99999'}${'00000'}${'0'.repeat(12)}`);
+      const answer = check(it);
+      expect(answer.bank_code_check?.retired).toBe(true);
+      const c = summary(it);
+      // Un code radié italien : détenteur déduit, drapeau sans poids, jamais `unverified`.
+      expect(c.flags).toContain('bank_code_inferred');
+      expect(c.flags).not.toContain('bank_code_unverified');
+    });
   });
 
   // L'audit de fichier : la ligne d'un code que la liste nomme porte le crédit daté de la ligne ;

@@ -39,7 +39,9 @@ refuse plutôt que deviner : code de la mauvaise forme, code en double, nom vide
 rompus, en-tête absent ou changé, plafond de taille (octets et lignes) et délai (`scripts/bounded-read.ts`).
 
 **Le BIC.** Gardé seulement s'il a la forme d'un BIC du pays (positions 5 et 6 : `KZ` ou `GE`), sinon le
-nom seul et `bic: null` (un participant dont le BIC est celui d'un autre pays est nommé, son BIC n'est pas servi ; l'édition lue en compte un). La Moldavie et l'Ukraine n'en publient pas.
+nom seul : un participant dont le BIC imprimé est celui d'un autre pays est NOMMÉ, son BIC n'est pas servi et
+n'est pas criblé (pas de criblage d'un BIC étranger dans ce lot), et la conformité garde alors le plancher
+(voir plus bas). La Moldavie et l'Ukraine n'en publient pas.
 
 **Ce qui est lu.** Kazakhstan : le seul tableau de la page. Géorgie : le tableau de la page (JSON de
 `__NEXT_DATA__`) ; le fichier XLSX connu ne sert que si la page ne répond pas, et son nom porte la date
@@ -64,12 +66,14 @@ lue) fait échouer le chargeur. Membre `register_ua_retired`, repris et en panne
 un code listé répond `verified`, `match: "register"`, `authoritative: false`, `bank_code_holder:
 "confirmed"`, la banque dans `institution` (le nom seul), avec le crédit daté et la réserve dans `register`
 (`src/lib/central-bank-list-credit.ts`) ; un code absent garde la réponse d'avant, jamais `not_allocated`.
-La liste GAGNE sur la carte composite là où elle répond : pour le Kazakhstan, la Géorgie et la Moldavie, dont les
-clés viennent de la compilation ibancalculator (membres `map_kz`, `map_ge`, `map_md`, servis « là où la liste
-officielle ne répond pas »), un code listé sans BIC valide répond `bic: null` plutôt que la clé de la carte, qui
-pourrait nommer une autre banque que `institution` (même règle que le Danemark). L'Ukraine garde la clé publique
-d'un code listé : ses quatorze clés ont été recoupées par le nom avec la liste le 30/11/2026 (toutes des têtes en
-activité, noms concordants). Ces quatre pays ne sont PAS dans `privateRegisterNotLoaded` : sans la surcouche,
+La liste GAGNE sur la carte composite là où elle répond, sans jamais faire perdre un criblage : pour le
+Kazakhstan, la Géorgie et la Moldavie, dont les clés viennent de la compilation ibancalculator (membres `map_kz`,
+`map_ge`, `map_md`), un code listé sans BIC valide garde le BIC de la clé quand l'établissement de la clé concorde
+avec le nom de la liste (mots distinctifs latins identiques, `listNameMatchesBank`), donc il reste criblé ; sinon
+(autre nom, ou nom sans lettres latines, rien ne se devine d'une translittération) `bic: null` comme le Danemark,
+pour ne pas servir le BIC d'une autre banque que `institution`. Un code listé AVEC un BIC du pays prend le BIC
+de la liste. L'Ukraine garde la clé publique d'un code listé : ses quatorze clés ont été recoupées par le nom avec
+la liste le 30/11/2026 (toutes des têtes en activité, noms concordants). Ces quatre pays ne sont PAS dans `privateRegisterNotLoaded` : sans la surcouche,
 ils répondent comme avant (`src/lib/central-bank-lists-enrich.test.ts`).
 
 Avant et après, sur la base publique puis sur la base publique plus les quatre listes (essai local du 30/11/2026,
@@ -79,21 +83,23 @@ hors dépôt, sans les clés ibancalculator de la surcouche) : un code kazakh, g
 `verified` ; une banque ukrainienne en liquidation passe de `not_in_register` à `verified` + `retired` ;
 un code ukrainien que personne ne porte reste `not_in_register`.
 
-**La conformité** (route payante, `src/lib/compliance-response.ts`) change, et c'est voulu. Mesuré dans l'essai
-local, sans les clés ibancalculator de la surcouche (score avant, après) :
-- un code kazakh ou géorgien listé AVEC un BIC du pays est criblé comme tout code qui a un BIC : le plancher
-  `bank_code_data_unavailable` tombe (50 elevated, puis 20 medium ou 10 low selon le pays) ;
-- un code listé SANS BIC (la Moldavie toujours, un participant kazakh ou géorgien dont le BIC n'est pas celui du
-  pays) garde le plancher `bank_code_data_unavailable` tant qu'aucune clé du pays n'est servie : la liste répond
-  SEULE, rien ne dit qu'une clé n'aurait pas nommé un autre établissement (la règle de la Turquie du 18/11/2026,
-  étendue à KZ, GE et MD, `LIST_NAMES_CODE_WITHOUT_BIC`) : score et niveau ne bougent pas (50 elevated, MD) ;
-  quand les clés sont servies, le code perd `bank_code_unverified` et le plancher, et le score baisse ;
-- Ukraine : un code actif sans clé perd `bank_code_unverified` (20 medium, 10 low), comme la Turquie (−10) ;
-  une banque en liquidation est traitée comme tout code radié (détenteur `inferred`, drapeau sans poids
-  `bank_code_inferred`, même chemin que les codes radiés italiens) : elle ne gagne aucun poids, 10 low.
-Sans BIC, l'établissement n'est jamais confronté aux listes de sanctions (`no_bank_resolved`). Deux points restent
-ouverts, voir la PR : une banque en liquidation qui pèse moins qu'un code inconnu ; et, pour la Moldavie, le
-criblage du BIC de la clé ibancalculator, perdu quand la liste officielle, sans BIC, gagne sur la clé.
+**La conformité** (route payante, `src/lib/compliance-response.ts`). Règle de l'intégrateur du 01/12/2026 : une liste
+de banque centrale ne fait JAMAIS baisser le score ni perdre un criblage par rapport à la réponse d'avant elle.
+- Un code que la liste nomme et qui reste SANS BIC (Moldavie toujours ; participant kazakh ou géorgien au BIC
+  étranger ou absent ; banque ukrainienne) n'est pas criblé : il est compté comme avant la liste, un code non
+  vérifié (`bank_code_unverified`), et, pour KZ, GE et MD, le plancher `bank_code_data_unavailable` s'y ajoute
+  que les clés du pays soient servies ou non (`CENTRAL_BANK_LIST_FLOOR`). Ukraine : pas de plancher (le pays n'en
+  a jamais eu), le score d'avant : 20 medium.
+- Un code kazakh ou géorgien listé AVEC un BIC du pays, ou dont la clé concorde, est criblé comme tout code qui a un
+  BIC : le plancher ne le concerne pas, et son score est celui d'un code criblé (il baisse seulement parce que
+  le criblage a lieu ; la clé concordante, elle, donne exactement la réponse d'avant).
+- Une banque ukrainienne en liquidation suit le chemin d'un code non vérifié (20 medium, `bank_code_unverified`,
+  `no_bank_resolved`), aucun code de raison nouveau ; les codes radiés italiens, eux, ne bougent pas
+  (essai de `src/lib/central-bank-lists-enrich.test.ts`).
+- Turquie : inchangée (plancher seulement quand aucune clé turque n'est servie).
+Mesuré dans l'essai (score avant, après) : sans clé du pays, MD 50 → 50, KZ sans BIC 50 → 50, UA actif 20 → 20,
+UA en liquidation 20 → 20 ; avec les clés, KZ dont la clé concorde 20 → 20 (BIC gardé, criblé), MD dont la clé
+nomme une autre banque 10 → 50 (plancher, `bic: null`), UA 20 → 20.
 
 **Planchers** (`RESTRICTED_FLOORS`, communs aux chargeurs) : `register_kz` 16, `register_ge` 10, `register_md` 10,
 `register_ua` 29, `register_ua_retired` 26 : environ la moitié de l'édition lue. Le plancher des banques

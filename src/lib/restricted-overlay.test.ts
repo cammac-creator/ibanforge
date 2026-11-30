@@ -381,6 +381,52 @@ describe('surcouche : extraction, contrôle, fusion', () => {
     expect(report.error).toBe('overlay_rows_outside_family:bic_entries');
   });
 
+  it('retire bank.gov.ua : les banques ukrainiennes en liquidation partent, les codes radiés italiens restent', () => {
+    const pub = openDb(publicBase.bic, true);
+    const italian = (db: ReturnType<typeof openDb>) =>
+      (
+        db
+          .prepare("SELECT COUNT(*) AS n FROM national_bank_codes_retired WHERE country = 'IT'")
+          .get() as { n: number }
+      ).n;
+    const before = italian(pub);
+    pub.close();
+    const merged = (withdrawn: string | undefined, name: string) =>
+      buildMergedDatabase({
+        kind: 'bic',
+        publicPath: publicBase.bic,
+        overlayPath: overlay.bic,
+        outputPath: join(dir, name),
+        withdrawn: withdrawnMembers(withdrawn).ids,
+      });
+    const retiredOf = (db: ReturnType<typeof openDb>, cc: string) =>
+      (
+        db
+          .prepare('SELECT COUNT(*) AS n FROM national_bank_codes_retired WHERE country = ?')
+          .get(cc) as { n: number }
+      ).n;
+    const served = merged(undefined, 'sans-retrait-ua.sqlite');
+    const a = openDb(served.path!, true);
+    expect(retiredOf(a, 'UA')).toBeGreaterThan(0);
+    a.close();
+    const out = merged('bank.gov.ua', 'retrait-ua.sqlite');
+    const state = (id: string) => out.members.find((m) => m.id === id)?.state;
+    expect(state('register_ua')).toBe('withdrawn');
+    expect(state('register_ua_retired')).toBe('withdrawn');
+    expect(state('register_kz')).toBe('applied');
+    const db = openDb(out.path!, true);
+    expect(retiredOf(db, 'UA')).toBe(0);
+    expect(italian(db)).toBe(before);
+    expect(
+      (
+        db.prepare("SELECT COUNT(*) AS n FROM national_bank_codes WHERE country = 'UA'").get() as {
+          n: number;
+        }
+      ).n,
+    ).toBe(0);
+    db.close();
+  });
+
   it('retire à la demande (RESTRICTED_WITHDRAWN) : lignes ôtées de la copie servie, ni refus ni perte', () => {
     // Règle du 28/10/2026 : une origine se retire en un redémarrage, sans toucher
     // au fichier privé. Le membre retiré n'est pas servi ; ses voisins de table,
