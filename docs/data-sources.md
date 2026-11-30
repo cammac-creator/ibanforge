@@ -32,7 +32,7 @@ sont interdites, pas celle-ci). Silence n'est pas permission : d'où le cas 2 pl
 
 **Le code, et pourquoi c'est celui de l'IBAN** (table de format de `iban-core`) : Kazakhstan `3!n13!c`
 (code à trois chiffres, zéros à gauche gardés, positions 5 à 7) ; Géorgie `2!a16!n` (deux LETTRES,
-positions 5 et 6) ; Moldavie `20!c` (identifiant de deux caractères, positions 5 et 6) ; Ukraine
+positions 5 et 6) ; Moldavie `2!c18!c` (identifiant de deux caractères, positions 5 et 6) ; Ukraine
 `6!n19!c` (le MFO à six chiffres, positions 5 à 10). Les codes en lettres (Géorgie, Moldavie) se lisent à
 la largeur exacte, sans zéros (`normaliseCode`, `src/lib/national-registers.ts`). Chaque chargeur
 refuse plutôt que deviner : code de la mauvaise forme, code en double, nom vide, numéros d'ordre
