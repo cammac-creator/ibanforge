@@ -186,3 +186,54 @@ describe('composite map, control of 18 November 2026', () => {
     expect(result.bic).toBeNull();
   });
 });
+
+/**
+ * Contrôle du 30 novembre 2026 : le Brésil contre la liste des participants du STR de la
+ * Banque centrale du Brésil (le code de banque de l'IBAN est l'ISPB), le Kosovo contre la
+ * liste des codes de banque de la BQK (V5, 2024). Même doctrine que ci-dessus.
+ */
+const REMOVED_20261130 = [
+  // Sicoob : aucun BIC attesté dans notre annuaire, le BIC servi (Deutsche Bank) était faux.
+  'BR:02038232',
+  // Absent du STR ; servait le BIC de Banco do Brasil sous un autre code.
+  'BR:33646988',
+];
+
+const CORRECTED_20261130: Record<string, string> = {
+  // Banco do Brasil (le BIC servi était celui de la Banque centrale).
+  'BR:00000000': 'BRASBRRJXXX',
+  // Bradesco (le BIC servi était celui de BBVA Brasil).
+  'BR:60746948': 'BBDEBRSPXXX',
+  // Kosovo : 21 et 22 étaient intervertis ; 23 est Banka Credins, pas PriBank.
+  'XK:21': 'ISBKXKPR',
+  'XK:22': 'TCZBXKPR',
+  'XK:23': 'CDISXKPR',
+  // Ajoutée : la Banka e Re e Kosovës, fusionnée dans NLB Prishtina.
+  'XK:12': 'NLPRXKPR',
+};
+
+describe('composite map, control of 30 November 2026', () => {
+  it('no longer carries the two Brazilian keys the control removed', () => {
+    expect(REMOVED_20261130.filter((key) => key in map)).toEqual([]);
+  });
+
+  it('carries the first-hand BIC on the Brazilian and Kosovar keys the control corrected', () => {
+    const wrong = Object.entries(CORRECTED_20261130).filter(([key, bic]) => map[key]?.bic !== bic);
+    expect(wrong).toEqual([]);
+  });
+
+  it('keeps Itaú and Santander, which the STR confirms, and Kosovo 18 stays absent (no BIC)', () => {
+    expect(map['BR:60701190']?.bic).toBe('ITAUBRSPXXX');
+    expect('BR:90400888' in map).toBe(true);
+    expect('XK:18' in map).toBe(false);
+  });
+
+  it('answers "absent from our data", and no BIC, for a removed Brazilian code', () => {
+    // ISPB 02038232 (retiré), agence 00001, compte 0000012345, type C, titulaire 1.
+    const result = validateIBAN(ibanOver('BR', `02038232${'00001'}${'0000012345'}C1`));
+    enrichResult(result);
+    expect(result.valid).toBe(true);
+    expect(result.bank_code_check?.status).toBe('not_in_register');
+    expect(result.bic).toBeNull();
+  });
+});
