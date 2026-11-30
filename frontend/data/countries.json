@@ -555,7 +555,7 @@
      "name": "bank_code",
      "from": 5,
      "to": 12,
-     "spec": "8!n"
+     "spec": "8!c"
     },
     {
      "name": "branch_code",
