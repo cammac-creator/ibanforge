@@ -77,6 +77,10 @@ const DISPLAY_ORDER = [
   'DK',
   'FO',
   'GL',
+  'KZ',
+  'GE',
+  'MD',
+  'UA',
   'LV',
   'GI',
 ];

@@ -885,6 +885,83 @@ Katılımcıları (participants in the TCMB payment systems, PDF)
          absence is not a non-allocation. It answers only for a code the keys
          of the Türkiye Bankalar Birliği (below) do not carry.
 
+National Bank of Kazakhstan (NBRK), Справочник БИК РК (directory of BIC of the
+Republic of Kazakhstan, HTML table)
+  Never in: this repository. From 30 November 2026, once its private
+         repository carries this list (rebuilt every month), the API reads
+         from it: for each participant, the three-digit bank code (positions 5
+         to 7 of a Kazakh IBAN), the name as published (in Russian) and its BIC
+         when it is a BIC of Kazakhstan.
+  Terms: none published on the page (read on 30 November 2026); its robots.txt
+         does not disallow it. https://nationalbank.kz/ru/page/spravochnik-bik-rk-ps
+  Served with every API answer built from these codes, in
+  bank_code_check.register:
+         Source: National Bank of Kazakhstan (NBRK), directory of BIC of the
+         Republic of Kazakhstan (Справочник БИК РК), https://nationalbank.kz
+         (read by IBANforge on <date>). Partial register: the directory lists
+         the participants that hold a BIC and a bank code, not the allocation
+         of the bank-code space, so an absence is not a non-allocation.
+
+National Bank of Georgia (NBG), IBAN Bank Codes (RTGS participants, table of the
+page, from an XLSX file dated in its name)
+  Never in: this repository. From 30 November 2026, once its private
+         repository carries this list (rebuilt every month), the API reads
+         from it: for each participant, the two-letter IBAN code (positions 5
+         and 6 of a Georgian IBAN), the name as published and its RTGS code
+         when it is a BIC of Georgia. Dated by the edition in the file name.
+  Terms: none read on the page (30 November 2026); its robots.txt allows it.
+         https://nbg.gov.ge/en/payment-system/iban
+  Served with every API answer built from these codes, in
+  bank_code_check.register:
+         Source: National Bank of Georgia (NBG), IBAN bank codes (RTGS
+         participants), https://nbg.gov.ge, edition <date of the file>.
+         Partial register: the list maps the IBAN codes of the RTGS
+         participants to their names and BICs, not the allocation of the
+         bank-code space, so an absence is not a non-allocation.
+
+National Bank of Moldova (BNM), list of the identifiers of banks and other
+participants in the payment system used to form IBAN codes (PDF)
+  Never in: this repository. From 30 November 2026, once its private
+         repository carries this list (rebuilt every month), the API reads
+         from it: for each participant, the two-character identifier
+         (positions 5 and 6 of a Moldovan IBAN) and the name as published. The
+         list publishes no BIC, and none is served with it.
+  Terms: none published on the site (read on 30 November 2026).
+         https://bnm.md/ro/content/iban
+  Served with every API answer built from these codes, in
+  bank_code_check.register:
+         Source: National Bank of Moldova (BNM), list of the identifiers of
+         banks and other participants in the payment system used to form IBAN
+         codes (Lista identificatorilor SAPI), https://bnm.md (read by
+         IBANforge on <date>). Partial register: the identifiers of each
+         participant in its payment system (banks and other participants, no
+         BIC), not the allocation of the identifier space, so an absence is
+         not a non-allocation.
+
+National Bank of Ukraine (NBU), open data set of banks and their branches
+(get_data_branch, JSON)
+  Never in: this repository. From 30 November 2026, once its private
+         repository carries this list (rebuilt every month), the API reads
+         from it: for each head office (type 0), the six-digit MFO (positions
+         5 to 10 of a Ukrainian IBAN), the short name as published (in
+         Ukrainian) and its status. A head office in operation is named; one
+         that the data set gives as in liquidation is stored as a retired
+         code, with the status date the data set gives. Branches,
+         representations and regional directorates are not served. The data
+         set publishes no BIC, and none is served with it.
+  Terms: none published on the open data page (read on 30 November 2026); its
+         robots.txt disallows nothing.
+         https://bank.gov.ua/NBU_BankInfo/get_data_branch?json
+  Served with every API answer built from these codes, in
+  bank_code_check.register:
+         Source: National Bank of Ukraine (NBU), open data set of banks and
+         their branches (get_data_branch), https://bank.gov.ua (read by
+         IBANforge on <date>). Partial register: only the head offices are
+         served (by their MFO code); it is not the allocation of the code
+         space, so an absence is not a non-allocation. For a bank in
+         liquidation: The list gives this bank the status "in liquidation"
+         (Ліквідація) since <date>.
+
 Bank of England, List of PRA-regulated Banks
   Formerly in: data/bic.sqlite, table pra_banks (281 rows).
   Terms: written permission of 25 August 2026 for the monthly list as a

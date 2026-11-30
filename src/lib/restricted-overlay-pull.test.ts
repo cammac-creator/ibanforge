@@ -693,9 +693,13 @@ describe('tirage de la surcouche : contre un faux GitHub', () => {
     // autrichien, belge et saint-marinais : leurs lignes seules sont ôtées. De même
     // la liste danoise d'e-nettet (18/11/2026), pour ses trois pays.
     // La liste de la TCMB (18/11/2026) aussi.
+    // Les listes du Kazakhstan, de la Géorgie, de la Moldavie et de l'Ukraine (30/11/2026) de
+    // même, et les banques ukrainiennes en liquidation, rangées dans la table des codes radiés
+    // (celle de l'Italie y reste).
     o.exec(
-      "DELETE FROM national_bank_codes WHERE country IN ('IL', 'MN', 'RU', 'DK', 'FO', 'GL', 'TR')",
+      "DELETE FROM national_bank_codes WHERE country IN ('IL', 'MN', 'RU', 'DK', 'FO', 'GL', 'TR', 'KZ', 'GE', 'MD', 'UA')",
     );
+    o.exec("DELETE FROM national_bank_codes_retired WHERE country = 'UA'");
     // Et la table des licences des BIK russes, membre tardif à elle seule.
     o.exec('DROP TABLE ru_bik_licences');
     o.close();

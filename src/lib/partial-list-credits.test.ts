@@ -22,6 +22,10 @@ const { FIXTURE } = vi.hoisted(() => ({
       source: 'Central Bank of the Republic of Türkiye (TCMB), fixture list',
       as_of: '2026-01-07',
     },
+    KZ: { source: 'National Bank of Kazakhstan, fixture directory', as_of: '2026-01-08' },
+    GE: { source: 'National Bank of Georgia, fixture list', as_of: '2026-01-09' },
+    MD: { source: 'National Bank of Moldova, fixture list', as_of: '2026-01-10' },
+    UA: { source: 'National Bank of Ukraine, fixture data set', as_of: '2026-01-11' },
   } as Record<string, { source: string; as_of: string }>,
 }));
 
@@ -40,8 +44,8 @@ afterAll(() => closeAll());
 describe('partialListSourceLines', () => {
   it('credits each loaded list once, with its publisher, its date and its reserve', () => {
     const lines = partialListSourceLines();
-    expect(lines).toHaveLength(5);
-    const [il, mn, ru, dk, tr] = lines;
+    expect(lines).toHaveLength(9);
+    const [il, mn, ru, dk, tr, kz, ge, md, ua] = lines;
     expect(il).toMatch(/^- Israeli bank codes: Source: Bank of Israel, .*2026-01-02/);
     expect(mn).toMatch(/^- Mongolian bank codes: Source: Bank of Mongolia .*2026-01-03/);
     expect(ru).toMatch(/^- Russian bank codes: Source: Bank of Russia, .*2026-01-05/);
@@ -53,6 +57,10 @@ describe('partialListSourceLines', () => {
     expect(tr).toMatch(
       /^- Turkish bank codes: Source: Central Bank of the Republic of Türkiye .*2026-01-07/,
     );
+    expect(kz).toMatch(/^- Kazakh bank codes: Source: National Bank of Kazakhstan, .*2026-01-08/);
+    expect(ge).toMatch(/^- Georgian bank codes: Source: National Bank of Georgia, .*2026-01-09/);
+    expect(md).toMatch(/^- Moldovan bank codes: Source: National Bank of Moldova, .*2026-01-10/);
+    expect(ua).toMatch(/^- Ukrainian bank codes: Source: National Bank of Ukraine, .*2026-01-11/);
     for (const line of lines)
       expect(line).toMatch(/Partial (register|list): .*an absence is not a non-allocation/);
   });
@@ -63,7 +71,19 @@ describe('partialListSourceLines', () => {
   });
 
   it('covers every country of the overlay lists', () => {
-    expect([...PARTIAL_LIST_COUNTRIES].sort()).toEqual(['DK', 'FO', 'GL', 'IL', 'MN', 'RU', 'TR']);
+    expect([...PARTIAL_LIST_COUNTRIES].sort()).toEqual([
+      'DK',
+      'FO',
+      'GE',
+      'GL',
+      'IL',
+      'KZ',
+      'MD',
+      'MN',
+      'RU',
+      'TR',
+      'UA',
+    ]);
   });
 
   it('puts the lines in the sources section of the llms.txt the API serves', async () => {

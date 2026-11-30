@@ -97,6 +97,11 @@ describe('la famille « sous conditions », une seule constante', () => {
       'register_fo',
       'register_gl',
       'register_tr',
+      'register_kz',
+      'register_ge',
+      'register_md',
+      'register_ua',
+      'register_ua_retired',
     ]);
     expect(membersOf('compliance').map((m) => m.id)).toEqual([
       'un',
@@ -131,6 +136,11 @@ describe('la famille « sous conditions », une seule constante', () => {
       'register_fo',
       'register_gl',
       'register_tr',
+      'register_kz',
+      'register_ge',
+      'register_md',
+      'register_ua',
+      'register_ua_retired',
       'seco',
       'finma_register',
     ]);
@@ -160,12 +170,16 @@ describe('la famille « sous conditions », une seule constante', () => {
       'BE',
       'DK',
       'FO',
+      'GE',
       'GL',
       'IL',
+      'KZ',
+      'MD',
       'MN',
       'RU',
       'SM',
       'TR',
+      'UA',
     ]);
     expect([...restrictedBicSources()].sort()).toEqual(['eba_step2', 'nbp', 'oenb']);
   });
@@ -273,6 +287,7 @@ describe('surcouche : extraction, contrôle, fusion', () => {
       'curated_bank_codes',
       'fi_monetary_codes',
       'national_bank_codes',
+      'national_bank_codes_retired',
       'overlay_members',
       'overlay_meta',
       'pra_banks',
@@ -364,6 +379,54 @@ describe('surcouche : extraction, contrôle, fusion', () => {
     const report = inspectOverlay(tampered, 'bic');
     expect(report.ok).toBe(false);
     expect(report.error).toBe('overlay_rows_outside_family:bic_entries');
+  });
+
+  it('retire bank.gov.ua : les banques ukrainiennes en liquidation partent, les codes radiés italiens restent', () => {
+    const pub = openDb(publicBase.bic, true);
+    const italian = (db: ReturnType<typeof openDb>) =>
+      (
+        db
+          .prepare("SELECT COUNT(*) AS n FROM national_bank_codes_retired WHERE country = 'IT'")
+          .get() as { n: number }
+      ).n;
+    const before = italian(pub);
+    pub.close();
+    // Sans ligne italienne dans la base publique, la comparaison plus bas ne prouverait rien.
+    expect(before).toBeGreaterThan(0);
+    const merged = (withdrawn: string | undefined, name: string) =>
+      buildMergedDatabase({
+        kind: 'bic',
+        publicPath: publicBase.bic,
+        overlayPath: overlay.bic,
+        outputPath: join(dir, name),
+        withdrawn: withdrawnMembers(withdrawn).ids,
+      });
+    const retiredOf = (db: ReturnType<typeof openDb>, cc: string) =>
+      (
+        db
+          .prepare('SELECT COUNT(*) AS n FROM national_bank_codes_retired WHERE country = ?')
+          .get(cc) as { n: number }
+      ).n;
+    const served = merged(undefined, 'sans-retrait-ua.sqlite');
+    const a = openDb(served.path!, true);
+    expect(retiredOf(a, 'UA')).toBeGreaterThan(0);
+    a.close();
+    const out = merged('bank.gov.ua', 'retrait-ua.sqlite');
+    const state = (id: string) => out.members.find((m) => m.id === id)?.state;
+    expect(state('register_ua')).toBe('withdrawn');
+    expect(state('register_ua_retired')).toBe('withdrawn');
+    expect(state('register_kz')).toBe('applied');
+    const db = openDb(out.path!, true);
+    expect(retiredOf(db, 'UA')).toBe(0);
+    expect(italian(db)).toBe(before);
+    expect(
+      (
+        db.prepare("SELECT COUNT(*) AS n FROM national_bank_codes WHERE country = 'UA'").get() as {
+          n: number;
+        }
+      ).n,
+    ).toBe(0);
+    db.close();
   });
 
   it('retire à la demande (RESTRICTED_WITHDRAWN) : lignes ôtées de la copie servie, ni refus ni perte', () => {
@@ -586,6 +649,11 @@ describe('surcouche : extraction, contrôle, fusion', () => {
         register_fo: 'applied:identical',
         register_gl: 'applied:identical',
         register_tr: 'applied:identical',
+        register_kz: 'applied:identical',
+        register_ge: 'applied:identical',
+        register_md: 'applied:identical',
+        register_ua: 'applied:identical',
+        register_ua_retired: 'applied:identical',
       });
       expect(result.state).toBe('kept_public');
       const out = openDb(result.path!, true);

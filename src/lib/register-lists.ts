@@ -58,12 +58,26 @@ const SHORT_REGISTER_NAME: Record<string, string> = {
  * the Mongolbank a SWIFT column, the only one read; Russia on the same day (private overlay),
  * the Bank of Russia publishing the default SWIFT BIC of each BIK. Denmark, the Faroe Islands
  * and Greenland on 18/11/2026 (private overlay): e-nettet's IBAN list prints a BIC beside each
- * range of registration numbers. Luxembourg's register pairs its
+ * range of registration numbers. Kazakhstan and Georgia on 30/11/2026 (private overlay): the
+ * National Banks of Kazakhstan and Georgia print a BIC beside each code (kept only with the
+ * country's own letters); Moldova and Ukraine publish none, so they are not here. Luxembourg's register pairs its
  * BIC the same way but is left out, as it always has been. Estonia is NOT here:
  * its BIC comes from Eesti Pangaliit, joined by us, so `bic.basis` is
  * `curated_map`.
  */
-const PARTIAL_REGISTERS_PAIRING_THE_BIC = ['SM', 'ME', 'RS', 'IL', 'MN', 'RU', 'DK', 'FO', 'GL'];
+const PARTIAL_REGISTERS_PAIRING_THE_BIC = [
+  'SM',
+  'ME',
+  'RS',
+  'IL',
+  'MN',
+  'RU',
+  'DK',
+  'FO',
+  'GL',
+  'KZ',
+  'GE',
+];
 
 /**
  * What each register publishes about the institution, for the `institution`
@@ -106,6 +120,12 @@ const INSTITUTION_DEPTH: Record<string, InstitutionDepth> = {
   DK: { depth: 'town', publisher: 'e-nettet A/S' },
   FO: { depth: 'town', publisher: 'e-nettet A/S' },
   GL: { depth: 'town', publisher: 'e-nettet A/S' },
+  // Kazakhstan, Géorgie, Moldavie et Ukraine (30/11/2026, surcouche privée) : le nom seul,
+  // tel que la banque centrale l'écrit ; en russe pour le Kazakhstan, en ukrainien pour l'Ukraine.
+  KZ: { depth: 'name', publisher: 'the National Bank of Kazakhstan', script: 'Cyrillic' },
+  GE: { depth: 'name', publisher: 'the National Bank of Georgia' },
+  MD: { depth: 'name', publisher: 'the National Bank of Moldova' },
+  UA: { depth: 'name', publisher: 'the National Bank of Ukraine', script: 'Cyrillic' },
   // Le siège légal en Italie (pour une banque étrangère, sa succursale
   // italienne), et le LEI quand elle le publie. Sur un code radié, le nom seul.
   IT: { depth: 'registered_office', publisher: "the Banca d'Italia" },

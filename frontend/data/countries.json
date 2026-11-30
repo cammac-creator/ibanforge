@@ -1684,7 +1684,7 @@
     "schemes": [],
     "vop_required": false
    },
-   "register": "IBANforge composite bank-code map (assembled from BIC directories, not a national bank-code register)",
+   "register": "National Bank of Georgia, IBAN bank codes (the National Bank of Georgia's list maps the IBAN codes of the RTGS participants to their names and BICs, not the allocation of the bank-code space, so an absence is not a non-allocation)",
    "register_basis": "partial",
    "private_register": true,
    "api": null
@@ -2632,7 +2632,7 @@
     "schemes": [],
     "vop_required": false
    },
-   "register": "IBANforge composite bank-code map (assembled from BIC directories, not a national bank-code register)",
+   "register": "National Bank of Kazakhstan, directory of BIC of the Republic of Kazakhstan (the National Bank of Kazakhstan's directory lists the participants that hold a BIC and a bank code, not the allocation of the bank-code space, so an absence is not a non-allocation)",
    "register_basis": "partial",
    "private_register": true,
    "api": null
@@ -3147,7 +3147,7 @@
     ],
     "vop_required": false
    },
-   "register": "IBANforge composite bank-code map (assembled from BIC directories, not a national bank-code register)",
+   "register": "National Bank of Moldova, list of IBAN identifiers of the payment system participants (the National Bank of Moldova's list gives the IBAN identifier of each participant in its payment system (banks and other participants, no BIC), not the allocation of the identifier space, so an absence is not a non-allocation)",
    "register_basis": "partial",
    "private_register": true,
    "api": null
@@ -4967,35 +4967,10 @@
     "schemes": [],
     "vop_required": false
    },
-   "register": "IBANforge composite bank-code map (assembled from BIC directories, not a national bank-code register)",
-   "api": {
-    "valid": true,
-    "country": {
-     "code": "UA",
-     "name": "Ukraine"
-    },
-    "bic": null,
-    "bank_code_check": {
-     "value": "399622",
-     "status": "not_in_register",
-     "reason": "absent_from_reference_data",
-     "match": null,
-     "register": "IBANforge composite bank-code map (assembled from BIC directories, not a national bank-code register)",
-     "authoritative": false,
-     "as_of": "2026-11"
-    },
-    "sepa": {
-     "member": false,
-     "vop_required": false
-    },
-    "issuer": null,
-    "risk_indicators": {
-     "country_risk": "elevated",
-     "sepa_reachable": false,
-     "vop_coverage": false,
-     "test_bic": false
-    }
-   }
+   "register": "National Bank of Ukraine, open data set of banks and their branches (the National Bank of Ukraine's open data set lists banks and their branches, and only the head offices are served (by their MFO code); it is not the allocation of the code space, so an absence is not a non-allocation)",
+   "register_basis": "partial",
+   "private_register": true,
+   "api": null
   },
   "VA": {
    "code": "VA",

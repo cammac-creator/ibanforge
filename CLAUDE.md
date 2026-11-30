@@ -382,7 +382,15 @@ change), lue dans son PDF par `scripts/seed-national-tr.ts` : participants numé
 quatre chiffres), sans BIC, daté du jour de lecture ; elle ne répond qu'APRÈS la carte composite,
 donc un code que portent les clés TBB (`map_tr`) garde leur réponse, et la Turquie reste hors de
 `NATIONAL_REGISTERS` et de `NON_EXHAUSTIVE_REGISTERS` ; sur la conformité, sans les clés TBB, un
-code que la liste nomme seule garde le plancher `bank_code_data_unavailable`.
+code que la liste nomme seule garde le plancher `bank_code_data_unavailable`. Le 30.11, les
+listes des banques centrales du Kazakhstan, de la Géorgie, de la Moldavie et de l'Ukraine
+(`register_kz`, `register_ge`, `register_md`, `register_ua`, `register_ua_retired`, origines
+`nationalbank.kz`, `nbg.gov.ge`, `bnm.md`, `bank.gov.ua`, aucune condition lue), lues par
+`scripts/seed-national-{kz,ge,md,ua}.ts` : listes PARTIELLES (jamais `not_allocated`), qui gagnent
+sur les clés compilées de la carte composite là où elles répondent ; les banques têtes que le jeu
+ukrainien dit en liquidation vont dans la table des codes radiés (`national_bank_codes_retired`,
+le mécanisme de l'Italie) ; ces quatre pays ne sont PAS dans `privateRegisterNotLoaded` : sans la
+surcouche, ils répondent comme avant.
 
 ### Surcouche privée des données sous conditions (depuis le 25.09.2026)
 

@@ -303,8 +303,15 @@ npm run build             # next build
   code), no BIC, dated by the day of reading; it answers only AFTER the composite map, so a
   code the TBB keys (`map_tr`) carry keeps their answer, and Turkey stays out of
   `NATIONAL_REGISTERS` and `NON_EXHAUSTIVE_REGISTERS`; on the compliance check, without the
-  TBB keys, a code the list alone names keeps the `bank_code_data_unavailable` floor), listed
-  ONCE, with
+  TBB keys, a code the list alone names keeps the `bank_code_data_unavailable` floor; and, on
+  30/11/2026, the lists of four central banks, origins `nationalbank.kz`, `nbg.gov.ge`,
+  `bnm.md` and `bank.gov.ua` (none states reuse terms): `register_kz`, `register_ge`,
+  `register_md`, `register_ua` and `register_ua_retired`, read by
+  `scripts/seed-national-{kz,ge,md,ua}.ts`, partial lists (`NON_EXHAUSTIVE_REGISTERS`, never
+  `not_allocated`), winning over the compiled keys of the composite map where they answer; the
+  Ukrainian head offices the data set gives in liquidation go to the retired-codes table
+  (`national_bank_codes_retired`, the Italian mechanism), and these four countries are NOT in
+  `privateRegisterNotLoaded`: without the overlay they answer as before), listed ONCE, with
   each table's definition and how its rows are dated. Every answer read from the EPC
   registers carries "Source: European Payments Council" and the day they were extracted. In
   production it comes from a private file per database, named by

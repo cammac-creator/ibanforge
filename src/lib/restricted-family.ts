@@ -29,7 +29,9 @@
  * liste IBAN d'e-nettet pour le Danemark, les îles Féroé et le Groenland
  * (`register_dk`, `register_fo`, `register_gl`, 18/11/2026), la liste des
  * participants des systèmes de paiement de la banque centrale de Turquie
- * (`register_tr`, 18/11/2026), et
+ * (`register_tr`, 18/11/2026), les listes des banques centrales du Kazakhstan, de la
+ * Géorgie, de la Moldavie et de l'Ukraine (`register_kz`, `register_ge`, `register_md`,
+ * `register_ua`, `register_ua_retired`, 30/11/2026), et
  * l'origine de chaque membre (`origin`), que
  * `RESTRICTED_WITHDRAWN` nomme pour un retrait en minutes.
  *
@@ -319,6 +321,39 @@ export const RESTRICTED_TABLES: Readonly<Record<OverlayKind, readonly Restricted
       decideTogether: false,
     },
     {
+      // Les codes qu'un registre NON exhaustif déclare radiés (src/lib/national-registers.ts,
+      // RETIRED_TABLE). La base publique la porte pour l'Italie ; l'Ukraine (banques en
+      // liquidation, 30/11/2026) y ajoute ses lignes par la surcouche, à côté, sans toucher
+      // celles de l'Italie : la fusion ne remplace que les lignes de son membre.
+      name: 'national_bank_codes_retired',
+      columns: [
+        'country',
+        'code',
+        'name',
+        'retired_on',
+        'successor_code',
+        'successor_name',
+        'source',
+        'as_of',
+      ],
+      onConflict: 'fail',
+      ddl: [
+        `CREATE TABLE national_bank_codes_retired (
+  country        TEXT NOT NULL,
+  code           TEXT NOT NULL,
+  name           TEXT NOT NULL,
+  retired_on     TEXT NOT NULL,
+  successor_code TEXT,
+  successor_name TEXT,
+  source         TEXT,
+  as_of          TEXT,
+  PRIMARY KEY (country, code)
+)`,
+      ],
+      freshness: 'max_as_of',
+      decideTogether: false,
+    },
+    {
       // Les clés de la carte composite que le dépôt public ne porte plus (PL, FI,
       // LU) : un code bancaire, le BIC que la compilation lui donne. Aucune base
       // publique ne porte cette table ; la fusion la crée depuis cette définition.
@@ -521,6 +556,16 @@ export const RESTRICTED_FLOORS = {
   // (scripts/seed-national-tr.ts) : un peu moins de 70 dans l'édition lue. Plancher à
   // environ la moitié, commun au seeder (scripts/seed-national.ts).
   register_tr: 34,
+  // 30/11/2026 : les listes des banques centrales du Kazakhstan (33 lignes lues), de la
+  // Géorgie (21), de la Moldavie (20 identifiants) et de l'Ukraine (111 banques têtes :
+  // 59 en activité, 52 en liquidation). Planchers à environ la moitié, communs aux
+  // chargeurs (scripts/seed-national.ts). Les 52 banques ukrainiennes en liquidation
+  // vont dans la table des codes radiés (`register_ua_retired`), leur plancher est le leur.
+  register_kz: 16,
+  register_ge: 10,
+  register_md: 10,
+  register_ua: 29,
+  register_ua_retired: 26,
 } as const;
 
 /**
@@ -716,7 +761,7 @@ export const RESTRICTED_FAMILY: readonly RestrictedMember[] = [
     where: { column: 'country', value: 'GE' },
     minRows: RESTRICTED_FLOORS.map_ge,
     label:
-      'Georgian bank codes, ibancalculator.com compiled by mdomke/schwifty (no licence; served, withdrawn within 48 hours on request)',
+      'Georgian bank codes, ibancalculator.com compiled by mdomke/schwifty (no licence; served where the official list does not answer, withdrawn within 48 hours on request)',
     mayBeAbsent: true,
     origin: 'ibancalculator.com',
     supplement: true,
@@ -729,7 +774,7 @@ export const RESTRICTED_FAMILY: readonly RestrictedMember[] = [
     where: { column: 'country', value: 'KZ' },
     minRows: RESTRICTED_FLOORS.map_kz,
     label:
-      'Kazakh bank codes, ibancalculator.com compiled by mdomke/schwifty (no licence; served, withdrawn within 48 hours on request)',
+      'Kazakh bank codes, ibancalculator.com compiled by mdomke/schwifty (no licence; served where the official list does not answer, withdrawn within 48 hours on request)',
     mayBeAbsent: true,
     origin: 'ibancalculator.com',
     supplement: true,
@@ -742,7 +787,7 @@ export const RESTRICTED_FAMILY: readonly RestrictedMember[] = [
     where: { column: 'country', value: 'MD' },
     minRows: RESTRICTED_FLOORS.map_md,
     label:
-      'Moldovan bank codes, ibancalculator.com compiled by mdomke/schwifty (no licence; served, withdrawn within 48 hours on request)',
+      'Moldovan bank codes, ibancalculator.com compiled by mdomke/schwifty (no licence; served where the official list does not answer, withdrawn within 48 hours on request)',
     mayBeAbsent: true,
     origin: 'ibancalculator.com',
     supplement: true,
@@ -936,6 +981,80 @@ export const RESTRICTED_FAMILY: readonly RestrictedMember[] = [
     mayBeAbsent: true,
     origin: 'tcmb.gov.tr',
   },
+  // Règle du 28/10/2026, case 2 (30/11/2026) : les listes officielles de quatre banques
+  // centrales. Aucune ne publie de condition de réutilisation (lues le 30/11/2026) :
+  // servies depuis le fichier privé, source citée, retirées dans les 48 heures sur
+  // demande (`RESTRICTED_WITHDRAWN=<origine>`). Registres PARTIELS, sur le modèle d'Israël
+  // et du Danemark : un code listé nomme sa banque, une absence ne dit rien. Là où la
+  // carte composite porte déjà une clé (copie ibancalculator pour KZ, GE et MD), la liste
+  // officielle gagne (enrich.ts). Relues chaque mois par la chaîne privée
+  // (scripts/seed-national.ts, SEED_FAMILY=restricted), jamais dans ce dépôt.
+  {
+    // Banque nationale du Kazakhstan, « Справочник БИК РК » : BIC, code de banque à trois
+    // chiffres (celui de l'IBAN) et nom (scripts/seed-national-kz.ts).
+    id: 'register_kz',
+    kind: 'bic',
+    table: 'national_bank_codes',
+    where: { column: 'country', value: 'KZ' },
+    minRows: RESTRICTED_FLOORS.register_kz,
+    label:
+      'National Bank of Kazakhstan, directory of BIC of the Republic of Kazakhstan (no reuse terms published; served, withdrawn within 48 hours on request)',
+    mayBeAbsent: true,
+    origin: 'nationalbank.kz',
+  },
+  {
+    // Banque nationale de Géorgie, « IBAN Bank Codes » : nom, BIC RTGS et code IBAN à
+    // deux lettres (scripts/seed-national-ge.ts).
+    id: 'register_ge',
+    kind: 'bic',
+    table: 'national_bank_codes',
+    where: { column: 'country', value: 'GE' },
+    minRows: RESTRICTED_FLOORS.register_ge,
+    label:
+      'National Bank of Georgia, IBAN bank codes (no reuse terms published; served, withdrawn within 48 hours on request)',
+    mayBeAbsent: true,
+    origin: 'nbg.gov.ge',
+  },
+  {
+    // Banque nationale de Moldavie, liste des identifiants IBAN du système de paiement :
+    // un identifiant de deux caractères et un nom, aucun BIC (scripts/seed-national-md.ts).
+    id: 'register_md',
+    kind: 'bic',
+    table: 'national_bank_codes',
+    where: { column: 'country', value: 'MD' },
+    minRows: RESTRICTED_FLOORS.register_md,
+    label:
+      'National Bank of Moldova, list of IBAN identifiers of the payment system participants (no reuse terms published; served, withdrawn within 48 hours on request)',
+    mayBeAbsent: true,
+    origin: 'bnm.md',
+  },
+  {
+    // Banque nationale d'Ukraine, API ouverte « get_data_branch » : les banques têtes en
+    // activité, par MFO à six chiffres, le code de banque de l'IBAN (scripts/seed-national-ua.ts).
+    id: 'register_ua',
+    kind: 'bic',
+    table: 'national_bank_codes',
+    where: { column: 'country', value: 'UA' },
+    minRows: RESTRICTED_FLOORS.register_ua,
+    label:
+      'National Bank of Ukraine, open data set of banks and their branches: banks in operation (no reuse terms published; served, withdrawn within 48 hours on request)',
+    mayBeAbsent: true,
+    origin: 'bank.gov.ua',
+  },
+  {
+    // Les banques têtes que la même liste dit en liquidation : la table des codes radiés,
+    // la même que celle de l'Italie (RETIRED_TABLE). Même source, même panne, même reprise :
+    // un membre à part, comme les licences russes.
+    id: 'register_ua_retired',
+    kind: 'bic',
+    table: 'national_bank_codes_retired',
+    where: { column: 'country', value: 'UA' },
+    minRows: RESTRICTED_FLOORS.register_ua_retired,
+    label:
+      'National Bank of Ukraine, open data set of banks and their branches: banks in liquidation (no reuse terms published; served, withdrawn within 48 hours on request)',
+    mayBeAbsent: true,
+    origin: 'bank.gov.ua',
+  },
   // --- compliance.sqlite ----------------------------------------------------
   {
     id: 'un',
@@ -1065,7 +1184,7 @@ export function restrictedBicSources(): Set<string> {
   );
 }
 
-/** Les pays de `national_bank_codes` que la famille porte (AT, BE, SM, IL, MN, RU, DK, FO, GL, TR). */
+/** Les pays de `national_bank_codes` que la famille porte (AT, BE, SM, IL, MN, RU, DK, FO, GL, TR, KZ, GE, MD, UA). */
 export function restrictedRegisterCountries(): Set<string> {
   return new Set(
     membersOf('bic')

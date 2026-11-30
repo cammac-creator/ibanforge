@@ -221,6 +221,55 @@ export function completeRestrictedFamily(bicPath: string, compliancePath: string
         'Remplissage',
         '2026-01-15',
       );
+      // Kazakhstan, Géorgie, Moldavie et Ukraine (30/11/2026, listes des banques centrales) :
+      // des codes de la forme de chaque pays (KZ 3xx, GE `Y?`, MD `Z?`, UA 990xxx), qu'aucune vraie
+      // liste ni aucune clé de remplissage de la carte ci-dessous (KZ 9xx, GE `Q?`, MD `Q?`) ne porte ; aucun n'est choisi d'après
+      // une vraie liste. L'Ukraine : MFO 990xxx.
+      pad(
+        'KZ',
+        floorOf('register_kz'),
+        Array.from({ length: 40 }, (_, i) => String(300 + i)),
+        'Remplissage',
+        '2026-01-15',
+      );
+      pad(
+        'GE',
+        floorOf('register_ge'),
+        Array.from({ length: 20 }, (_, i) => `Y${String.fromCharCode(65 + i)}`),
+        'Remplissage',
+        '2026-01-15',
+      );
+      pad(
+        'MD',
+        floorOf('register_md'),
+        Array.from({ length: 10 }, (_, i) => `Z${i}`),
+        'Remplissage',
+        '2026-01-15',
+      );
+      pad(
+        'UA',
+        floorOf('register_ua'),
+        Array.from({ length: 80 }, (_, i) => String(990000 + i)),
+        'Remplissage',
+        '2026-01-15',
+      );
+      // Les banques ukrainiennes en liquidation : la table des codes radiés, que la base
+      // publique porte pour l'Italie (créée ici si la copie ne l'a pas).
+      for (const spec of RESTRICTED_TABLES.bic.filter(
+        (t) => t.name === 'national_bank_codes_retired',
+      )) {
+        const exists = bic
+          .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?")
+          .get(spec.name);
+        if (!exists) for (const sql of spec.ddl) bic.prepare(sql).run();
+      }
+      const retired = bic.prepare(
+        `INSERT OR IGNORE INTO national_bank_codes_retired
+           (country, code, name, retired_on, successor_code, successor_name, source, as_of)
+         VALUES ('UA', ?, ?, '2020-01-01', NULL, NULL, 'Remplissage', '2026-01-15')`,
+      );
+      for (let i = 0; i < floorOf('register_ua_retired') + 5; i++)
+        retired.run(String(991000 + i), `Remplissage UA ${i}`);
 
       const pra = bic.prepare(
         `INSERT INTO pra_banks (frn, firm_name, lei, section, lei_basis, list_month, source)

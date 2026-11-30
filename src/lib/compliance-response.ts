@@ -7,6 +7,7 @@ import {
 } from './compliance.js';
 import { getComplianceMeta, type ComplianceMeta } from './compliance-db.js';
 import { enrichResult, isTestBic } from './enrich.js';
+import { isCentralBankList } from './central-bank-list-credit.js';
 import { checkFinmaRegister } from './finma-register.js';
 import { ruInstitutionBics, ruInstitutionBicsForBic } from './ru-institution.js';
 import { validateIBAN } from './iban.js';
@@ -131,6 +132,31 @@ export interface ComplianceResponse extends IBANValidationResult {
   meta: ComplianceMeta;
 }
 
+/**
+ * Règle du 30/11/2026 : une liste de banque centrale (Kazakhstan, Géorgie, Moldavie,
+ * Ukraine) ne fait JAMAIS baisser le score ni perdre un criblage par rapport à ce que la
+ * réponse valait avant elle. Un code qu'elle nomme et qui reste SANS BIC (`bic8` null :
+ * Moldavie toujours, participant kazakh ou géorgien au BIC étranger ou absent, banque
+ * ukrainienne : la liste n'en publie pas) n'est pas criblé ; il est donc compté pour ce qu'il
+ * était avant la liste, un code non vérifié (drapeau `bank_code_unverified`), et, pour KZ, GE
+ * et MD, le plancher `bank_code_data_unavailable` s'y ajoute que les clés du pays soient
+ * servies ou non. Une banque ukrainienne en liquidation (code radié) suit le même chemin, et
+ * non celui des codes radiés italiens (qui ne bouge pas) : un facteur existant, aucun code de
+ * raison nouveau. Un code listé AVEC un BIC du pays est criblé comme tout code qui en a un.
+ */
+const CENTRAL_BANK_LIST_FLOOR: ReadonlySet<string> = new Set(['KZ', 'GE', 'MD']);
+
+function namedByListWithoutBic(result: IBANValidationResult, bic8: string | null): boolean {
+  const check = result.bank_code_check;
+  return (
+    bic8 === null &&
+    isCentralBankList(result.country?.code ?? '') &&
+    check?.status === 'verified' &&
+    check.match === 'register' &&
+    check.institution !== undefined
+  );
+}
+
 export function buildComplianceResponse(iban: string): ComplianceResponse {
   const result: IBANValidationResult = validateIBAN(iban);
   enrichResult(result);
@@ -155,7 +181,8 @@ export function buildComplianceResponse(iban: string): ComplianceResponse {
   // exactly like Commerzbank, while next_steps routed callers here from the
   // endpoint that had stopped guessing. A pilot customer caught it by reading the two
   // payloads against each other.
-  const bankCode = bankCodeConfidence(result);
+  const listNamedNoBic = namedByListWithoutBic(result, bic8);
+  const bankCode: BankCodeConfidence = listNamedNoBic ? 'unverified' : bankCodeConfidence(result);
   // Country risk comes straight from the country code — NEVER from
   // risk_indicators, which only exists when BBAN parsing/enrichment succeeded.
   // (Countries without a BBAN_STRUCTURE used to silently fall back to
@@ -168,6 +195,7 @@ export function buildComplianceResponse(iban: string): ComplianceResponse {
   // licence (29/09/2026): the bank axis cannot be screened, and the score is
   // held at elevated rather than left to add up to `low`.
   //
+  // Kazakhstan, Géorgie, Moldavie, Ukraine : voir CENTRAL_BANK_LIST_FLOOR ci-dessus.
   // Turquie (18/11/2026) : la liste des participants de la TCMB (membre `register_tr`)
   // nomme un code sans BIC, donc sans criblage de l'établissement. Quand les clés de la
   // TBB (`map_tr`) sont servies, elle ne répond qu'après elles, et le code nommé perd
@@ -186,7 +214,8 @@ export function buildComplianceResponse(iban: string): ComplianceResponse {
     (result.bank_code_check?.reason === 'no_reference_data_for_country' ||
       (countryCode === 'TR' &&
         result.bank_code_check?.status === 'verified' &&
-        !restoredMapKeysLoaded('TR')));
+        !restoredMapKeysLoaded('TR')) ||
+      (listNamedNoBic && CENTRAL_BANK_LIST_FLOOR.has(countryCode)));
 
   // Russie (28/10/2026) : l'axe banque passe aux listes l'établissement entier, siège
   // et succursales (src/lib/ru-institution.ts). `null` tant que cette lecture n'a pas

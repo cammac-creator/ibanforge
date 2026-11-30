@@ -1,4 +1,5 @@
 import { getBicDB } from './db.js';
+import { centralBankListCredit } from './central-bank-list-credit.js';
 import { dkCredit } from './dk-credit.js';
 import { ilMnCredit } from './il-mn-credit.js';
 import { ruCredit } from './ru-credit.js';
@@ -82,7 +83,22 @@ const CODE_WIDTH: Record<string, number> = {
   // code de banque à cinq chiffres, positions 5 à 9 de l'IBAN turc, stocké tel que l'IBAN
   // le porte (un zéro suivi du code de participant à quatre chiffres).
   TR: 5,
+  // Kazakhstan, Géorgie, Moldavie et Ukraine (30/11/2026, listes des banques centrales par la
+  // surcouche privée) : le code de banque à trois chiffres (positions 5 à 7 de l'IBAN
+  // kazakh), les deux lettres de l'identifiant géorgien (5 et 6) et moldave (5 et 6), le MFO à
+  // six chiffres de l'IBAN ukrainien (5 à 10).
+  KZ: 3,
+  GE: 2,
+  MD: 2,
+  UA: 6,
 };
+
+/**
+ * Les pays dont le code de banque de l'IBAN est fait de LETTRES (30/11/2026) : l'IBAN géorgien
+ * porte deux lettres (« BG »), l'IBAN moldave deux caractères alphanumériques (« AG »). Un tel
+ * code ne se complète pas de zéros : il a exactement la largeur de `CODE_WIDTH`.
+ */
+const ALPHANUMERIC_CODE = new Set(['GE', 'MD']);
 
 /**
  * 🚨 Which of these registers EXHAUST their country's bank-code space.
@@ -151,6 +167,15 @@ const EXHAUSTIVE: Record<string, boolean> = {
   // absent ne dit rien. La Turquie n'entre dans aucun des deux registres d'enrich.ts :
   // la liste n'y répond qu'après la carte composite (decideBankCode).
   TR: false,
+  // Kazakhstan, Géorgie, Moldavie et Ukraine (30/11/2026) : les listes de leurs banques
+  // centrales nomment des participants (BIC, identifiants IBAN du système de paiement, banques
+  // têtes), elles ne publient pas l'attribution de l'espace des codes. Un code listé nomme son
+  // titulaire, un code absent ne dit rien ; un code que l'Ukraine dit en liquidation est un code
+  // radié (RETIRED_TABLE), jamais un refus.
+  KZ: false,
+  GE: false,
+  MD: false,
+  UA: false,
 };
 
 /**
@@ -176,6 +201,10 @@ export function normaliseCode(cc: string, raw: string): string | null {
   const width = CODE_WIDTH[cc];
   if (!width) return null;
   const digits = (raw ?? '').trim();
+  if (ALPHANUMERIC_CODE.has(cc)) {
+    // Géorgie et Moldavie : lettres (et chiffres pour la Moldavie), à la largeur exacte.
+    return digits.length === width && /^[A-Z0-9]+$/.test(digits) ? digits : null;
+  }
   if (!/^\d+$/.test(digits) || digits.length > width) return null;
   return digits.padStart(width, '0');
 }
@@ -562,6 +591,12 @@ const CREDIT_FORMAT: Record<string, (source: string, asOf: string) => string> = 
   // Turquie (18/11/2026) : la ligne stockée et le jour où IBANforge a lu la liste de la
   // TCMB, dit comme tel (src/lib/tr-credit.ts).
   TR: (source, asOf) => trCredit(source, asOf),
+  // Kazakhstan, Géorgie, Moldavie et Ukraine (30/11/2026) : la ligne stockée et sa date, dites
+  // pour ce qu'elles sont (src/lib/central-bank-list-credit.ts).
+  KZ: (source, asOf) => centralBankListCredit('KZ', source, asOf),
+  GE: (source, asOf) => centralBankListCredit('GE', source, asOf),
+  MD: (source, asOf) => centralBankListCredit('MD', source, asOf),
+  UA: (source, asOf) => centralBankListCredit('UA', source, asOf),
 };
 
 /**

@@ -215,7 +215,12 @@ describe('surcouche privée : rechargement sans redémarrage', () => {
     // portent, absents parce que la release n'en a aucune ligne (relecture de la PR 638,
     // point 5).
     // La liste de la TCMB (18/11/2026) de même, membre tardif d'une table partagée.
-    o.exec("DELETE FROM national_bank_codes WHERE country IN ('DK', 'FO', 'GL', 'TR')");
+    // Les listes du Kazakhstan, de la Géorgie, de la Moldavie et de l'Ukraine (30/11/2026) de
+    // même, avec les banques ukrainiennes en liquidation (table des codes radiés).
+    o.exec(
+      "DELETE FROM national_bank_codes WHERE country IN ('DK', 'FO', 'GL', 'TR', 'KZ', 'GE', 'MD', 'UA')",
+    );
+    o.exec("DELETE FROM national_bank_codes_retired WHERE country = 'UA'");
     o.close();
     const withoutLate = extractOverlay({
       kind: 'bic',
@@ -251,6 +256,11 @@ describe('surcouche privée : rechargement sans redémarrage', () => {
         'register_fo',
         'register_gl',
         'register_tr',
+        'register_kz',
+        'register_ge',
+        'register_md',
+        'register_ua',
+        'register_ua_retired',
       ],
     });
     expect(h.restricted_overlays.compliance).toEqual({ state: 'refused', sha256: null });
