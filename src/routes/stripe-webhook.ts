@@ -58,7 +58,7 @@ import {
   type DisputeClosure,
   type ReversalReason,
 } from '../lib/key-purchases.js';
-import { isReachableContact } from '../lib/quota-notice.js';
+import { isReachableContact, subscriptionAllowanceOf } from '../lib/quota-notice.js';
 import {
   sendApiKeyEmail,
   sendSubscriptionKeyEmail,
@@ -333,6 +333,8 @@ export interface StripeRechargeNotify {
   balance: number;
   bundle: string;
   amountUsd: number;
+  /** L'allocation d'un abonnement vivant sur la clé : le mail dit qu'elle passe d'abord (01.12.2026). */
+  planAllowance?: { requests: number; plan: 'pro' | 'subscription' };
 }
 
 /**
@@ -1373,6 +1375,9 @@ export function processStripeEvent(event: Stripe.Event): {
       db.prepare('SELECT email FROM api_keys WHERE key_hash = ?').get(outcome.keyHash) as
         { email: string } | undefined
     )?.email;
+    // Un abonné qui recharge : son allocation passe d'abord, les crédits ensuite
+    // (règle B). Le mail le dit ; il ne le dit pas sans abonnement vivant.
+    const planAllowance = subscriptionAllowanceOf(outcome.keyHash, db);
     return {
       status: 200,
       ...(packLink ? { paymentLink: packLink } : {}),
@@ -1394,6 +1399,7 @@ export function processStripeEvent(event: Stripe.Event): {
         balance: outcome.balanceAfter,
         bundle,
         amountUsd,
+        ...(planAllowance ? { planAllowance } : {}),
       },
     };
   }
@@ -1525,6 +1531,7 @@ stripeWebhook.post('/v1/stripe/webhook', async (c) => {
         creditsAdded: result.recharge.creditsAdded,
         balance: result.recharge.balance,
         bundle: result.recharge.bundle,
+        ...(result.recharge.planAllowance ? { planAllowance: result.recharge.planAllowance } : {}),
       }).catch(() => {});
     }
   }

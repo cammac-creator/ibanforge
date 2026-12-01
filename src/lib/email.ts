@@ -490,9 +490,23 @@ function buildPaidQuotaWarningEmail(p: QuotaWarningInput): {
     ? (p.resetsLabel ?? formatResetUtc(p.resetsAt))
     : 'the start of next month (UTC)';
   const leftText = left.toLocaleString('en-US');
+  // Une clé Pro qui a AUSSI des crédits (01.12.2026, premier cas réel) : rien
+  // à faire, les crédits prennent le relais. Lui proposer « d'ajouter des
+  // crédits pour continuer au-delà du plafond » contredisait la phrase d'avant.
   const atTheLimit = credits
-    ? `Once the plan is used up, your ${credits} prepaid credits on this key take over, without interruption.`
+    ? left > 0
+      ? `Once the plan is used up, your ${credits} prepaid credits on this key take over, without interruption: nothing to do.`
+      : `Your ${credits} prepaid credits on this key take over from now, without interruption: nothing to do.`
     : `At the limit, calls with this key answer HTTP 402 (payment required) until the counter starts over on ${reset}, or until you add prepaid credits to this key.`;
+  const creditsOrder = credits
+    ? ' Prepaid credits are only used beyond the plan, and never expire.'
+    : '';
+  const packIntro = credits
+    ? 'To add more credits to this same key, by card in one click:'
+    : 'To keep calls running past the limit, add prepaid credits to this same key, by card in one click:';
+  const packIntroHtml = credits
+    ? 'More credits on this key'
+    : 'Keep calls running past the limit, add credits';
   const headline = `Heads up: key ${p.keyPrefix} has used ${used} of the ${limit} requests of your ${planName} for ${p.periodName ?? p.month}.`;
   const remainingLine =
     left > 0
@@ -502,8 +516,8 @@ function buildPaidQuotaWarningEmail(p: QuotaWarningInput): {
   const text =
     `${headline}\n` +
     `${remainingLine} ${atTheLimit}\n` +
-    `The counter starts over on ${reset}.\n\n` +
-    `To keep calls running past the limit, add prepaid credits to this same key, by card in one click:\n` +
+    `The counter starts over on ${reset}.${creditsOrder}\n\n` +
+    `${packIntro}\n` +
     `  1,000 credits  $4   ${links['1k']}\n` +
     `  5,000 credits  $20  ${links['5k']}\n` +
     ` 25,000 credits  $80  ${links['25k']}\n` +
@@ -523,9 +537,9 @@ function buildPaidQuotaWarningEmail(p: QuotaWarningInput): {
     <div style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#71717a;font-family:monospace">IBANforge</div>
     <h1 style="color:#fafafa;font-size:22px;margin:10px 0 6px">You are at ${pct}% of your ${planName}</h1>
     <p style="color:#a1a1aa;font-size:15px;margin:0 0 12px">Key <code style="color:#fafafa">${p.keyPrefix}</code> has used <b style="color:#fafafa">${used} of ${limit}</b> requests for ${p.periodName ?? p.month}. ${left > 0 ? `About <b style="color:#fafafa">${leftText}</b> left.` : 'None is left on the plan for this period.'}</p>
-    <p style="color:#a1a1aa;font-size:14px;margin:0 0 22px">${atTheLimit} The counter starts over on <b style="color:#fafafa">${reset}</b>.</p>
+    <p style="color:#a1a1aa;font-size:14px;margin:0 0 22px">${atTheLimit} The counter starts over on <b style="color:#fafafa">${reset}</b>.${creditsOrder}</p>
     <div style="background:#09090b;border:1px solid #27272a;border-radius:10px;padding:16px;margin:0 0 18px">
-      <div style="font-size:11px;color:#71717a;font-family:monospace;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Keep calls running past the limit, add credits</div>
+      <div style="font-size:11px;color:#71717a;font-family:monospace;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">${packIntroHtml}</div>
       <p style="margin:0 0 8px"><a href="${links['1k']}" style="color:#fbbf24;text-decoration:none">1,000 credits · $4 →</a></p>
       <p style="margin:0 0 8px"><a href="${links['5k']}" style="color:#fbbf24;text-decoration:none">5,000 credits · $20 →</a></p>
       <p style="margin:0"><a href="${links['25k']}" style="color:#fbbf24;text-decoration:none">25,000 credits · $80 →</a></p>
@@ -570,6 +584,18 @@ export interface CreditsWarningInput {
    * CETTE clé.
    */
   offerPro?: boolean;
+  /**
+   * L'allocation mensuelle de la clé quand elle se RENOUVELLE (abonnement, ou
+   * gratuit du mois), avec la date de sa remise à zéro (01.12.2026). Les crédits
+   * ne baissent qu'une fois l'allocation dépensée : à zéro, la clé repart
+   * d'elle-même à cette date. Absent : une clé née d'un achat, ou une allocation
+   * accordée une fois, qui ne revient pas.
+   */
+  renewingAllowance?: {
+    requests: number;
+    resetsLabel: string;
+    plan: 'pro' | 'subscription' | 'free';
+  };
 }
 
 /**
@@ -605,9 +631,33 @@ export function buildCreditsWarningEmail(p: CreditsWarningInput): {
       : 'A pack bought from these links lands on this same key: nothing to change in your integration.'
     : 'For now, a purchase by card arrives as a new key: put it in place of this one in your integration.';
 
+  const renew =
+    p.renewingAllowance && p.renewingAllowance.requests > 0 ? p.renewingAllowance : null;
+  // 🚨 Un abonnement résilié reste « vivant » jusqu'à la fin de la période
+  // payée (seul `customer.subscription.deleted` le termine), et il se termine
+  // justement à la date de remise à zéro : la phrase ne promet donc jamais
+  // qu'il continue (« while your plan runs »). Le gratuit du mois, lui, revient.
+  const n = renew ? renew.requests.toLocaleString('en-US') : '';
+  const planName = renew?.plan === 'pro' ? 'Pro plan' : 'subscription';
+  const spent = renew
+    ? renew.plan === 'free'
+      ? `your ${n} free monthly requests`
+      : `the ${n} requests of your ${planName}`
+    : '';
+  const back = (date: string) =>
+    renew?.plan === 'free'
+      ? `or until your ${n} free monthly requests start over on ${date}`
+      : `or, while your ${planName} runs, until its ${n} requests start over on ${date}`;
+  const whenEmpty = renew
+    ? `Your credits are only used once ${spent} are spent. When they run out, calls with this key answer HTTP 402 (payment required) until you top up, ${back(renew.resetsLabel)}.`
+    : 'When they run out, calls with this key answer HTTP 402 (payment required) until you top up.';
+  const whenEmptyHtml = renew
+    ? `Your credits are only used once ${spent} are spent. When they run out, calls with this key answer <b style="color:#fafafa">HTTP 402</b> (payment required) until you top up, ${back(`<b style="color:#fafafa">${renew.resetsLabel}</b>`)}.`
+    : 'When they run out, calls with this key answer <b style="color:#fafafa">HTTP 402</b> (payment required) until you top up.';
+
   const text =
     `Heads up: key ${p.keyPrefix} has ${remaining} of its ${total} prepaid credits left.\n` +
-    `When they run out, calls with this key answer HTTP 402 (payment required) until you top up.\n\n` +
+    `${whenEmpty}\n\n` +
     `Keep it running, pay by card in one click:\n` +
     `  1,000 credits  $4   ${links['1k']}\n` +
     `  5,000 credits  $20  ${links['5k']}\n` +
@@ -625,7 +675,7 @@ export function buildCreditsWarningEmail(p: CreditsWarningInput): {
   <div style="max-width:560px;margin:0 auto;background:#16161b;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:30px 32px">
     <div style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#71717a;font-family:monospace">IBANforge</div>
     <h1 style="color:#fafafa;font-size:22px;margin:10px 0 6px">${remaining} credits left on your key</h1>
-    <p style="color:#a1a1aa;font-size:15px;margin:0 0 22px">Key <code style="color:#fafafa">${p.keyPrefix}</code> has <b style="color:#fafafa">${remaining} of its ${total}</b> prepaid credits left. When they run out, calls with this key answer <b style="color:#fafafa">HTTP 402</b> (payment required) until you top up.</p>
+    <p style="color:#a1a1aa;font-size:15px;margin:0 0 22px">Key <code style="color:#fafafa">${p.keyPrefix}</code> has <b style="color:#fafafa">${remaining} of its ${total}</b> prepaid credits left. ${whenEmptyHtml}</p>
     <div style="background:#09090b;border:1px solid #27272a;border-radius:10px;padding:16px;margin:0 0 12px">
       <div style="font-size:11px;color:#71717a;font-family:monospace;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Keep it running, pay by card</div>
       <p style="margin:0 0 8px"><a href="${links['1k']}" style="color:#fbbf24;text-decoration:none">1,000 credits · $4 →</a></p>
@@ -667,6 +717,12 @@ export interface RechargeEmailInput {
    * listé pour l'adresse de la clé. Par défaut, la carte.
    */
   rail?: 'card' | 'usdc';
+  /**
+   * L'allocation d'un abonnement vivant sur la clé rechargée (01.12.2026) : le
+   * mail dit alors qu'elle passe d'abord et que les crédits ne servent qu'au-delà
+   * (règle B). C'est la première question d'un abonné qui achète un pack.
+   */
+  planAllowance?: { requests: number; plan: 'pro' | 'subscription' };
 }
 
 /**
@@ -693,9 +749,15 @@ export function buildRechargeEmail(p: RechargeEmailInput): {
   const receiptHtml = usdc
     ? 'This payment is listed on your account page, under <b style="color:#d4d4d8">Receipts</b>.'
     : 'The receipt of this payment: on your account page, signed in with the address you paid with, under <b style="color:#d4d4d8">Receipts</b>.';
+  const plan =
+    p.planAllowance && p.planAllowance.requests > 0
+      ? `While your ${p.planAllowance.plan === 'pro' ? 'Pro plan' : 'subscription'} runs, its ${p.planAllowance.requests.toLocaleString('en-US')} monthly requests are used first; these credits only take over beyond them, and never expire.`
+      : null;
   const text =
     `Key ${p.keyPrefix} recharged: +${added} credits (pack ${p.bundle}). Balance: ${balance}.\n` +
-    `Nothing to change in your integration: keep calling with the same key.\n\n` +
+    `Nothing to change in your integration: keep calling with the same key.\n` +
+    (plan ? `${plan}\n` : '') +
+    `\n` +
     `Your balance any time:\n` +
     `  - your account page: sign in at ${ACCOUNT_PAGE} with the address attached to the key, no key to paste\n` +
     `  - the X-Credits-Remaining header on every paid response\n` +
@@ -708,7 +770,7 @@ export function buildRechargeEmail(p: RechargeEmailInput): {
     <div style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#71717a;font-family:monospace">IBANforge</div>
     <h1 style="color:#fafafa;font-size:22px;margin:10px 0 6px">Key ${p.keyPrefix} recharged</h1>
     <p style="color:#a1a1aa;font-size:15px;margin:0 0 6px"><b style="color:#fafafa">+${added} credits</b> (pack ${p.bundle}). Balance: <b style="color:#fafafa">${balance}</b>.</p>
-    <p style="color:#a1a1aa;font-size:15px;margin:0 0 22px">Nothing to change in your integration: keep calling with the same key.</p>
+    <p style="color:#a1a1aa;font-size:15px;margin:0 0 ${plan ? '6' : '22'}px">Nothing to change in your integration: keep calling with the same key.</p>${plan ? `\n    <p style="color:#a1a1aa;font-size:15px;margin:0 0 22px">${plan}</p>` : ''}
     <div style="font-size:13px;color:#a1a1aa;margin:0 0 6px">Your balance any time</div>
     <p style="font-size:14px;margin:0 0 6px"><a href="${ACCOUNT_PAGE}" style="color:#fbbf24;text-decoration:none">Credits left, on your account page &rarr;</a> <span style="color:#71717a">${ACCOUNT_SIGN_IN}</span></p>
     <p style="color:#71717a;font-size:13px;margin:0 0 6px">Every paid response also carries <code style="color:#d4d4d8">X-Credits-Remaining</code>, and <code style="color:#d4d4d8">GET /v1/credits/balance</code> answers on demand.</p>

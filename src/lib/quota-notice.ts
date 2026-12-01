@@ -141,6 +141,26 @@ export function quotaPlanOf(keyHash: string, limit: number): 'free' | 'pro' | 's
   return limit === PRO_MONTHLY_LIMIT ? 'pro' : 'subscription';
 }
 
+/**
+ * L'allocation d'un abonnement VIVANT sur la clé, pour le mail de recharge
+ * (01.12.2026) : carte (webhook) et USDC (credits-buy) la lisent ici. Rien sans
+ * abonnement, ni sur une erreur de base (on ne dit rien plutôt que faux).
+ */
+export function subscriptionAllowanceOf(
+  keyHash: string,
+  db: ReturnType<typeof getStatsDB> = getStatsDB(),
+): { requests: number; plan: 'pro' | 'subscription' } | undefined {
+  try {
+    const row = db.prepare('SELECT monthly_limit FROM api_keys WHERE key_hash = ?').get(keyHash) as
+      { monthly_limit: number | null } | undefined;
+    const limit = row?.monthly_limit ?? 0;
+    if (limit <= 0 || !hasActiveSubscription(keyHash, db)) return undefined;
+    return { requests: limit, plan: limit === PRO_MONTHLY_LIMIT ? 'pro' : 'subscription' };
+  } catch {
+    return undefined;
+  }
+}
+
 /** Une clé qui paie : un abonnement vivant, ou des crédits achetés sur sa lignée. */
 export function isPayingKey(keyHash: string): boolean {
   try {
@@ -528,6 +548,23 @@ export async function maybeSendCreditsWarning(p: {
   const lock = creditsNoticeLock(p.total);
   if (!recordQuotaNotice(p.keyHash, lock)) return 'already_notified';
 
+  // Une allocation qui se renouvelle (abonnement, ou gratuit du mois) : les
+  // crédits ne baissent qu'une fois elle dépensée, et à zéro la clé repart
+  // d'elle-même à sa remise à zéro (01.12.2026). Le mail doit le dire.
+  // Une période lue en mode dégradé (base indisponible) pourrait donner une date
+  // et une formule fausses : on n'en dit rien plutôt.
+  const renewPeriod =
+    typeof p.allowance === 'number' && p.allowance > 0 && !p.noRecredit
+      ? currentPeriodFor(p.keyHash)
+      : null;
+  const renewingAllowance =
+    renewPeriod && !renewPeriod.degraded
+      ? {
+          requests: p.allowance!,
+          resetsLabel: formatResetOfPeriod(renewPeriod),
+          plan: quotaPlanOf(p.keyHash, p.allowance!),
+        }
+      : undefined;
   const sent = await sendCreditsWarningEmail({
     to,
     keyPrefix: p.keyPrefix,
@@ -538,6 +575,7 @@ export async function maybeSendCreditsWarning(p: {
     // Lot B2 : Pro se pose sur cette clé ; jamais proposé à une clé qui porte
     // déjà un abonnement vivant.
     offerPro: !hasActiveSubscription(p.keyHash),
+    ...(renewingAllowance ? { renewingAllowance } : {}),
   });
 
   if (!sent) {

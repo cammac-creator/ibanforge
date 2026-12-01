@@ -8,7 +8,12 @@ import type Stripe from 'stripe';
 import { Hono } from 'hono';
 import { processStripeEvent, STRIPE_BUNDLES } from './stripe-webhook.js';
 import { stripeRetrieve } from './stripe-retrieve.js';
-import { generateApiKey, validateApiKey } from '../lib/api-keys.js';
+import {
+  generateApiKey,
+  generateOemKey,
+  PRO_MONTHLY_LIMIT,
+  validateApiKey,
+} from '../lib/api-keys.js';
 import { ensureTopupRef, findPurchaseByRef } from '../lib/key-purchases.js';
 import { closeAll, getStatsDB } from '../lib/db.js';
 
@@ -252,5 +257,56 @@ describe('la page de succès reçoit recharged', () => {
     expect(first.api_key).toMatch(/^ifk_/);
     expect(first.plan).toBe('credits');
     expect((await app.request(`/v1/stripe/key/${session}`)).status).toBe(404);
+  });
+});
+
+describe('recharge d’une clé abonnée (01.12.2026)', () => {
+  it('le mail de recharge reçoit l’abonnement, qui passe avant les crédits', () => {
+    const sub = uniq('sub');
+    const made = generateOemKey(
+      `${uniq('pro')}@alpha.example.net`,
+      PRO_MONTHLY_LIMIT,
+      `cs_${sub}`,
+      `sub_${sub}`,
+    );
+    const { keyHash } = validateApiKey(made.api_key!);
+    const ref = ensureTopupRef(keyHash)!;
+    const result = processStripeEvent(
+      packEvent({ sessionId: `cs_test_${uniq('pro25k')}`, ref, bundle: '25k', amountTotal: 8000 }),
+    );
+    expect(result.recharge).toMatchObject({
+      creditsAdded: 25000,
+      planAllowance: { requests: PRO_MONTHLY_LIMIT, plan: 'pro' },
+    });
+  });
+
+  it('un abonnement Éditeur : plan « subscription » ; terminé : plus rien', () => {
+    const sub = uniq('oem');
+    const made = generateOemKey(
+      `${uniq('oem')}@alpha.example.net`,
+      50000,
+      `cs_${sub}`,
+      `sub_${sub}`,
+    );
+    const { keyHash } = validateApiKey(made.api_key!);
+    const ref = ensureTopupRef(keyHash)!;
+    const first = processStripeEvent(
+      packEvent({ sessionId: `cs_test_${uniq('oem5k')}`, ref, bundle: '5k', amountTotal: 2000 }),
+    );
+    expect(first.recharge?.planAllowance).toEqual({ requests: 50000, plan: 'subscription' });
+    getStatsDB()
+      .prepare("UPDATE api_keys SET subscription_ended_at = datetime('now') WHERE key_hash = ?")
+      .run(keyHash);
+    const after = processStripeEvent(packEvent({ sessionId: `cs_test_${uniq('oem1k')}`, ref }));
+    expect(after.recharge).toBeDefined();
+    expect(after.recharge?.planAllowance).toBeUndefined();
+  });
+
+  it('une clé sans abonnement n’en reçoit aucun', () => {
+    const key = generateApiKey(`${uniq('free')}@alpha.example.net`)!;
+    const ref = ensureTopupRef(key.key_hash)!;
+    const result = processStripeEvent(packEvent({ sessionId: `cs_test_${uniq('free1k')}`, ref }));
+    expect(result.recharge).toBeDefined();
+    expect(result.recharge?.planAllowance).toBeUndefined();
   });
 });

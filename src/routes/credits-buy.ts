@@ -33,7 +33,7 @@ import {
   type PurchaseRow,
 } from '../lib/key-purchases.js';
 import { currentSettlementSlot, settlementRef } from '../lib/settlement-slot.js';
-import { isReachableContact } from '../lib/quota-notice.js';
+import { isReachableContact, subscriptionAllowanceOf } from '../lib/quota-notice.js';
 import { buildFirstCallCurl } from '../lib/first-call.js';
 import { sendApiKeyEmail, sendRechargeEmail, alertKeyDeliveryFailure } from '../lib/email.js';
 import { extractKey } from '../middleware/api-key.js';
@@ -348,6 +348,7 @@ creditsBuy.post('/v1/credits/buy/:bundle', async (c) => {
           { email: string } | undefined
       )?.email;
       if (!isReachableContact(keyEmail)) return;
+      const planAllowance = subscriptionAllowanceOf(presentedHash);
       void sendRechargeEmail({
         to: keyEmail,
         keyPrefix: confirmed.keyPrefix,
@@ -355,6 +356,7 @@ creditsBuy.post('/v1/credits/buy/:bundle', async (c) => {
         balance: confirmed.balanceAfter,
         bundle: slug,
         rail: 'usdc',
+        ...(planAllowance ? { planAllowance } : {}),
       }).catch(() => {});
     };
     return c.json(
