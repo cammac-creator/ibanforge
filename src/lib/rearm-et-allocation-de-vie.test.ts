@@ -8,6 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  attachSubscriptionInTx,
   endSubscriptionOnKeyInTx,
   generateOemKey,
   PRO_MONTHLY_LIMIT,
@@ -15,6 +16,7 @@ import {
 } from './api-keys.js';
 import { getStatsDB } from './db.js';
 import { buildQuotaWarningEmail } from './email.js';
+import { currentPeriodFor, periodLabelOf } from './quota-period.js';
 
 const RUN = Date.now();
 
@@ -92,6 +94,81 @@ describe('réarmement des alertes à la fin d’un abonnement', () => {
         .prepare('SELECT COUNT(*) AS n FROM quota_notices WHERE key_hash = ? AND month = ?')
         .get(keyHash, civil),
     ).toEqual({ n: 1 });
+  });
+});
+
+describe('réarmement d’une clé à période ancrée, et au rattachement', () => {
+  it('la fin d’un abonnement ancré efface l’étiquette de SA période (lue avant la fin)', () => {
+    const sub = `sub_rearm3_${RUN}`;
+    const made = generateOemKey(
+      `rearm3-${RUN}@gamma.example.net`,
+      PRO_MONTHLY_LIMIT,
+      `cs_rearm3_${RUN}`,
+      sub,
+    );
+    const { keyHash } = validateApiKey(made.api_key!);
+    const db = getStatsDB();
+    const anchor = new Date(Date.now() - 3 * 86_400_000).toISOString();
+    db.prepare(
+      `INSERT INTO subscription_periods (key_hash, subscription_id, anchor_start, last_period_start)
+       VALUES (?, ?, ?, ?)`,
+    ).run(keyHash, sub, anchor, anchor);
+    const period = currentPeriodFor(keyHash);
+    expect(period.anchored).toBe(true);
+    const label = periodLabelOf(period);
+    const thr = db.prepare(
+      'INSERT OR IGNORE INTO quota_threshold_notices (key_hash, period, threshold) VALUES (?, ?, ?)',
+    );
+    thr.run(keyHash, label, 80);
+    thr.run(keyHash, `ops-${label}`, 80);
+    db.transaction(() =>
+      endSubscriptionOnKeyInTx(db, keyHash, sub, { monthlyLimit: 0, noRecredit: 0 }),
+    )();
+    expect(
+      db
+        .prepare(
+          'SELECT COUNT(*) AS n FROM quota_threshold_notices WHERE key_hash = ? AND period IN (?, ?)',
+        )
+        .get(keyHash, label, `ops-${label}`),
+    ).toEqual({ n: 0 });
+  });
+
+  it('un réabonnement sur la même clé réarme le mois en cours', () => {
+    const sub = `sub_rearm4_${RUN}`;
+    const made = generateOemKey(
+      `rearm4-${RUN}@gamma.example.net`,
+      PRO_MONTHLY_LIMIT,
+      `cs_rearm4_${RUN}`,
+      sub,
+    );
+    const { keyHash } = validateApiKey(made.api_key!);
+    const db = getStatsDB();
+    db.transaction(() =>
+      endSubscriptionOnKeyInTx(db, keyHash, sub, { monthlyLimit: 200, noRecredit: 0 }),
+    )();
+    const civil = new Date().toISOString().slice(0, 7);
+    db.prepare('INSERT OR IGNORE INTO quota_notices (key_hash, month) VALUES (?, ?)').run(
+      keyHash,
+      civil,
+    );
+    db.prepare(
+      'INSERT OR IGNORE INTO quota_threshold_notices (key_hash, period, threshold) VALUES (?, ?, ?)',
+    ).run(keyHash, civil, 90);
+    expect(
+      db.transaction(() => attachSubscriptionInTx(db, keyHash, `${sub}_bis`, PRO_MONTHLY_LIMIT))(),
+    ).toBe(true);
+    expect(
+      db
+        .prepare('SELECT COUNT(*) AS n FROM quota_notices WHERE key_hash = ? AND month = ?')
+        .get(keyHash, civil),
+    ).toEqual({ n: 0 });
+    expect(
+      db
+        .prepare(
+          'SELECT COUNT(*) AS n FROM quota_threshold_notices WHERE key_hash = ? AND period = ?',
+        )
+        .get(keyHash, civil),
+    ).toEqual({ n: 0 });
   });
 });
 

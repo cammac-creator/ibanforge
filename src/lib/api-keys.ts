@@ -644,13 +644,19 @@ export function hasActiveSubscription(
  * recevait plus aucune alerte de son Pro le même mois. Les verrous des crédits
  * (`credits-…`) ne bougent pas : ils tiennent au pack, pas à la formule.
  */
-function rearmUsageAlertsInTx(db: DatabaseType.Database, keyHash: string): void {
-  // Le mois civil, et l'étiquette de la période ancrée en cours quand la clé en a
-  // une (lue AVANT le changement de formule) : rien d'autre, ni mois passés ni
-  // période ancrée précédente, pour garder l'historique des alertes envoyées.
+function rearmUsageAlertsInTx(
+  db: DatabaseType.Database,
+  keyHash: string,
+  /** L'étiquette de la période de la clé lue AVANT le changement de formule. */
+  before: string,
+): void {
+  // Le mois civil, la période d'avant le changement et celle d'après (une
+  // période ancrée rouverte le même jour de Zurich porte la même étiquette) :
+  // rien d'autre, ni mois passés ni période ancrée plus ancienne, pour garder
+  // l'historique des alertes envoyées.
   const civil = new Date().toISOString().slice(0, 7);
-  const current = periodLabelOf(currentPeriodFor(keyHash));
-  const labels = [...new Set([civil, current])];
+  const after = periodLabelOf(currentPeriodFor(keyHash));
+  const labels = [...new Set([civil, before, after])];
   db.prepare('DELETE FROM quota_notices WHERE key_hash = ? AND month = ?').run(keyHash, civil);
   const del = db.prepare('DELETE FROM quota_threshold_notices WHERE key_hash = ? AND period = ?');
   for (const label of labels) {
@@ -675,6 +681,7 @@ export function attachSubscriptionInTx(
   /** L'instant de l'évènement Stripe : l'ancre d'un réabonnement ne se pose pas à l'heure de traitement du webhook. */
   at?: Date,
 ): boolean {
+  const labelBefore = periodLabelOf(currentPeriodFor(keyHash));
   const res = db
     .prepare(
       `UPDATE api_keys
@@ -694,7 +701,7 @@ export function attachSubscriptionInTx(
     // abonnement (gardes en amont : `findPurchaseByRef`, `double_subscription`,
     // pierre tombale des abonnements morts) ; SQLite compterait une ligne
     // réécrite à l'identique, `res.changes` ne protège donc pas d'un rejeu.
-    rearmUsageAlertsInTx(db, keyHash);
+    rearmUsageAlertsInTx(db, keyHash, labelBefore);
     const old = db
       .prepare('SELECT subscription_id FROM subscription_periods WHERE key_hash = ?')
       .get(keyHash) as { subscription_id: string } | undefined;
@@ -735,6 +742,7 @@ export function endSubscriptionOnKeyInTx(
   stripeSubscriptionId: string,
   photo: { monthlyLimit: number; noRecredit: number },
 ): boolean {
+  const labelBefore = periodLabelOf(currentPeriodFor(keyHash));
   const res = db
     .prepare(
       `UPDATE api_keys
@@ -744,7 +752,7 @@ export function endSubscriptionOnKeyInTx(
           AND (stripe_subscription_id IS NULL OR stripe_subscription_id = ?)`,
     )
     .run(photo.monthlyLimit, photo.noRecredit, stripeSubscriptionId, keyHash, stripeSubscriptionId);
-  if (res.changes > 0) rearmUsageAlertsInTx(db, keyHash);
+  if (res.changes > 0) rearmUsageAlertsInTx(db, keyHash, labelBefore);
   return res.changes > 0;
 }
 
