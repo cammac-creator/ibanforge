@@ -48,7 +48,7 @@
     },
     {
       "name": "lookup_bic",
-      "description": "Look up a BIC/SWIFT code against 121k+ BIC entries (39k+ LEI-enriched via GLEIF) ($0.003)"
+      "description": "Look up a BIC/SWIFT code against 121k+ BIC entries (38k+ LEI-enriched via GLEIF) ($0.003)"
     },
     {
       "name": "check_compliance",

@@ -3547,7 +3547,7 @@
           "rule": "Bei einer Adresse vom Typ S in der Schweiz oder in Liechtenstein werden Postleitzahl und Ort mit dem amtlichen Ortschaftenverzeichnis von swisstopo verglichen. Eine Warnung, nie ein Fehler.",
           "mistake": "Eine Postleitzahl aus einem anderen Ort oder ein Tippfehler darin.",
           "code": "postcode_not_listed, postcode_town_mismatch (warnings)",
-          "detail": "Postcode 9999 is not in the official directory of localities for Switzerland (version of 01.11.2026), and \"Biel\" is not listed there in the same postal area. [...]"
+          "detail": "Postcode 9999 is not in the official directory of localities for Switzerland (version of [...]), and \"Biel\" is not listed there in the same postal area. [...]"
         }
       },
       "outro": "Mehrere Befunde können zusammen erscheinen, und eine falsche Zeile kann weitere auslösen: Eine QR-Rechnung, die ihre Leerzeilen verloren hat, verschiebt alle folgenden Zeilen."
