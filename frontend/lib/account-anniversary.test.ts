@@ -163,6 +163,30 @@ describe('les trois langues disent la date anniversaire', () => {
       expect(a.resetsOnSubscriptionLate, loc).toContain('{day}');
       expect(a.resetsOnSubscriptionDate, loc).toContain('{date}');
       expect(a.resetsOnCalendar, loc).toContain('{date}');
+      expect(a.resetsOnCalendarSubscription, loc).toContain('{date}');
+    }
+  });
+
+  // 01.12.2026 : une résiliation programmée n'est pas visible du serveur ; aucune
+  // phrase d'abonnement ne promet le renouvellement sans condition, et la
+  // phrase du 1er pour une clé gratuite reste sans condition.
+  it('une phrase d’abonnement ne promet jamais le renouvellement sans condition', () => {
+    const conditional: Record<string, RegExp> = {
+      en: /if the subscription is still running then|unless the subscription is cancelled/,
+      fr: /si l’abonnement court encore|si l’abonnement n’est pas résilié/,
+      de: /sofern das Abonnement/,
+    };
+    for (const loc of ['en', 'fr', 'de']) {
+      const a = account(loc);
+      for (const k of [
+        'resetsOnSubscription',
+        'resetsOnSubscriptionLate',
+        'resetsOnSubscriptionDate',
+        'resetsOnCalendarSubscription',
+      ]) {
+        expect(a[k], `${loc} ${k}`).toMatch(conditional[loc]);
+      }
+      expect(a.resetsOnCalendar, loc).not.toMatch(conditional[loc]);
     }
   });
 });

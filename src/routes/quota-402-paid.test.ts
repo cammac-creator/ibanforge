@@ -112,6 +112,11 @@ describe('le 402 réel d’une clé au plafond de son mois', () => {
     // Ce qui décrit CETTE clé ne dit pas « resets on the 1st » non plus.
     expect(body.message).not.toMatch(/resets on the 1st/i);
     expect(JSON.stringify(body.cause)).not.toMatch(/free/i);
+    // 01.12.2026 : jamais de remise promise sans condition (résiliation programmée
+    // invisible), et pas de « crédits épuisés » pour une clé qui n'en a jamais eu.
+    expect(body.message).toContain('while the plan runs, until its counter starts over on');
+    expect(body.message).not.toContain('used up too');
+    expect(body.message).not.toContain('\u2014');
   });
 
   it('une clé gratuite garde son texte, et reçoit la date elle aussi', async () => {
@@ -121,6 +126,8 @@ describe('le 402 réel d’une clé au plafond de son mois', () => {
     const { res, body } = await refused(made.api_key);
     expect(res.status).toBe(402);
     expect(body.message).toContain('Your free tier is exhausted');
+    expect(body.message).not.toContain('used up too');
+    expect(body.message).not.toContain('\u2014');
     expect(res.headers.get('X-Quota-Resets-At')).toMatch(/^\d{4}-\d{2}-01T00:00:00\.000Z$/);
   });
 
