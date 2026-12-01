@@ -161,6 +161,15 @@ export function subscriptionAllowanceOf(
   }
 }
 
+/** Un abonnement vivant, sans jamais lever (une erreur de base vaut « non »). */
+function hasActiveSubscriptionSafe(keyHash: string): boolean {
+  try {
+    return hasActiveSubscription(keyHash);
+  } catch {
+    return false;
+  }
+}
+
 /** Une clé qui paie : un abonnement vivant, ou des crédits achetés sur sa lignée. */
 export function isPayingKey(keyHash: string): boolean {
   try {
@@ -237,7 +246,9 @@ function alertOperator(p: {
           (credits > 0
             ? `Au-delà, ses ${credits} crédits achetés prennent le relais, sans coupure. `
             : '') +
-          `Remise à zéro le ${reset}.`;
+          // Une résiliation programmée n'est pas connue ici (seule la fin réelle
+          // l'est) : la remise à zéro ne vaut que si l'abonnement court encore.
+          `Remise à zéro le ${reset}, si l'abonnement court encore.`;
     // Le verrou est pris AVANT l'envoi ; si le message est tu (plafond de
     // l'heure) ou n'est pas parti, il est rendu pour qu'il reparte au prochain
     // franchissement du même seuil.
@@ -306,6 +317,8 @@ export async function maybeSendQuotaWarning(p: {
   creditsRemaining?: number;
   /** Les seuils franchis par cet appel. Absent : 80 %, comme avant le chantier. */
   crossed?: readonly AlertThreshold[];
+  /** Une allocation accordée une fois (`no_recredit`) : elle ne repart pas le 1er. */
+  lifetime?: boolean;
 }): Promise<QuotaNoticeOutcome> {
   const crossed = p.crossed ?? DEFAULT_ALERT_THRESHOLDS;
   const plan = quotaPlanOf(p.keyHash, p.limit);
@@ -365,6 +378,7 @@ export async function maybeSendQuotaWarning(p: {
       month: p.month,
       keyPrefix: p.keyPrefix,
       creditsRemaining: p.creditsRemaining,
+      ...(p.lifetime ? { lifetime: true } : {}),
       // Les liens de CETTE clé : un pack acheté depuis ce mail la recharge.
       topupRef,
       // Les options n'entrent dans l'appel que quand elles changent le texte,
@@ -477,7 +491,9 @@ function alertOperatorCredits(p: {
       typeof p.allowance === 'number' && p.allowance > 0
         ? p.noRecredit
           ? `À zéro, ses appels sont refusés jusqu'à une recharge (son allocation de ${p.allowance} requêtes, accordée une fois, ne se renouvelle pas).`
-          : `À zéro, ses appels sont refusés jusqu'à une recharge ou la remise à zéro de son allocation de ${p.allowance} requêtes.`
+          : hasActiveSubscriptionSafe(p.keyHash)
+            ? `À zéro, ses appels sont refusés jusqu'à une recharge ou, si l'abonnement court encore, la remise à zéro de son allocation de ${p.allowance} requêtes.`
+            : `À zéro, ses appels sont refusés jusqu'à une recharge ou la remise à zéro de son allocation de ${p.allowance} requêtes.`
         : `À zéro, ses appels sont refusés jusqu'à une recharge.`;
     // Une sorte à part : le plafond de cinq messages par heure de
     // `quota:paying-key` ne peut pas taire celui-ci, qui ne revient pas (seul

@@ -370,6 +370,12 @@ export interface QuotaWarningInput {
    * mail dit pourquoi elle le reçoit et comment ne plus le recevoir.
    */
   extraRecipient?: boolean;
+  /**
+   * Une allocation accordée UNE FOIS (`no_recredit`, 01.12.2026) : elle se compte
+   * sur toute la vie de la clé et ne repart pas le 1er. « free requests for
+   * 2026-12 » et « until the 1st » étaient faux pour elle.
+   */
+  lifetime?: boolean;
 }
 
 /**
@@ -391,7 +397,8 @@ export function buildQuotaWarningEmail(p: QuotaWarningInput): {
   const pct = Math.round((p.used / p.limit) * 100);
   const left = Math.max(0, p.limit - p.used);
   if (p.plan === 'pro' || p.plan === 'subscription') return buildPaidQuotaWarningEmail(p);
-  const subject = `You are at ${pct}% of your IBANforge free tier (${p.threshold ?? 80}% alert)`;
+  const tierName = p.lifetime ? 'key allowance' : 'free tier';
+  const subject = `You are at ${pct}% of your IBANforge ${tierName} (${p.threshold ?? 80}% alert)`;
   const links = packLinks(p.topupRef);
   // Une clé qui a aussi des crédits ne s'arrête pas le 1er : ses crédits
   // prennent le relais, sans interruption (règle B, lot B1).
@@ -399,20 +406,39 @@ export function buildQuotaWarningEmail(p: QuotaWarningInput): {
     typeof p.creditsRemaining === 'number' && p.creditsRemaining > 0
       ? p.creditsRemaining.toLocaleString('en-US')
       : null;
+  // 01.12.2026 : à 100 %, « about 0 calls left, then… » ; et une allocation de
+  // vie (`lifetime`) ne repart jamais le 1er.
+  const stopsUntil = p.lifetime ? 'until you add prepaid credits' : 'until the 1st of next month';
   const afterAllowance = credits
-    ? `About ${left} calls left on this allowance, then your ${credits} prepaid credits on this key take over, without interruption.`
-    : `About ${left} calls left before validation stops until the 1st of next month.`;
+    ? left > 0
+      ? `About ${left} calls left on this allowance, then your ${credits} prepaid credits on this key take over, without interruption: nothing to do.`
+      : `None left on this allowance: your ${credits} prepaid credits on this key take over from now, without interruption: nothing to do.`
+    : `About ${left} calls left before validation stops ${stopsUntil}.`;
   const afterAllowanceHtml = credits
-    ? `About <b style="color:#fafafa">${left}</b> left, then your <b style="color:#fafafa">${credits}</b> prepaid credits on this key take over, without interruption.`
-    : `About <b style="color:#fafafa">${left}</b> left before calls stop until the 1st.`;
+    ? left > 0
+      ? `About <b style="color:#fafafa">${left}</b> left, then your <b style="color:#fafafa">${credits}</b> prepaid credits on this key take over, without interruption: nothing to do.`
+      : `None left: your <b style="color:#fafafa">${credits}</b> prepaid credits on this key take over from now, without interruption: nothing to do.`
+    : `About <b style="color:#fafafa">${left}</b> left before calls stop ${stopsUntil}.`;
+  const allowanceName = p.lifetime
+    ? `of the ${p.limit} requests granted once to this key (they do not start over on the 1st)`
+    : `of its ${p.limit} free requests for ${p.month}`;
+  const allowanceTailHtml = p.lifetime
+    ? 'requests granted once to this key (they do not start over on the 1st)'
+    : `requests for ${p.month}`;
+  const freePackIntro = credits
+    ? 'To add more credits to this same key, by card in one click:'
+    : 'Keep it running, pay by card in one click:';
+  const freePackIntroHtml = credits
+    ? 'More credits on this key, by card'
+    : 'Keep it running, pay by card';
   const sameKey = p.topupRef
     ? 'A pack bought from these links lands on this same key: nothing to change in your integration.\n'
     : '';
 
   const text =
-    `Heads up: key ${p.keyPrefix} has used ${p.used} of its ${p.limit} free requests for ${p.month}.\n` +
+    `Heads up: key ${p.keyPrefix} has used ${p.used} ${allowanceName}.\n` +
     `${afterAllowance}\n\n` +
-    `Keep it running, pay by card in one click:\n` +
+    `${freePackIntro}\n` +
     `  1,000 credits  $4   ${links['1k']}\n` +
     `  5,000 credits  $20  ${links['5k']}\n` +
     ` 25,000 credits  $80  ${links['25k']}\n` +
@@ -435,10 +461,10 @@ export function buildQuotaWarningEmail(p: QuotaWarningInput): {
   const html = `<!DOCTYPE html><html><body style="margin:0;background:#0f0f13;padding:28px;font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#d4d4d8">
   <div style="max-width:560px;margin:0 auto;background:#16161b;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:30px 32px">
     <div style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#71717a;font-family:monospace">IBANforge</div>
-    <h1 style="color:#fafafa;font-size:22px;margin:10px 0 6px">You are at ${pct}% of your free tier</h1>
-    <p style="color:#a1a1aa;font-size:15px;margin:0 0 22px">Key <code style="color:#fafafa">${p.keyPrefix}</code> has used <b style="color:#fafafa">${p.used} of ${p.limit}</b> requests for ${p.month}. ${afterAllowanceHtml}</p>
+    <h1 style="color:#fafafa;font-size:22px;margin:10px 0 6px">You are at ${pct}% of your ${tierName}</h1>
+    <p style="color:#a1a1aa;font-size:15px;margin:0 0 22px">Key <code style="color:#fafafa">${p.keyPrefix}</code> has used <b style="color:#fafafa">${p.used} of ${p.limit}</b> ${allowanceTailHtml}. ${afterAllowanceHtml}</p>
     <div style="background:#09090b;border:1px solid #27272a;border-radius:10px;padding:16px;margin:0 0 18px">
-      <div style="font-size:11px;color:#71717a;font-family:monospace;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Keep it running, pay by card</div>
+      <div style="font-size:11px;color:#71717a;font-family:monospace;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">${freePackIntroHtml}</div>
       <p style="margin:0 0 8px"><a href="${links['1k']}" style="color:#fbbf24;text-decoration:none">1,000 credits · $4 →</a></p>
       <p style="margin:0 0 8px"><a href="${links['5k']}" style="color:#fbbf24;text-decoration:none">5,000 credits · $20 →</a></p>
       <p style="margin:0"><a href="${links['25k']}" style="color:#fbbf24;text-decoration:none">25,000 credits · $80 →</a></p>
@@ -497,7 +523,7 @@ function buildPaidQuotaWarningEmail(p: QuotaWarningInput): {
     ? left > 0
       ? `Once the plan is used up, your ${credits} prepaid credits on this key take over, without interruption: nothing to do.`
       : `Your ${credits} prepaid credits on this key take over from now, without interruption: nothing to do.`
-    : `At the limit, calls with this key answer HTTP 402 (payment required) until the counter starts over on ${reset}, or until you add prepaid credits to this key.`;
+    : `At the limit, calls with this key answer HTTP 402 (payment required) until you add prepaid credits to this key, or, while the plan runs, until its counter starts over on ${reset}.`;
   const creditsOrder = credits
     ? ' Prepaid credits are only used beyond the plan, and never expire.'
     : '';
@@ -516,7 +542,7 @@ function buildPaidQuotaWarningEmail(p: QuotaWarningInput): {
   const text =
     `${headline}\n` +
     `${remainingLine} ${atTheLimit}\n` +
-    `The counter starts over on ${reset}.${creditsOrder}\n\n` +
+    `While the plan runs, its counter starts over on ${reset}.${creditsOrder}\n\n` +
     `${packIntro}\n` +
     `  1,000 credits  $4   ${links['1k']}\n` +
     `  5,000 credits  $20  ${links['5k']}\n` +
@@ -537,7 +563,7 @@ function buildPaidQuotaWarningEmail(p: QuotaWarningInput): {
     <div style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#71717a;font-family:monospace">IBANforge</div>
     <h1 style="color:#fafafa;font-size:22px;margin:10px 0 6px">You are at ${pct}% of your ${planName}</h1>
     <p style="color:#a1a1aa;font-size:15px;margin:0 0 12px">Key <code style="color:#fafafa">${p.keyPrefix}</code> has used <b style="color:#fafafa">${used} of ${limit}</b> requests for ${p.periodName ?? p.month}. ${left > 0 ? `About <b style="color:#fafafa">${leftText}</b> left.` : 'None is left on the plan for this period.'}</p>
-    <p style="color:#a1a1aa;font-size:14px;margin:0 0 22px">${atTheLimit} The counter starts over on <b style="color:#fafafa">${reset}</b>.${creditsOrder}</p>
+    <p style="color:#a1a1aa;font-size:14px;margin:0 0 22px">${atTheLimit} While the plan runs, its counter starts over on <b style="color:#fafafa">${reset}</b>.${creditsOrder}</p>
     <div style="background:#09090b;border:1px solid #27272a;border-radius:10px;padding:16px;margin:0 0 18px">
       <div style="font-size:11px;color:#71717a;font-family:monospace;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">${packIntroHtml}</div>
       <p style="margin:0 0 8px"><a href="${links['1k']}" style="color:#fbbf24;text-decoration:none">1,000 credits · $4 →</a></p>

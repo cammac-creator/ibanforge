@@ -606,7 +606,14 @@ function KeySheetCard({ sheet, locale, children }: { sheet: KeySheet; locale: st
                   date: sheet.resetsOn,
                 })
               : sheet.resetsBasis === "calendar" && sheet.resetsOn
-                ? t("resetsOnCalendar", { date: sheet.resetsOn })
+                ? // Un abonné encore au mois civil : une résiliation programmée
+                  // n'est pas connue du serveur, la remise à zéro est conditionnelle.
+                  t(
+                    sheet.plan?.parts.some((part) => part === "pro" || part === "editor")
+                      ? "resetsOnCalendarSubscription"
+                      : "resetsOnCalendar",
+                    { date: sheet.resetsOn },
+                  )
                 : t("resetsOn", { date: formatUtcStamp(sheet.resetsAt) ?? "" })}
           </p>
         )}

@@ -461,8 +461,9 @@ async function serveFromAllowance(c: Ctx, next: () => Promise<void>, k: KeyConte
     // une sortie gratuite que la route refuse serait pire que se taire.
     const paidOnceExhausted =
       `This key's allowance is spent: ${quota.used}/${quota.limit} requests counted over the whole life of ` +
-      'the key, because it was granted against a payment — once, not every month, so nothing starts over on ' +
-      `the 1st. To keep going now: ${payOptions(ref, keyHash)}`;
+      'the key, because it was granted against a payment: once, not every month, so nothing starts over on ' +
+      `the 1st.${typeof k.creditsTotal === 'number' && k.creditsTotal > 0 ? ` The prepaid credits on this key are used up too (${k.creditsTotal.toLocaleString('en-US')} bought on it so far).` : ''} ` +
+      `To keep going now: ${payOptions(ref, keyHash)}`;
 
     // La remise à zéro vient de la fonction unique de période
     // (`currentPeriodFor`) : le texte, l'en-tête et `resets_at` disent la même
@@ -472,14 +473,22 @@ async function serveFromAllowance(c: Ctx, next: () => Promise<void>, k: KeyConte
     // Une clé qui PAIE (abonnement vivant) ne lit jamais « free tier » : son
     // texte dit l'allocation de sa formule et ce qui l'attend au plafond.
     const plan = quotaPlanOf(keyHash, quota.limit);
+    // 01.12.2026 : une clé qui AVAIT des crédits les a épuisés aussi (sinon elle
+    // serait sur le chemin mixte) : le dire. Et une résiliation programmée n'est
+    // pas visible ici (seule la fin réelle l'est) : la remise à zéro d'un
+    // abonnement ne vaut que tant qu'il court.
+    const creditsSpent =
+      typeof k.creditsTotal === 'number' && k.creditsTotal > 0
+        ? ` The prepaid credits on this key are used up too (${k.creditsTotal.toLocaleString('en-US')} bought on it so far).`
+        : '';
     const monthlyExhausted =
       plan === 'free'
-        ? `Your free tier is exhausted for ${quota.month} (${quota.used}/${quota.limit} requests used) — ` +
-          `it resets on the 1st of next month. To keep going now: ${payOptions(ref, keyHash)}`
+        ? `Your free tier is exhausted for ${quota.month} (${quota.used}/${quota.limit} requests used): ` +
+          `it resets on the 1st of next month.${creditsSpent} To keep going now: ${payOptions(ref, keyHash)}`
         : `The ${quota.limit.toLocaleString('en-US')} requests of your ${plan === 'pro' ? 'Pro plan' : 'subscription'} ` +
-          `are used up for ${spentFor} (${quota.used}/${quota.limit} requests used). Calls with this key answer ` +
-          `HTTP 402 until the counter starts over on ${resetsAtText}. To keep going now, add prepaid credits ` +
-          `to this key, which take over from the plan: ${payOptions(ref, keyHash)}`;
+          `are used up for ${spentFor} (${quota.used}/${quota.limit} requests used).${creditsSpent} Calls with this key answer ` +
+          `HTTP 402 until you add prepaid credits to this key, or, while the plan runs, until its counter starts over on ${resetsAtText}. ` +
+          `To keep going now, add prepaid credits, which take over from the plan: ${payOptions(ref, keyHash)}`;
 
     const exhausted = shield
       ? shieldExhausted
@@ -588,6 +597,7 @@ async function serveFromAllowance(c: Ctx, next: () => Promise<void>, k: KeyConte
       month: quota.month,
       period: quota.periodLabel,
       crossed: quota.crossedThresholds,
+      ...(noRecredit ? { lifetime: true } : {}),
     }).catch((err) =>
       console.error('[quota-notice] warning failed:', err instanceof Error ? err.message : err),
     );
@@ -712,6 +722,7 @@ async function serveMixed(c: Ctx, next: () => Promise<void>, k: KeyContext): Pro
       period: charge.periodLabel,
       creditsRemaining: charge.creditsAfter,
       crossed: charge.crossedThresholds,
+      ...(k.noRecredit ? { lifetime: true } : {}),
     }).catch((err) =>
       console.error('[quota-notice] warning failed:', err instanceof Error ? err.message : err),
     );

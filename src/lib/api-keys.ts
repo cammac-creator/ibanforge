@@ -638,6 +638,25 @@ export function hasActiveSubscription(
 }
 
 /**
+ * Réarme les alertes de consommation de la période en cours quand la formule de
+ * la clé change (pose ou fin d'un abonnement, 01.12.2026). Les verrous tiennent
+ * par (clé, période, seuil) : une clé gratuite avertie à 80 % de ses 200 ne
+ * recevait plus aucune alerte de son Pro le même mois. Les verrous des crédits
+ * (`credits-…`) ne bougent pas : ils tiennent au pack, pas à la formule.
+ */
+function rearmUsageAlertsInTx(db: DatabaseType.Database, keyHash: string): void {
+  const civil = new Date().toISOString().slice(0, 7);
+  db.prepare('DELETE FROM quota_notices WHERE key_hash = ? AND month = ?').run(keyHash, civil);
+  db.prepare(
+    `DELETE FROM quota_threshold_notices
+      WHERE key_hash = ?
+        AND (period IN (?, ?)
+             OR (period GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND period >= date('now', '-32 days'))
+             OR (period GLOB 'ops-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND substr(period, 5) >= date('now', '-32 days')))`,
+  ).run(keyHash, civil, `ops-${civil}`);
+}
+
+/**
  * Pose un abonnement sur une clé ACTIVE existante, dans la transaction de
  * l'appelant (qui a pris la photo de l'allocation propre juste avant). Pendant
  * l'abonnement, l'allocation Pro REMPLACE l'allocation propre (spec, ZG5) et se
@@ -668,6 +687,7 @@ export function attachSubscriptionInTx(
   // qu'un client qui vient de payer ne soit pas refusé jusqu'au 1er. Le MÊME
   // abonnement posé de nouveau (rattachement rejoué) ne touche à rien.
   if (res.changes > 0) {
+    rearmUsageAlertsInTx(db, keyHash);
     const old = db
       .prepare('SELECT subscription_id FROM subscription_periods WHERE key_hash = ?')
       .get(keyHash) as { subscription_id: string } | undefined;
@@ -717,6 +737,7 @@ export function endSubscriptionOnKeyInTx(
           AND (stripe_subscription_id IS NULL OR stripe_subscription_id = ?)`,
     )
     .run(photo.monthlyLimit, photo.noRecredit, stripeSubscriptionId, keyHash, stripeSubscriptionId);
+  if (res.changes > 0) rearmUsageAlertsInTx(db, keyHash);
   return res.changes > 0;
 }
 
