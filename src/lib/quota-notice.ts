@@ -528,6 +528,17 @@ export async function maybeSendCreditsWarning(p: {
   const lock = creditsNoticeLock(p.total);
   if (!recordQuotaNotice(p.keyHash, lock)) return 'already_notified';
 
+  // Une allocation qui se renouvelle (abonnement, ou gratuit du mois) : les
+  // crédits ne baissent qu'une fois elle dépensée, et à zéro la clé repart
+  // d'elle-même à sa remise à zéro (01.12.2026). Le mail doit le dire.
+  const renewingAllowance =
+    typeof p.allowance === 'number' && p.allowance > 0 && !p.noRecredit
+      ? {
+          requests: p.allowance,
+          resetsLabel: formatResetOfPeriod(currentPeriodFor(p.keyHash)),
+          plan: quotaPlanOf(p.keyHash, p.allowance),
+        }
+      : undefined;
   const sent = await sendCreditsWarningEmail({
     to,
     keyPrefix: p.keyPrefix,
@@ -538,6 +549,7 @@ export async function maybeSendCreditsWarning(p: {
     // Lot B2 : Pro se pose sur cette clé ; jamais proposé à une clé qui porte
     // déjà un abonnement vivant.
     offerPro: !hasActiveSubscription(p.keyHash),
+    ...(renewingAllowance ? { renewingAllowance } : {}),
   });
 
   if (!sent) {

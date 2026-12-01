@@ -39,7 +39,12 @@ import { createHash } from 'node:crypto';
 import type Stripe from 'stripe';
 import { createStripeClient } from '../lib/stripe-client.js';
 import { getStatsDB } from '../lib/db.js';
-import { getUsage, OEM_MONTHLY_LIMIT, PRO_MONTHLY_LIMIT } from '../lib/api-keys.js';
+import {
+  getUsage,
+  hasActiveSubscription,
+  OEM_MONTHLY_LIMIT,
+  PRO_MONTHLY_LIMIT,
+} from '../lib/api-keys.js';
 import { PRO_PRICE_USD, checkPaymentLink } from '../lib/payment-links.js';
 import { notifyPurchaseTelegram } from '../lib/notify.js';
 import { markAuditPaid } from '../lib/audit-jobs.js';
@@ -333,6 +338,8 @@ export interface StripeRechargeNotify {
   balance: number;
   bundle: string;
   amountUsd: number;
+  /** L'allocation d'un abonnement vivant sur la clé : le mail dit qu'elle passe d'abord (01.12.2026). */
+  planAllowance?: { requests: number; plan: 'pro' | 'subscription' };
 }
 
 /**
@@ -1369,10 +1376,20 @@ export function processStripeEvent(event: Stripe.Event): {
     // T1 : la même clé, rechargée. Le contact de service est l'adresse de la
     // clé quand elle est joignable, sinon celle du payeur (ZG8), sans que
     // celle-ci devienne jamais l'identité de la clé.
-    const keyEmail = (
-      db.prepare('SELECT email FROM api_keys WHERE key_hash = ?').get(outcome.keyHash) as
-        { email: string } | undefined
-    )?.email;
+    const keyRow = db
+      .prepare('SELECT email, monthly_limit FROM api_keys WHERE key_hash = ?')
+      .get(outcome.keyHash) as { email: string; monthly_limit: number | null } | undefined;
+    const keyEmail = keyRow?.email;
+    // Un abonné qui recharge : son allocation passe d'abord, les crédits ensuite
+    // (règle B). Le mail le dit ; il ne le dit pas sans abonnement vivant.
+    const planLimit = keyRow?.monthly_limit ?? 0;
+    const planAllowance =
+      planLimit > 0 && hasActiveSubscription(outcome.keyHash, db)
+        ? {
+            requests: planLimit,
+            plan: planLimit === PRO_MONTHLY_LIMIT ? ('pro' as const) : ('subscription' as const),
+          }
+        : undefined;
     return {
       status: 200,
       ...(packLink ? { paymentLink: packLink } : {}),
@@ -1394,6 +1411,7 @@ export function processStripeEvent(event: Stripe.Event): {
         balance: outcome.balanceAfter,
         bundle,
         amountUsd,
+        ...(planAllowance ? { planAllowance } : {}),
       },
     };
   }
@@ -1525,6 +1543,7 @@ stripeWebhook.post('/v1/stripe/webhook', async (c) => {
         creditsAdded: result.recharge.creditsAdded,
         balance: result.recharge.balance,
         bundle: result.recharge.bundle,
+        ...(result.recharge.planAllowance ? { planAllowance: result.recharge.planAllowance } : {}),
       }).catch(() => {});
     }
   }
