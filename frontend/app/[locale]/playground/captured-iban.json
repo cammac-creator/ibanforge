@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-11-18",
+  "captured_at": "2026-12-01",
   "response": {
     "iban": "CH1000230000000012345",
     "valid": true,
@@ -40,7 +40,7 @@
       "bank_name": "UBS Switzerland AG",
       "city": "Zürich",
       "source": "SIX BankMaster (Swiss IID / BC-Nummer register)",
-      "as_of": "2026-11",
+      "as_of": "2026-12",
       "basis": "national_register",
       "authoritative": true,
       "lei": "549300WOIFUSNYH0FL22",
@@ -66,7 +66,7 @@
         "ctry": "CH",
         "format": "structured",
         "source": "SIX BankMaster (Swiss IID register)",
-        "as_of": "2026-11-19"
+        "as_of": "2026-12-02"
       },
       "bic8": "UBSWCHZH"
     },
@@ -96,7 +96,7 @@
         "town": "Zürich",
         "country": "CH"
       },
-      "as_of": "2026-11"
+      "as_of": "2026-12"
     },
     "clearing": {
       "iid": "00230",
@@ -121,7 +121,7 @@
         "action": "POST /v1/iban/compliance"
       }
     ],
-    "processing_ms": 0.32
+    "processing_ms": 0.42
   },
   "response_de": {
     "iban": "DE89370400440532013000",
@@ -164,7 +164,7 @@
       "bank_name": "Commerzbank",
       "city": "Köln",
       "source": "Deutsche Bundesbank Bankleitzahlendatei",
-      "as_of": "2026-11",
+      "as_of": "2026-12",
       "basis": "national_register",
       "authoritative": true,
       "lei": "851WYGNLUQLFZBSYGB56",
@@ -221,7 +221,7 @@
         "town": "Köln",
         "country": "DE"
       },
-      "as_of": "2026-11"
+      "as_of": "2026-12"
     },
     "national_check_digits": {
       "country": "DE",
@@ -230,7 +230,7 @@
       "method": "13",
       "verified_by": "independent_implementation",
       "source": "Quelle: Deutsche Bundesbank (Bankleitzahlendatei, field 9; Prüfzifferberechnungsmethoden, Stand: Juni 2018)",
-      "table_fetched_on": "2026-11-18"
+      "table_fetched_on": "2026-12-01"
     },
     "next_steps": [
       {
