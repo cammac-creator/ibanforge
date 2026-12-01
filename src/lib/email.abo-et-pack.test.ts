@@ -30,9 +30,10 @@ vi.mock('./admin-alerts.js', async (importOriginal) => {
 
 const { buildQuotaWarningEmail, buildCreditsWarningEmail, buildRechargeEmail } =
   await import('./email.js');
-const { maybeSendCreditsWarning } = await import('./quota-notice.js');
-const { generateOemKey, generateCreditKey, validateApiKey, PRO_MONTHLY_LIMIT } =
+const { maybeSendCreditsWarning, subscriptionAllowanceOf } = await import('./quota-notice.js');
+const { generateApiKey, generateOemKey, generateCreditKey, validateApiKey, PRO_MONTHLY_LIMIT } =
   await import('./api-keys.js');
+const { currentPeriodFor, formatResetOfPeriod } = await import('./quota-period.js');
 const { getStatsDB } = await import('./db.js');
 
 const REF = 'ifr_' + 'ab'.repeat(16);
@@ -100,9 +101,11 @@ describe('l’alerte des 10 % du pack', () => {
       'Your credits are only used once the 10,000 requests of your Pro plan are spent.',
     );
     expect(m.text).toContain(
-      'until you top up, or until the 10,000 requests of your Pro plan start over on 1 January 2027.',
+      'until you top up, or, while your Pro plan runs, until its 10,000 requests start over on 1 January 2027.',
     );
-    expect(m.html).toContain('start over on <b style="color:#fafafa">1 January 2027</b>');
+    expect(m.html).toContain(
+      'while your Pro plan runs, until its 10,000 requests start over on <b style="color:#fafafa">1 January 2027</b>',
+    );
   });
 
   it('d’une clé gratuite qui a un pack : son gratuit du mois revient aussi', () => {
@@ -146,8 +149,11 @@ describe('l’alerte des 10 % du pack', () => {
     });
     expect(out).toBe('sent');
     const mail = relay.mock.calls.at(-1)![0];
+    // La date exacte, celle de la période réelle de la clé, et jamais une
+    // promesse que l'abonnement continue (une résiliation peut être programmée).
+    const date = formatResetOfPeriod(currentPeriodFor(keyHash));
     expect(mail.text).toContain(
-      `the ${PRO_MONTHLY_LIMIT.toLocaleString('en-US')} requests of your Pro plan start over on`,
+      `or, while your Pro plan runs, until its ${PRO_MONTHLY_LIMIT.toLocaleString('en-US')} requests start over on ${date}.`,
     );
   });
 
@@ -179,7 +185,7 @@ describe('le mail de recharge', () => {
       planAllowance: { requests: 10000, plan: 'pro' },
     });
     expect(m.text).toContain(
-      'The 10,000 monthly requests of your Pro plan are used first; these credits only take over beyond them, and never expire.',
+      'While your Pro plan runs, its 10,000 monthly requests are used first; these credits only take over beyond them, and never expire.',
     );
     expect(m.html).toContain('are used first');
   });
@@ -220,5 +226,138 @@ describe('aucun des nouveaux textes ne porte de tiret long', () => {
     ];
     for (const m of all)
       for (const part of [m.subject, m.text, m.html]) expect(part).not.toContain('—');
+  });
+});
+
+/** Un pack payé sur la lignée de la clé. */
+function buyPack(keyHash: string, prefix: string, credits: number): void {
+  getStatsDB()
+    .prepare(
+      `INSERT INTO key_purchases (payment_ref, rail, kind, outcome, lineage_hash, key_hash, key_prefix, credits)
+       VALUES (?, 'card', 'pack', 'credited', ?, ?, ?, ?)`,
+    )
+    .run(`cs_${RUN}_pack_${++seq}`, keyHash, keyHash, prefix, credits);
+}
+
+describe('l’alerte des 10 % du pack, de bout en bout (relecture de la PR 686)', () => {
+  it('une période ancrée sur la facturation : la date est le jour de Zurich de la clé', async () => {
+    relay.mockClear();
+    const email = `anchored-${RUN}-${++seq}@beta.example.net`;
+    const sub = `sub_${RUN}_${seq}`;
+    const made = generateOemKey(email, PRO_MONTHLY_LIMIT, `cs_${RUN}_${seq}`, sub);
+    const { keyHash } = validateApiKey(made.api_key!);
+    getStatsDB()
+      .prepare(
+        `INSERT INTO subscription_periods (key_hash, subscription_id, anchor_start, last_period_start)
+         VALUES (?, ?, '2026-11-09T23:00:00.000Z', '2026-11-09T23:00:00.000Z')`,
+      )
+      .run(keyHash, sub);
+    const period = currentPeriodFor(keyHash);
+    expect(period.anchored).toBe(true);
+    buyPack(keyHash, made.key_prefix, 25000);
+    expect(
+      await maybeSendCreditsWarning({
+        keyHash,
+        email,
+        keyPrefix: made.key_prefix,
+        remaining: 2500,
+        total: 25000,
+        allowance: PRO_MONTHLY_LIMIT,
+        noRecredit: false,
+      }),
+    ).toBe('sent');
+    const text = relay.mock.calls.at(-1)![0].text;
+    expect(text).toContain(`start over on ${formatResetOfPeriod(period)}.`);
+    expect(text).toContain('00:00 Zurich time');
+  });
+
+  it('un abonnement Éditeur : « while your subscription runs »', async () => {
+    relay.mockClear();
+    const email = `oem-${RUN}-${++seq}@beta.example.net`;
+    const made = generateOemKey(email, 50000, `cs_${RUN}_${seq}`, `sub_${RUN}_${seq}`);
+    const { keyHash } = validateApiKey(made.api_key!);
+    buyPack(keyHash, made.key_prefix, 5000);
+    expect(
+      await maybeSendCreditsWarning({
+        keyHash,
+        email,
+        keyPrefix: made.key_prefix,
+        remaining: 500,
+        total: 5000,
+        allowance: 50000,
+        noRecredit: false,
+      }),
+    ).toBe('sent');
+    const text = relay.mock.calls.at(-1)![0].text;
+    expect(text).toContain(
+      'Your credits are only used once the 50,000 requests of your subscription are spent.',
+    );
+    expect(text).toContain(
+      'or, while your subscription runs, until its 50,000 requests start over on',
+    );
+    expect(subscriptionAllowanceOf(keyHash)).toEqual({ requests: 50000, plan: 'subscription' });
+  });
+
+  it('une clé gratuite avec un pack : son gratuit revient le 1er, sans « while »', async () => {
+    relay.mockClear();
+    const email = `free-${RUN}-${++seq}@beta.example.net`;
+    const made = generateApiKey(email)!;
+    const { keyHash } = validateApiKey(made.api_key);
+    buyPack(keyHash, made.key_prefix, 1000);
+    expect(
+      await maybeSendCreditsWarning({
+        keyHash,
+        email,
+        keyPrefix: made.key_prefix,
+        remaining: 100,
+        total: 1000,
+        allowance: 200,
+        noRecredit: false,
+      }),
+    ).toBe('sent');
+    const text = relay.mock.calls.at(-1)![0].text;
+    expect(text).toContain(
+      `or until your 200 free monthly requests start over on ${formatResetOfPeriod(currentPeriodFor(keyHash))}.`,
+    );
+    expect(text).not.toContain('while your');
+    expect(subscriptionAllowanceOf(keyHash)).toBeUndefined();
+  });
+
+  it('une vraie clé à no_recredit en base : aucune remise à zéro promise', async () => {
+    relay.mockClear();
+    const email = `norecredit-${RUN}-${++seq}@beta.example.net`;
+    const made = generateApiKey(email)!;
+    const { keyHash } = validateApiKey(made.api_key);
+    getStatsDB().prepare('UPDATE api_keys SET no_recredit = 1 WHERE key_hash = ?').run(keyHash);
+    buyPack(keyHash, made.key_prefix, 1000);
+    const k = validateApiKey(made.api_key);
+    expect(k.noRecredit).toBe(true);
+    expect(
+      await maybeSendCreditsWarning({
+        keyHash,
+        email,
+        keyPrefix: made.key_prefix,
+        remaining: 100,
+        total: 1000,
+        allowance: 200,
+        noRecredit: k.noRecredit,
+      }),
+    ).toBe('sent');
+    expect(relay.mock.calls.at(-1)![0].text).not.toContain('start over');
+  });
+
+  it('un abonnement terminé : plus d’allocation d’abonnement à annoncer', () => {
+    const made = generateOemKey(
+      `ended-${RUN}-${++seq}@beta.example.net`,
+      PRO_MONTHLY_LIMIT,
+      `cs_${RUN}_${seq}`,
+      `sub_${RUN}_${seq}`,
+    );
+    const { keyHash } = validateApiKey(made.api_key!);
+    expect(subscriptionAllowanceOf(keyHash)).toEqual({ requests: PRO_MONTHLY_LIMIT, plan: 'pro' });
+    getStatsDB()
+      .prepare("UPDATE api_keys SET subscription_ended_at = datetime('now') WHERE key_hash = ?")
+      .run(keyHash);
+    expect(subscriptionAllowanceOf(keyHash)).toBeUndefined();
   });
 });

@@ -633,16 +633,26 @@ export function buildCreditsWarningEmail(p: CreditsWarningInput): {
 
   const renew =
     p.renewingAllowance && p.renewingAllowance.requests > 0 ? p.renewingAllowance : null;
-  const renewName = renew
+  // 🚨 Un abonnement résilié reste « vivant » jusqu'à la fin de la période
+  // payée (seul `customer.subscription.deleted` le termine), et il se termine
+  // justement à la date de remise à zéro : la phrase ne promet donc jamais
+  // qu'il continue (« while your plan runs »). Le gratuit du mois, lui, revient.
+  const n = renew ? renew.requests.toLocaleString('en-US') : '';
+  const planName = renew?.plan === 'pro' ? 'Pro plan' : 'subscription';
+  const spent = renew
     ? renew.plan === 'free'
-      ? `your ${renew.requests.toLocaleString('en-US')} free monthly requests`
-      : `the ${renew.requests.toLocaleString('en-US')} requests of your ${renew.plan === 'pro' ? 'Pro plan' : 'subscription'}`
+      ? `your ${n} free monthly requests`
+      : `the ${n} requests of your ${planName}`
     : '';
+  const back = (date: string) =>
+    renew?.plan === 'free'
+      ? `or until your ${n} free monthly requests start over on ${date}`
+      : `or, while your ${planName} runs, until its ${n} requests start over on ${date}`;
   const whenEmpty = renew
-    ? `Your credits are only used once ${renewName} are spent. When they run out, calls with this key answer HTTP 402 (payment required) until you top up, or until ${renewName} start over on ${renew.resetsLabel}.`
+    ? `Your credits are only used once ${spent} are spent. When they run out, calls with this key answer HTTP 402 (payment required) until you top up, ${back(renew.resetsLabel)}.`
     : 'When they run out, calls with this key answer HTTP 402 (payment required) until you top up.';
   const whenEmptyHtml = renew
-    ? `Your credits are only used once ${renewName} are spent. When they run out, calls with this key answer <b style="color:#fafafa">HTTP 402</b> (payment required) until you top up, or until ${renewName} start over on <b style="color:#fafafa">${renew.resetsLabel}</b>.`
+    ? `Your credits are only used once ${spent} are spent. When they run out, calls with this key answer <b style="color:#fafafa">HTTP 402</b> (payment required) until you top up, ${back(`<b style="color:#fafafa">${renew.resetsLabel}</b>`)}.`
     : 'When they run out, calls with this key answer <b style="color:#fafafa">HTTP 402</b> (payment required) until you top up.';
 
   const text =
@@ -741,7 +751,7 @@ export function buildRechargeEmail(p: RechargeEmailInput): {
     : 'The receipt of this payment: on your account page, signed in with the address you paid with, under <b style="color:#d4d4d8">Receipts</b>.';
   const plan =
     p.planAllowance && p.planAllowance.requests > 0
-      ? `The ${p.planAllowance.requests.toLocaleString('en-US')} monthly requests of your ${p.planAllowance.plan === 'pro' ? 'Pro plan' : 'subscription'} are used first; these credits only take over beyond them, and never expire.`
+      ? `While your ${p.planAllowance.plan === 'pro' ? 'Pro plan' : 'subscription'} runs, its ${p.planAllowance.requests.toLocaleString('en-US')} monthly requests are used first; these credits only take over beyond them, and never expire.`
       : null;
   const text =
     `Key ${p.keyPrefix} recharged: +${added} credits (pack ${p.bundle}). Balance: ${balance}.\n` +

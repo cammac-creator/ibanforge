@@ -280,6 +280,28 @@ describe('recharge d’une clé abonnée (01.12.2026)', () => {
     });
   });
 
+  it('un abonnement Éditeur : plan « subscription » ; terminé : plus rien', () => {
+    const sub = uniq('oem');
+    const made = generateOemKey(
+      `${uniq('oem')}@alpha.example.net`,
+      50000,
+      `cs_${sub}`,
+      `sub_${sub}`,
+    );
+    const { keyHash } = validateApiKey(made.api_key!);
+    const ref = ensureTopupRef(keyHash)!;
+    const first = processStripeEvent(
+      packEvent({ sessionId: `cs_test_${uniq('oem5k')}`, ref, bundle: '5k', amountTotal: 2000 }),
+    );
+    expect(first.recharge?.planAllowance).toEqual({ requests: 50000, plan: 'subscription' });
+    getStatsDB()
+      .prepare("UPDATE api_keys SET subscription_ended_at = datetime('now') WHERE key_hash = ?")
+      .run(keyHash);
+    const after = processStripeEvent(packEvent({ sessionId: `cs_test_${uniq('oem1k')}`, ref }));
+    expect(after.recharge).toBeDefined();
+    expect(after.recharge?.planAllowance).toBeUndefined();
+  });
+
   it('une clé sans abonnement n’en reçoit aucun', () => {
     const key = generateApiKey(`${uniq('free')}@alpha.example.net`)!;
     const ref = ensureTopupRef(key.key_hash)!;
