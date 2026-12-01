@@ -3177,7 +3177,7 @@
     "promise": {
       "title": "What every row gets",
       "item1": "IBAN structure and check digits, with the exact reason when it fails",
-      "item2": "Bank code checked against the national register; name and BIC of the institution",
+      "item2": "Bank code checked against the national register where it is authoritative (CH, LI, DE, AT, BE, CZ, SK, BG); elsewhere, the bank is inferred and flagged as such; name and BIC of the institution",
       "item3": "BIC in your file compared with the register, duplicates, address country against IBAN country",
       "item4": "SEPA reachability and the institution type (bank or payment institution)",
       "item5": "Postal address checked against the Swiss structured-address rules (or ISO 20022 elsewhere) when your file has address columns"
@@ -3377,7 +3377,7 @@
       "q2": "What happens to my data?",
       "a2": "The file you upload is not kept as such: it is read in memory on our servers in the Netherlands. What is kept is the annotated report, and it reproduces every column of your file — creditor names and IBANs included — with the findings beside them. It is deleted 2 hours after upload if you do not pay, 24 hours after payment otherwise, by a sweep that runs every ten minutes. Nothing is used for anything else.",
       "q3": "What does the audit check, and what does it not?",
-      "a3": "Structure and check digits, bank code against the national register, bank name and BIC, SEPA reach, duplicates, the BIC in your file against the register, address country against IBAN country, and the structured-address rules when address columns exist. It does not confirm that the account belongs to the named creditor: that is Verification of Payee, done by banks.",
+      "a3": "Structure and check digits, bank code against the national register where it is authoritative (elsewhere the bank is inferred and the report says so), bank name and BIC, SEPA reach, duplicates, the BIC in your file against the register, address country against IBAN country, and the structured-address rules when address columns exist. It does not confirm that the account belongs to the named creditor: that is Verification of Payee, done by banks.",
       "q4": "More than 20,000 rows, or several files?",
       "a4": "Split the file: each part is its own audit at the displayed price. For a recurring need, the API and its batch endpoint cost less per row; write to support@ibanforge.com.",
       "q5": "Can I re-run the corrected file?",
