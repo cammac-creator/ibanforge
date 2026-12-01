@@ -76,7 +76,7 @@ const SOFTWARE_APPLICATION = {
     {
       '@type': 'Offer',
       name: 'Lookup BIC',
-      description: 'Lookup BIC/SWIFT against 121k+ BIC entries: GLEIF (39k+ rows, with LEI), a public copy of the SWIFT directory frozen in January 2018 (about two thirds of the rows), and rows from the Bundesbank, SIX, NBP and EBA STEP2',
+      description: 'Lookup BIC/SWIFT against 121k+ BIC entries: GLEIF (38k+ rows, with LEI), a public copy of the SWIFT directory frozen in January 2018 (about two thirds of the rows), and rows from the Bundesbank, SIX, NBP and EBA STEP2',
       price: '0.003',
       priceCurrency: 'USD',
       eligibleQuantity: { '@type': 'QuantitativeValue', value: 1, unitText: 'request' },

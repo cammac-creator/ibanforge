@@ -111,6 +111,17 @@ describe('the table of /tools/qr-bill quotes what the check really returns', () 
       });
     },
   );
+
+  // The official directory of localities is re-read on the 1st of each month
+  // (refresh-bic.yml), and its edition date is part of the detail the check
+  // returns. A row that quotes that date is true until the next edition, then
+  // stops the whole monthly refresh at this file: on 01/12/2026 row 14 still
+  // quoted the edition of 01.11.2026. The page cuts the date with "[...]".
+  it.each(LANGS)('no quoted detail (%s) carries the date of a data edition', (lang) => {
+    guideRows(lang).forEach((row, i) => {
+      expect(row.detail, `row ${i} quotes the date of an edition`).not.toMatch(/version of \d/);
+    });
+  });
 });
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };

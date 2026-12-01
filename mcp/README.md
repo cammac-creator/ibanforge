@@ -25,7 +25,7 @@ This README gives no figures on purpose: a published package stays as it is unti
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------- |
 | `validate_iban`       | Validate a single IBAN (ISO 13616 mod-97), resolve BIC, classify issuer (bank/EMI/vIBAN), SEPA + VoP flags               | 0.005       |
 | `batch_validate_iban` | Validate up to 100 IBANs in one call                                                                                     | 0.002 each  |
-| `lookup_bic`          | Lookup BIC/SWIFT against 121k+ BIC entries (39k+ LEI-enriched via GLEIF)                                                  | 0.003       |
+| `lookup_bic`          | Lookup BIC/SWIFT against 121k+ BIC entries (38k+ LEI-enriched via GLEIF)                                                  | 0.003       |
 | `lookup_ch_clearing`  | Lookup Swiss BC-Nummer / IID against 1,100+ SIX BankMaster entries — full rail participation (SIC, euroSIC, CHF instant) + QR-IID | 0.003       |
 | `check_compliance`    | Pre-payment check: IBAN + sanctions lists (OFAC, EU, UN) matched on the payee's bank (BIC8) and country, never on the payee's name + FATF + SEPA Instant + VoP readiness + risk score (0-100) | 0.02        |
 | `validate_payment_reference` | Validate a structured payment reference — RF/ISO 11649 ("SCOR"), Swiss QR reference ("QRR"), Belgian OGM/VCS, Finnish viitenumero — each against the dated document that publishes the rule. Supply an IBAN to get the QRR↔QR-IBAN pairing verdict (billed as one `validate_iban` call) | free |
@@ -171,7 +171,7 @@ After adding the server, ask your AI agent:
 - **Bank-code verdict**: the national registers of Germany (Bundesbank), Austria (OeNB), Belgium (NBB), Slovakia (NBS), the Czech Republic (ČNB), Bulgaria (BNB) and Switzerland and Liechtenstein (SIX BankMaster) at this release, where a code the register does not hold is `not_allocated`; elsewhere a partial register or a composite map, where a miss is not a refusal. The live list is in [llms.txt](https://api.ibanforge.com/llms.txt).
 - **121k+ BIC entries** (entries, not institutions). GLEIF and the national registers are refreshed monthly; the SwiftCodes rows are a public copy of the SWIFT directory frozen in January 2018, re-imported without changing, and still about two thirds of the directory. Exact live counts at [api.ibanforge.com/llms.txt](https://api.ibanforge.com/llms.txt). Sources:
   - [PeterNotenboom/SwiftCodes](https://github.com/PeterNotenboom/SwiftCodes) (MIT-licensed public copy of the SWIFT directory, data frozen in January 2018)
-  - [GLEIF](https://www.gleif.org) BIC-LEI mapping (the only rows with LEI codes, 39k+)
+  - [GLEIF](https://www.gleif.org) BIC-LEI mapping (the only rows with LEI codes, 38k+)
   - EBA Clearing STEP2 SCT (official SEPA Reachable PSPs directory)
   - Deutsche Bundesbank BLZ (official quarterly file)
   - NBP EWIB (official Polish bank registry)

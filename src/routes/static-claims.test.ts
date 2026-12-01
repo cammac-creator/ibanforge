@@ -16,8 +16,14 @@ import { ANONYMOUS_MONTHLY_LIMIT, FREE_TIER_MONTHLY_LIMIT } from '../lib/tiers.j
  * buffet of variants.
  *
  * Canonical wording, chosen to stay true across monthly refreshes:
- *   121k+ BIC entries · 39k+ LEI-enriched · 1,100+ Swiss entries · 89 countries
+ *   121k+ BIC entries · 38k+ LEI-enriched · 1,100+ Swiss entries · 89 countries
  * (live counts remain available at /llms.txt and /health).
+ *
+ * The LEI figure was "39k+" until 01/12/2026: the November 2026 edition of the
+ * BIC-to-LEI mapping table dropped several hundred branch codes, the count fell
+ * under 39,000, and the monthly refresh stopped on dataset-claims.test.ts, as
+ * it should. A canonical figure follows the data DOWN in the same change as
+ * the texts; it does not need to follow it back up.
  *
  * A dated snapshot ("as of the 2026-07 refresh (121,610 total)") is honest and
  * allowed: the date is the context that keeps it true. The exemption below is
@@ -138,12 +144,12 @@ const BANNED: Array<{ pattern: RegExp; wanted: string }> = [
   { pattern: /\b7[05]\+?\s+(countries|pays|Länder)/, wanted: '89 countries' },
   { pattern: /~\s?1[,.'\u00a0\u202f ]?200\b/, wanted: '1,100+ Swiss entries' },
   { pattern: /\b1[,.']190\b/, wanted: '1,100+ Swiss entries' },
-  // 121,000+ / 39,000+ are the long spellings datasetFacts() itself emits on
-  // live surfaces — same value as 121k+/39k+, so they are not banned. Only
+  // 121,000+ / 38,000+ are the long spellings datasetFacts() itself emits on
+  // live surfaces — same value as 121k+/38k+, so they are not banned. Only
   // wrong or stale VALUES are.
-  { pattern: /\b38[Kk]\+/, wanted: '39k+ LEI-enriched' },
+  { pattern: /\b39[Kk]\+/, wanted: '38k+ LEI-enriched' },
   { pattern: /\b121,(197|610|716)\b/, wanted: '121k+ (or a dated snapshot line)' },
-  { pattern: /\b39,265\b/, wanted: '39k+ (or a dated snapshot line)' },
+  { pattern: /\b39,265\b/, wanted: '38k+ (or a dated snapshot line)' },
 ];
 
 /** Archives de l'ancien essai ; aucune exemption de dossier marketing entier.

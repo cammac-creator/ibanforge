@@ -9,7 +9,7 @@ Open an issue on GitHub with:
 - Steps to reproduce
 
 ## Adding BIC Data
-We're always looking to expand our BIC database (currently 39K entries from GLEIF). If you have access to open/free BIC data sources, please open an issue.
+We're always looking to expand our BIC database (currently 38K+ entries from GLEIF). If you have access to open/free BIC data sources, please open an issue.
 
 ## Code Contributions
 1. Fork the repo

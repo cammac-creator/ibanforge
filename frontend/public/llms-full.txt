@@ -38,7 +38,7 @@ Not a name check (VoP, BAV, CoP), not proof that an account exists or is open, n
 
 IBANforge is an API for IBAN validation and bank-level reference checks, for business software, developers and AI agents. It validates IBANs, checks bank codes against the national register where we read one, resolves BIC/SWIFT codes (validation answers name the source of every BIC), exposes Swiss BC-Nummer clearing data (every IID of the SIX BankMaster with its payment-rail participation, and its QR-IID where SIX allocates one), detects EMI/virtual IBANs, says, for each bank the EPC registers list, whether SEPA Instant reaches it and whether it is ready for VoP, and returns a compliance risk score. Four payment rails with no dead-ends, card first: prepaid credit packs (card or USDC), a Pro subscription (card), x402 micropayments (USDC on Base L2, no signup), and before any payment an API key that needs no e-mail (25 req/month, one empty POST), claimable to 200 a month.
 
-BIC directory, 121k+ entries (entries, not institutions): GLEIF and national registers, refreshed monthly, plus a public copy of the SWIFT directory frozen in January 2018 that still makes up about two thirds of the rows; 39k+ of the rows carry an LEI from GLEIF. Also 1,100+ Swiss BC-Nummern (SIX) · 89 IBAN countries · 900+ non-bank issuer classifications (EMI, payment institutions, digital banks). Live counts: https://api.ibanforge.com/llms.txt
+BIC directory, 121k+ entries (entries, not institutions): GLEIF and national registers, refreshed monthly, plus a public copy of the SWIFT directory frozen in January 2018 that still makes up about two thirds of the rows; 38k+ of the rows carry an LEI from GLEIF. Also 1,100+ Swiss BC-Nummern (SIX) · 89 IBAN countries · 900+ non-bank issuer classifications (EMI, payment institutions, digital banks). Live counts: https://api.ibanforge.com/llms.txt
 
 ## What IBANforge checks, country by country
 
@@ -70,7 +70,7 @@ San Marino bank codes: Central Bank of the Republic of San Marino, Operating Ban
 ## Core Capabilities
 
 1. **IBAN Validation** — ISO 13616 MOD-97 checksum, BBAN structure parsing, 89 countries, and the bank-code verdict of the national register (DE, AT, BE, SK, CZ, BG, CH, LI)
-2. **BIC/SWIFT Lookup** — 121k+ BIC entries (entries, not institutions): GLEIF and national registers refreshed monthly, about two thirds from a public copy of the SWIFT directory frozen in January 2018; 39k+ LEI-enriched via GLEIF
+2. **BIC/SWIFT Lookup** — 121k+ BIC entries (entries, not institutions): GLEIF and national registers refreshed monthly, about two thirds from a public copy of the SWIFT directory frozen in January 2018; 38k+ LEI-enriched via GLEIF
 3. **Swiss Clearing** — BC-Nummer / IID with the full SIX BankMaster payment-rail participation (SIC, RTGS CHF, CHF instant, euroSIC, LSV+/BDD), QR-IID and institution classification, for every IID of the SIX BankMaster
 4. **EMI / vIBAN Detection** — identify virtual IBANs from EMIs (Wise, Revolut, N26, Mercury, Modulr, …)
 5. **Compliance Risk Scoring** — sanctions lists (OFAC, EU, UN) on the bank (BIC8), the country against a fixed list of sanctioned jurisdictions, never the payee's name + FATF + SEPA Instant + VoP readiness, risk score 0-100
