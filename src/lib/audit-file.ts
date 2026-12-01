@@ -2138,7 +2138,7 @@ const SUMMARY_LABELS: Record<AuditLang, Record<string, string>> = {
       'Rows in a country with no register that settles a negative (an unknown bank code there is not a proven one)',
     method: 'Method',
     method_1:
-      'Structure and check digits (ISO 13616), bank code against the national register, BIC and bank name from the register (SIX, Bundesbank, EBA and others, see ibanforge.com/sources).',
+      'Structure and check digits (ISO 13616); bank code against the national register where it is authoritative (see the National register column); elsewhere, bank name from a partial register or, like the BIC, inferred from our bank-code map (SIX, Bundesbank, EBA and others, see ibanforge.com/sources).',
     method_2:
       'SEPA reachability by country; Verification of Payee flag from the EPC register where served.',
     method_3:
@@ -2158,7 +2158,7 @@ const SUMMARY_LABELS: Record<AuditLang, Record<string, string>> = {
       "Lignes dans un pays sans registre qui tranche une absence (un code banque inconnu n'y est pas un code prouvé faux)",
     method: 'Méthode',
     method_1:
-      'Structure et clé de contrôle (ISO 13616), code banque contre le registre national, BIC et nom de banque tirés du registre (SIX, Bundesbank, EBA et autres, voir ibanforge.com/sources).',
+      "Structure et clé de contrôle (ISO 13616) ; code banque contre le registre national là où il fait foi (voir la colonne Registre national) ; ailleurs, nom de banque tiré d'un registre partiel ou, comme le BIC, déduit de notre table des codes banque (SIX, Bundesbank, EBA et autres, voir ibanforge.com/sources).",
     method_2:
       'Joignabilité SEPA par pays ; signal Verification of Payee tiré du registre EPC là où il est servi.',
     method_3:
@@ -2178,7 +2178,7 @@ const SUMMARY_LABELS: Record<AuditLang, Record<string, string>> = {
       'Zeilen in einem Land ohne Register, das ein Fehlen entscheidet (ein dort unbekannter Bankcode ist kein widerlegter Bankcode)',
     method: 'Methode',
     method_1:
-      'Struktur und Prüfziffer (ISO 13616), Bankleitzahl gegen das nationale Register, BIC und Bankname aus dem Register (SIX, Bundesbank, EBA und weitere, siehe ibanforge.com/sources).',
+      'Struktur und Prüfziffer (ISO 13616); Bankleitzahl gegen das nationale Register, wo es maßgeblich ist (siehe Spalte Nationales Register); anderswo Bankname aus einem Teilregister oder, wie der BIC, aus unserer Bankleitzahlen-Tabelle abgeleitet (SIX, Bundesbank, EBA und weitere, siehe ibanforge.com/sources).',
     method_2:
       'SEPA-Erreichbarkeit nach Land; Verification-of-Payee-Hinweis aus dem EPC-Register, wo vorhanden.',
     method_3:

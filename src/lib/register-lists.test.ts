@@ -298,3 +298,17 @@ describe('the public roadmap', () => {
     expect(authoritativePart).not.toMatch(/\bFI\b/);
   });
 });
+
+describe('the file audit promise', () => {
+  // 01/12/2026 : la page de l'audit disait chaque code banque vérifié contre le registre
+  // national ; elle nomme maintenant les pays où il fait foi, tenus ici à NATIONAL_REGISTERS.
+  it.each(['en', 'fr', 'de'] as const)('%s names exactly the authoritative countries', (locale) => {
+    const messages = JSON.parse(
+      readFileSync(join(ROOT, 'frontend', 'messages', `${locale}.json`), 'utf8'),
+    ) as { audit: { promise: { item2: string } } };
+    const item2 = messages.audit.promise.item2;
+    const listed = item2.match(/\(([A-Z]{2}(?:, [A-Z]{2})*)\)/);
+    expect(listed, `${locale}: no country list in audit.promise.item2`).not.toBeNull();
+    expect(listed![1].split(', ').sort()).toEqual([...authoritative].sort());
+  });
+});
