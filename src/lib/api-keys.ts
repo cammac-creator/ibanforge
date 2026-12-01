@@ -645,15 +645,18 @@ export function hasActiveSubscription(
  * (`credits-…`) ne bougent pas : ils tiennent au pack, pas à la formule.
  */
 function rearmUsageAlertsInTx(db: DatabaseType.Database, keyHash: string): void {
+  // Le mois civil, et l'étiquette de la période ancrée en cours quand la clé en a
+  // une (lue AVANT le changement de formule) : rien d'autre, ni mois passés ni
+  // période ancrée précédente, pour garder l'historique des alertes envoyées.
   const civil = new Date().toISOString().slice(0, 7);
+  const current = periodLabelOf(currentPeriodFor(keyHash));
+  const labels = [...new Set([civil, current])];
   db.prepare('DELETE FROM quota_notices WHERE key_hash = ? AND month = ?').run(keyHash, civil);
-  db.prepare(
-    `DELETE FROM quota_threshold_notices
-      WHERE key_hash = ?
-        AND (period IN (?, ?)
-             OR (period GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND period >= date('now', '-32 days'))
-             OR (period GLOB 'ops-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND substr(period, 5) >= date('now', '-32 days')))`,
-  ).run(keyHash, civil, `ops-${civil}`);
+  const del = db.prepare('DELETE FROM quota_threshold_notices WHERE key_hash = ? AND period = ?');
+  for (const label of labels) {
+    del.run(keyHash, label);
+    del.run(keyHash, `ops-${label}`);
+  }
 }
 
 /**
@@ -687,6 +690,10 @@ export function attachSubscriptionInTx(
   // qu'un client qui vient de payer ne soit pas refusé jusqu'au 1er. Le MÊME
   // abonnement posé de nouveau (rattachement rejoué) ne touche à rien.
   if (res.changes > 0) {
+    // Réarmement : sûr parce qu'un rattachement n'arrive ici qu'une fois par
+    // abonnement (gardes en amont : `findPurchaseByRef`, `double_subscription`,
+    // pierre tombale des abonnements morts) ; SQLite compterait une ligne
+    // réécrite à l'identique, `res.changes` ne protège donc pas d'un rejeu.
     rearmUsageAlertsInTx(db, keyHash);
     const old = db
       .prepare('SELECT subscription_id FROM subscription_periods WHERE key_hash = ?')

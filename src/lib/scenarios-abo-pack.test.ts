@@ -1260,9 +1260,11 @@ describe('textes d’une clé abonnée et/ou porteuse de pack', () => {
     // Une allocation accordée une fois n'est jamais « free requests for <mois> ».
     expect(all).toContain('requests granted once to this key (they do not start over on the 1st)');
     // Une clé gratuite qui prend Pro en cours de mois reçoit les alertes de son Pro.
-    expect(all).toMatch(
-      /client-4@example\.net`, sujet : « You are at 80% of your IBANforge Pro plan/,
-    );
+    // (dans la section du scénario 3, après la pose de Pro : jamais un numéro
+    // d'adresse anonymisée, qui dépend de l'ordre des scénarios)
+    const s3 = all.slice(all.indexOf('## Scénario 3 '), all.indexOf('## Scénario 4 '));
+    expect(s3.indexOf('### 3.3')).toBeGreaterThan(0);
+    expect(s3.slice(s3.indexOf('### 3.3'))).toContain('of your IBANforge Pro plan (80% alert)');
     // Des crédits épuisés sont dits dans le refus qui suit.
     expect(all).toContain('The prepaid credits on this key are used up too');
   });

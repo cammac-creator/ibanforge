@@ -443,9 +443,9 @@ async function serveFromAllowance(c: Ctx, next: () => Promise<void>, k: KeyConte
     // anonymes : c'est la seule sortie gratuite, et elle relève la clé en
     // main au lieu d'en frapper une seconde.
     const anonymousExhausted =
-      `This key's anonymous allowance is spent for ${quota.month} (${quota.used}/${quota.limit} requests) — ` +
+      `This key's anonymous allowance is spent for ${quota.month} (${quota.used}/${quota.limit} requests): ` +
       'it resets on the 1st. Free way out now: claim this key at POST /v1/keys/claim with a mailbox you can ' +
-      `read, for ${FREE_TIER_MONTHLY_LIMIT} a month on the same key — same secret, same prefix, same history. ` +
+      `read, for ${FREE_TIER_MONTHLY_LIMIT} a month on the same key: same secret, same prefix, same history. ` +
       `Or pay per call via x402; $${CLAIM_MIN_PAID_USD} settled on this key raises it to ` +
       `${FREE_TIER_MONTHLY_LIMIT}, once.`;
 
@@ -499,9 +499,9 @@ async function serveFromAllowance(c: Ctx, next: () => Promise<void>, k: KeyConte
           : monthlyExhausted;
 
     const resets = shield
-      ? 'not monthly — it goes back up within a few hours, or at once if this key is claimed'
+      ? 'not monthly: it goes back up within a few hours, or at once if this key is claimed'
       : lifetime
-        ? 'never — this allowance was granted once, not monthly'
+        ? 'never: this allowance was granted once, not monthly'
         : period.anchored
           ? 'on the renewal day of the subscription'
           : '1st of month';
@@ -514,7 +514,7 @@ async function serveFromAllowance(c: Ctx, next: () => Promise<void>, k: KeyConte
       tier,
       detail: shortfall
         ? `This batch of ${units} IBANs needs ${units} requests from this key's allowance (1 per IBAN) but only ${quota.remaining} remain ${spentOn} ` +
-          `(${quota.used}/${quota.limit} used) — nothing was consumed. Send a batch of ≤${quota.remaining} IBANs, ` +
+          `(${quota.used}/${quota.limit} used): nothing was consumed. Send a batch of ≤${quota.remaining} IBANs, ` +
           `or lift the limit now. ${payOptions(ref, keyHash)}`
         : exhausted,
       quota: {
@@ -661,7 +661,7 @@ async function serveMixed(c: Ctx, next: () => Promise<void>, k: KeyContext): Pro
         limit: allowance,
         month,
         resets: k.noRecredit
-          ? 'never — this allowance was granted once, not monthly'
+          ? 'never: this allowance was granted once, not monthly'
           : charge.periodStart
             ? 'on the renewal day of the subscription'
             : '1st of month',
