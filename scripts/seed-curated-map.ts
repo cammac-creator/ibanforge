@@ -111,7 +111,10 @@ const REGISTRY = (name: string): string => `schwifty/bank_registry/${name}.json`
  * Pour les clés du 29/09/2026, UN fichier par pays, celui d'où elles venaient
  * (docs/data-sources.md, section du 29/09/2026) : jamais les listes manuelles de
  * schwifty qui restent au fichier public (`manual_it`, `manual_es`). Une origine,
- * un membre : c'est ce qui permet de la retirer seule.
+ * un membre : c'est ce qui permet de la retirer seule. Exception depuis la
+ * 2026.11 : l'amont a fondu les deux listes moldaves en une, `map_md` les porte
+ * donc ensemble ; un retrait demandé par l'une ou l'autre se fait par
+ * l'identifiant du membre (`RESTRICTED_WITHDRAWN=map_md`).
  *
  * Depuis schwifty 2026.11.0 (05/11/2026, commit amont 0ebbcb2c de la PR 353), les
  * registres BA, KZ et RS s'appellent `manual_*` : « named as generated, although
@@ -122,7 +125,9 @@ const REGISTRY = (name: string): string => `schwifty/bank_registry/${name}.json`
  * jour, dans `manual_md`, qui porte depuis tous les participants du système de
  * paiement de la Banque nationale de Moldavie : c'est désormais lui, crédité des
  * deux origines (21 codes, dont les 9 d'avant). L'ancien nom reste lu, après,
- * pour une roue plus ancienne.
+ * pour une roue plus ancienne ; pour MD, une roue d'avant la 2026.11 portait
+ * aussi un `manual_md` d'une autre origine, qui serait lu le premier. Sans
+ * effet : seule la dernière roue est lue (`pickWheel`).
  */
 export const REGISTRY_FILES: Readonly<Record<CuratedCountry, readonly string[]>> = {
   PL: [REGISTRY('generated_pl.v2'), REGISTRY('generated_pl')],
@@ -326,7 +331,10 @@ function registryEntries(cc: CuratedCountry, text: string): unknown[] {
  * code n'est plus listé, sans plus) et `closed` (banque fermée). Avant, une
  * banque fermée n'y figurait pas ; la carte ne donnait pas de BIC pour son
  * code, et c'est encore la réponse : aucun virement n'atteint une banque
- * fermée. `merged` et `delisted` restent servis, comme avant 2026.11.
+ * fermée. `merged` et `delisted` restent servis (codes gardés par l'amont
+ * depuis la 2026.11, servis depuis le passage du 30/11/2026). Rien ne fait
+ * préférer une entrée active à une entrée retirée primaire du même code :
+ * aucun cas dans la roue 2026.11.4 (relu le 02/12/2026).
  */
 export function parseRegistry(
   cc: CuratedCountry,
