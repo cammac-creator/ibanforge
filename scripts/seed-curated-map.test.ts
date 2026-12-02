@@ -315,9 +315,7 @@ describe('seed-curated-map : clés PL, FI, LU et liste finlandaise, sans réseau
         (i) => String(9000 + i),
         'XMPZESMMXYZ',
       ),
-      // Une liste d'une autre origine, que la carte n'a jamais portée : jamais lue.
-      'schwifty/bank_registry/manual_md.json': make('MD', 50, letters),
-      // Une liste manuelle restée au fichier public : jamais lue non plus.
+      // Une liste manuelle restée au fichier public : jamais lue.
       'schwifty/bank_registry/manual_it.json': make('IT', 500, (i) => String(90000 + i)),
     });
     await seedCuratedMap({ db, fetchImpl: fakeNetwork(wheel).fetchImpl, log: () => {} });
@@ -340,7 +338,7 @@ describe('seed-curated-map : clés PL, FI, LU et liste finlandaise, sans réseau
       'mdomke/schwifty 2099.1.0 (MIT), compiled from Türkiye Bankalar Birliği (The Banks Association of Türkiye)',
     ]);
     expect(credit('GE')).toEqual([
-      'mdomke/schwifty 2099.1.0 (MIT), compiled from ibancalculator.com',
+      "mdomke/schwifty 2099.1.0 (MIT), compiled from the National Bank of Georgia's list of IBAN codes",
     ]);
     expect(credit('ES')).toEqual(['mdomke/schwifty 2099.1.0 (MIT), compiled from iban.es']);
     // Onze caractères, comme les clés d'avant le 29/09 ; un BIC déjà complet reste tel quel.
@@ -353,6 +351,80 @@ describe('seed-curated-map : clés PL, FI, LU et liste finlandaise, sans réseau
     ).toEqual({
       code: 'AA',
     });
+  });
+
+  it('roue de schwifty 2026.11 et suivantes (BA, KZ, MD et RS dans manual_*) : les quatre membres écrits, les banques fermées écartées', async () => {
+    // Les passages privés du 30/11 et du 02/12/2026 n'avaient trouvé aucun
+    // registre BA, KZ, MD ni RS (`missing_file`) : schwifty 2026.11.0 les a
+    // renommés `manual_*`, et a fondu les deux listes moldaves dans `manual_md`.
+    // Les vrais noms, en toutes lettres. Registres INVENTÉS (`XMP…`).
+    const make = (
+      cc: string,
+      n: number,
+      code: (i: number) => string,
+      status: (i: number) => string | undefined = () => undefined,
+    ) =>
+      JSON.stringify(
+        Array.from({ length: n }, (_, i) => ({
+          country_code: cc,
+          primary: true,
+          bic: `XMPZ${cc}AA`,
+          bank_code: code(i),
+          name: `Remplissage ${cc} ${i}`,
+          short_name: `Remplissage ${cc}`,
+          ...(status(i) ? { status: status(i) } : {}),
+        })),
+      );
+    const digits = (i: number) => String(100 + i);
+    const letters = (i: number) =>
+      String.fromCharCode(65 + Math.floor(i / 26)) + String.fromCharCode(65 + (i % 26));
+    const wheel = buildZip({
+      // Trois de plus que le plancher, dont un fermé, un fusionné, un délisté.
+      'schwifty/bank_registry/manual_ba.json': make('BA', RESTRICTED_FLOORS.map_ba + 3, digits, (i) =>
+        ['closed', 'merged', 'delisted'][i],
+      ),
+      'schwifty/bank_registry/manual_kz.json': make('KZ', RESTRICTED_FLOORS.map_kz, digits),
+      'schwifty/bank_registry/manual_md.json': make('MD', RESTRICTED_FLOORS.map_md + 1, letters),
+      'schwifty/bank_registry/manual_rs.json': make('RS', RESTRICTED_FLOORS.map_rs, digits),
+    });
+    await seedCuratedMap({ db, fetchImpl: fakeNetwork(wheel).fetchImpl, log: () => {} });
+    expect(states()).toMatchObject({
+      map_ba: `loaded:${RESTRICTED_FLOORS.map_ba + 2}`,
+      map_kz: `loaded:${RESTRICTED_FLOORS.map_kz}`,
+      map_md: `loaded:${RESTRICTED_FLOORS.map_md + 1}`,
+      map_rs: `loaded:${RESTRICTED_FLOORS.map_rs}`,
+    });
+    const codes = (cc: string) =>
+      (
+        db.prepare('SELECT code FROM curated_bank_codes WHERE country = ? ORDER BY code').all(cc) as Array<{
+          code: string;
+        }>
+      ).map((r) => r.code);
+    // La banque fermée n'a plus de BIC servi ; la fusionnée et la délistée, si.
+    expect(codes('BA')).not.toContain('100');
+    expect(codes('BA')).toEqual(expect.arrayContaining(['101', '102']));
+    const credit = (cc: string) =>
+      db.prepare('SELECT DISTINCT source FROM curated_bank_codes WHERE country = ?').all(cc);
+    expect(credit('MD')).toEqual([
+      {
+        source:
+          "mdomke/schwifty 2099.1.0 (MIT), compiled from the National Bank of Moldova's list of payment system participants and ibancalculator.com",
+      },
+    ]);
+    expect(credit('KZ')).toEqual([
+      { source: 'mdomke/schwifty 2099.1.0 (MIT), compiled from ibancalculator.com' },
+    ]);
+  });
+
+  it('une banque fermée est écartée même si elle est seule à porter son code ; une entrée active du même code reste', () => {
+    const text = JSON.stringify([
+      { country_code: 'RS', primary: true, bic: 'XMPZRS22', bank_code: '901', status: 'closed' },
+      { country_code: 'RS', primary: true, bic: 'XMPZRS33', bank_code: '902', status: 'closed' },
+      { country_code: 'RS', primary: false, bic: 'XMPZRS44', bank_code: '902' },
+    ]);
+    const parsed = parseRegistry('RS', [text]);
+    expect(parsed.rows.map((r) => [r.code, r.bic])).toEqual([['902', 'XMPZRS44XXX']]);
+    expect(parsed.skipped).toBe(2);
   });
 
   it('chaque pays du seeder est un membre `map_<pays>` de la famille, et réciproquement', () => {

@@ -741,7 +741,7 @@ export const RESTRICTED_FAMILY: readonly RestrictedMember[] = [
     supplement: true,
   },
   {
-    // `generated_ba` de schwifty : ibancalculator.com.
+    // `manual_ba` de schwifty (`generated_ba` avant la 2026.11) : ibancalculator.com.
     id: 'map_ba',
     kind: 'bic',
     table: 'curated_bank_codes',
@@ -767,7 +767,7 @@ export const RESTRICTED_FAMILY: readonly RestrictedMember[] = [
     supplement: true,
   },
   {
-    // `generated_kz` de schwifty : ibancalculator.com.
+    // `manual_kz` de schwifty (`generated_kz` avant la 2026.11) : ibancalculator.com.
     id: 'map_kz',
     kind: 'bic',
     table: 'curated_bank_codes',
@@ -780,7 +780,7 @@ export const RESTRICTED_FAMILY: readonly RestrictedMember[] = [
     supplement: true,
   },
   {
-    // `generated_md` de schwifty : ibancalculator.com.
+    // `manual_md` de schwifty depuis la 2026.11 : ibancalculator.com et la liste de la BNM.
     id: 'map_md',
     kind: 'bic',
     table: 'curated_bank_codes',
@@ -806,7 +806,7 @@ export const RESTRICTED_FAMILY: readonly RestrictedMember[] = [
     supplement: true,
   },
   {
-    // `generated_rs` de schwifty : ibancalculator.com. Le registre officiel privé gagne là où il répond (enrich.ts).
+    // `manual_rs` de schwifty (`generated_rs` avant la 2026.11) : ibancalculator.com. Le registre officiel privé gagne là où il répond (enrich.ts).
     id: 'map_rs',
     kind: 'bic',
     table: 'curated_bank_codes',

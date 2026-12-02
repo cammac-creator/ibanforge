@@ -8,6 +8,26 @@ sources BIC, et en documentait trois sur les treize utilisées aujourd'hui.
 > qui a été établi et, quand rien ne l'a été, l'écrit. Une licence supposée est
 > pire qu'une licence inconnue : elle empêche d'aller vérifier.
 
+## 02/12/2026 : schwifty 2026.11, quatre registres renommés et des origines qui changent (surcouche privée)
+
+Les passages privés du 30/11 et du 02/12/2026 ont publié la surcouche avec `map_ba`, `map_kz`,
+`map_md` et `map_rs` **repris** du 01/11 (cause `missing_file`) : le 05/11/2026, schwifty 2026.11.0
+(PR amont 353, commit 0ebbcb2c) a renommé `generated_ba`, `generated_kz` et `generated_rs` en
+`manual_*` (« named as generated, although no script generates them ») et fondu les deux listes
+moldaves dans `manual_md`, qui porte depuis tous les participants du système de paiement de la
+Banque nationale de Moldavie (21 codes, dont les 9 d'ibancalculator.com). Le seeder lit désormais
+le nouveau nom, puis l'ancien (`REGISTRY_FILES` de `scripts/seed-curated-map.ts`). La reprise
+aurait cessé d'être permise le 16/12/2026 (45 jours).
+
+Relu sur la roue 2026.11.4 : les registres gardent maintenant les codes retirés, avec un statut
+(`merged`, `delisted`, `closed`). Une banque **fermée** n'a plus de BIC servi par la carte, comme
+avant la 2026.11 où elle n'y figurait pas (13 codes IT, 20 ES, 2 PL, 1 BA, 1 RS) ; `merged` et
+`delisted` restent servis. Et plusieurs registres ont changé d'origine : Géorgie (liste de la
+Banque nationale), Estonie (Association des banques), Italie (registres de la Banca d'Italia,
+BIC par GLEIF, l'ancienne liste en dernier recours), Roumanie (GLEIF). Le crédit de chaque ligne
+(`bic.source`) nomme ce que la roue lue compile ; l'origine du membre, qui sert au retrait sur
+demande, ne change pas.
+
 ## 30/11/2026 (soir) : le Kazakhstan, la Géorgie, la Moldavie et l'Ukraine, par les listes de leurs banques centrales (cas 2, surcouche privée)
 
 Des codes de banque que l'API ne savait pas nommer (aucune clé publique pour les trois premiers pays,
@@ -593,9 +613,9 @@ Ce qui est appliqué le même jour :
 | Liste suisse des sanctions (SECO), export complet lu par `scripts/seco-list.ts` | `seco` | `seco.admin.ch` | chaîne privée hebdomadaire ; nommée dans `matched_lists` et `meta.sources` ; le robot public ne la télécharge plus (`data/compliance.sqlite` n'en porte aucune ligne) |
 | Registre public de la FINMA, lu par le flux d'OpenSwissData (décision du 06.11.2026) | `finma_register` | `finma.ch` | chaîne privée hebdomadaire (`scripts/seed-finma-register.ts`) ; `compliance.finma_register`, IBAN suisse seulement, source et date dans chaque réponse, jamais dans le score ; ni liste d'alerte, ni gestionnaires de fortune ; rapprochement par identifiants seulement |
 | Clés turques de la TBB (`manual_tr` de schwifty) | `map_tr` | `tbb.org.tr` | clés de la carte, depuis la dernière roue schwifty, chaque mois |
-| Clés AE (`manual_ae`), BA, GE, KZ, MD, EE, RS et le reste d'IT (`generated_*`) | `map_ae`, `map_ba`, `map_ge`, `map_kz`, `map_md`, `map_ee`, `map_rs`, `map_it` | `ibancalculator.com` | idem |
+| Clés AE (`manual_ae`), BA, GE, KZ, MD, EE, RS et le reste d'IT (`generated_*` ; `manual_*` pour BA, KZ, MD et RS depuis schwifty 2026.11) | `map_ae`, `map_ba`, `map_ge`, `map_kz`, `map_md`, `map_ee`, `map_rs`, `map_it` | `ibancalculator.com` (origine du 29/09 ; crédit à jour de la roue, section du 02/12/2026) | idem |
 | Clés ES (`generated_es`) | `map_es` | `iban.es` | idem |
-| Clés RO (`generated_ro`) | `map_ro` | `internationalmoneytransfers.org` | idem |
+| Clés RO (`generated_ro`) | `map_ro` | `internationalmoneytransfers.org` (origine du 29/09 ; GLEIF depuis schwifty 2026.11) | idem |
 | Registres EPC (SEPA, VoP) | `epc_sepa`, `epc_vop` (inchangés) | `europeanpaymentscouncil.eu` | chaque réponse lue dans ces registres porte « Source: European Payments Council » et le jour d'extraction (`sepa.register_source` / `register_as_of` de la validation, `reachability.source` / `as_of` et `vop.source` / `as_of` de la conformité) |
 
 Les clés rétablies sont servies **en complément**, code par code (`supplement`) :
