@@ -6,8 +6,9 @@
  * 29/09/2026 : TR (liste de la TBB), AE, BA, GE, KZ, MD, EE, RS et le reste
  * d'IT (ibancalculator.com), ES (iban.es), RO (internationalmoneytransfers.org),
  * un membre `map_<pays>` chacun, servis en complément du fichier public. Chacune
- * est relue dans le fichier de la roue d'où elle venait (`REGISTRY_FILES`), et
- * son crédit nomme cette origine.
+ * est relue dans le fichier de la roue d'où elle venait (`REGISTRY_FILES`, ou
+ * son nouveau nom), et son crédit nomme ce que ce fichier compile aujourd'hui
+ * (`COMPILED_FROM`).
  *
  * ## Pourquoi ce fichier existe
  *
@@ -109,9 +110,19 @@ const REGISTRY = (name: string): string => `schwifty/bank_registry/${name}.json`
 /**
  * Pour les clés du 29/09/2026, UN fichier par pays, celui d'où elles venaient
  * (docs/data-sources.md, section du 29/09/2026) : jamais les listes manuelles de
- * schwifty qui restent au fichier public (`manual_it`, `manual_es`), ni une
- * liste d'une autre origine (`manual_md`, jamais dans la carte). Une origine,
+ * schwifty qui restent au fichier public (`manual_it`, `manual_es`). Une origine,
  * un membre : c'est ce qui permet de la retirer seule.
+ *
+ * Depuis schwifty 2026.11.0 (05/11/2026, commit amont 0ebbcb2c de la PR 353), les
+ * registres BA, KZ et RS s'appellent `manual_*` : « named as generated, although
+ * no script generates them ». Même lignée, noms complétés d'après GLEIF ; KZ est
+ * identique octet pour octet. Sans le nouveau nom, les passages du 30/11 et du
+ * 02/12/2026 n'ont trouvé aucun registre et ont repris ceux du 01/11 (cause
+ * `missing_file`). Le registre moldave d'ibancalculator.com a été fondu, le même
+ * jour, dans `manual_md`, qui porte depuis tous les participants du système de
+ * paiement de la Banque nationale de Moldavie : c'est désormais lui, crédité des
+ * deux origines (21 codes, dont les 9 d'avant). L'ancien nom reste lu, après,
+ * pour une roue plus ancienne.
  */
 export const REGISTRY_FILES: Readonly<Record<CuratedCountry, readonly string[]>> = {
   PL: [REGISTRY('generated_pl.v2'), REGISTRY('generated_pl')],
@@ -119,12 +130,12 @@ export const REGISTRY_FILES: Readonly<Record<CuratedCountry, readonly string[]>>
   LU: [REGISTRY('generated_lu.v2'), REGISTRY('generated_lu'), REGISTRY('manual_lu')],
   TR: [REGISTRY('manual_tr')],
   AE: [REGISTRY('manual_ae')],
-  BA: [REGISTRY('generated_ba')],
+  BA: [REGISTRY('manual_ba'), REGISTRY('generated_ba')],
   GE: [REGISTRY('generated_ge')],
-  KZ: [REGISTRY('generated_kz')],
-  MD: [REGISTRY('generated_md')],
+  KZ: [REGISTRY('manual_kz'), REGISTRY('generated_kz')],
+  MD: [REGISTRY('manual_md'), REGISTRY('generated_md')],
   EE: [REGISTRY('generated_ee')],
-  RS: [REGISTRY('generated_rs')],
+  RS: [REGISTRY('manual_rs'), REGISTRY('generated_rs')],
   IT: [REGISTRY('generated_it')],
   ES: [REGISTRY('generated_es')],
   RO: [REGISTRY('generated_ro')],
@@ -154,6 +165,15 @@ const CODE_SHAPE: Readonly<Record<CuratedCountry, RegExp>> = {
 /**
  * Ce que la compilation compile, nommé dans le crédit de chaque ligne et donc
  * dans `bic.source` des réponses (règle du 28/10/2026 : source citée).
+ *
+ * Relu le 02/12/2026 sur la roue 2026.11.4 (PR amont 353) : GE, EE, IT et RO ne
+ * viennent plus des sites commerciaux d'origine. Géorgie : la liste des codes IBAN
+ * de la Banque nationale ; Estonie : la liste de l'Association des banques ;
+ * Italie : les registres de la Banca d'Italia, BIC par GLEIF, l'ancienne liste en
+ * dernier recours ; Roumanie : GLEIF. BA et RS gardent la lignée ibancalculator.com,
+ * noms d'après GLEIF, et RS cinq banques de la liste de la Banque nationale de
+ * Serbie. Le crédit dit ce que la roue lue compile, pas d'où venait la clé le
+ * 29/09/2026 : le membre (`origin`, retrait sur demande) n'en change pas.
  */
 const COMPILED_FROM: Readonly<Record<CuratedCountry, string>> = {
   PL: 'Narodowy Bank Polski, EWIB',
@@ -161,15 +181,15 @@ const COMPILED_FROM: Readonly<Record<CuratedCountry, string>> = {
   LU: 'ABBL, Luxembourg register of IBAN/BIC codes',
   TR: 'Türkiye Bankalar Birliği (The Banks Association of Türkiye)',
   AE: 'ibancalculator.com',
-  BA: 'ibancalculator.com',
-  GE: 'ibancalculator.com',
+  BA: 'ibancalculator.com, names completed from GLEIF',
+  GE: "the National Bank of Georgia's list of IBAN codes",
   KZ: 'ibancalculator.com',
-  MD: 'ibancalculator.com',
-  EE: 'ibancalculator.com',
-  RS: 'ibancalculator.com',
-  IT: 'ibancalculator.com',
+  MD: "the National Bank of Moldova's list of payment system participants and ibancalculator.com",
+  EE: 'the Estonian Banking Association',
+  RS: 'ibancalculator.com, completed from GLEIF and the National Bank of Serbia',
+  IT: "Banca d'Italia registers, BICs from GLEIF, earlier ibancalculator.com list as fallback",
   ES: 'iban.es',
-  RO: 'internationalmoneytransfers.org',
+  RO: 'GLEIF (BIC-to-LEI mapping)',
 };
 const BIC_SHAPE = /^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -299,6 +319,14 @@ function registryEntries(cc: CuratedCountry, text: string): unknown[] {
  * Les clés d'un pays, lues dans ses registres : une par code, la première
  * entrée « primaire » l'emporte, puis la première tout court. Un code ou un BIC
  * qui n'a pas la forme attendue est écarté (et compté), jamais corrigé.
+ *
+ * Une entrée `status: "closed"` est écartée aussi (et comptée). Depuis schwifty
+ * 2026.11.0 (ADR 3 amont), les registres gardent les codes retirés avec leur
+ * statut : `merged` (les IBAN atteignent encore le successeur), `delisted` (le
+ * code n'est plus listé, sans plus) et `closed` (banque fermée). Avant, une
+ * banque fermée n'y figurait pas ; la carte ne donnait pas de BIC pour son
+ * code, et c'est encore la réponse : aucun virement n'atteint une banque
+ * fermée. `merged` et `delisted` restent servis, comme avant 2026.11.
  */
 export function parseRegistry(
   cc: CuratedCountry,
@@ -314,6 +342,7 @@ export function parseRegistry(
         bic?: unknown;
         name?: unknown;
         primary?: unknown;
+        status?: unknown;
       };
       if (entry?.country_code !== cc) {
         skipped++;
@@ -321,7 +350,7 @@ export function parseRegistry(
       }
       const code = typeof entry.bank_code === 'string' ? entry.bank_code.trim() : '';
       const read = typeof entry.bic === 'string' ? entry.bic.trim().toUpperCase() : '';
-      if (!CODE_SHAPE[cc].test(code) || !BIC_SHAPE.test(read)) {
+      if (entry.status === 'closed' || !CODE_SHAPE[cc].test(code) || !BIC_SHAPE.test(read)) {
         skipped++;
         continue;
       }
