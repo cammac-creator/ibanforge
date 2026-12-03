@@ -8,7 +8,13 @@ import { CREDIT_PACKS } from "@/lib/credit-packs";
 import { PRO_MONTHLY_PRICE, PRO_MONTHLY_UNITS } from "@/lib/pricing-estimate";
 import messages from "@/messages/en.json";
 
-type Offer = Record<string, any>;
+interface Offer {
+  name?: string;
+  price?: string;
+  priceCurrency?: string;
+  eligibleQuantity: { value?: number };
+  url?: string;
+}
 
 function renderedOffers(): Offer[] {
   const html = renderToStaticMarkup(createElement(JsonLd));
@@ -16,7 +22,7 @@ function renderedOffers(): Offer[] {
     JSON.parse(m[1]),
   );
   const app = blocks.find((b) => b["@type"] === "SoftwareApplication");
-  return app.offers;
+  return (app?.offers ?? []) as Offer[];
 }
 
 describe("données structurées : offres réellement vendues", () => {
