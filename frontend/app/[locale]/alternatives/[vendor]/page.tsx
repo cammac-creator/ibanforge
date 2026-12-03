@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowRight, Calculator, Check, Scale, X } from "lucide-react"
+import { ArrowRight, Calculator, Check, Clock, Scale, X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { fillTemplate } from "@/lib/iban-bank-finder"
 import { localePath } from "@/lib/locale-path"
@@ -14,6 +14,8 @@ import {
   vendorPath,
 } from "../page-data"
 import { VENDORS, VENDOR_SLUGS, isVendorSlug } from "../vendors"
+import { MigrationSnippets } from "../migration-snippets-tabs"
+import { afterSnippets, beforeSnippets } from "../migration-snippets"
 
 /**
  * One provider next to IBANforge (29/09/2026): what it does well, what we do
@@ -45,6 +47,7 @@ export default async function AlternativePage({ params }: { params: Promise<{ lo
   const info = VENDORS[vendor]
   const withName = (s: string) => fillTemplate(s, { name: info.name })
   const others = VENDOR_SLUGS.filter((s) => s !== vendor)
+  const m = v.migration
 
   return (
     <div className="flex flex-col">
@@ -75,6 +78,26 @@ export default async function AlternativePage({ params }: { params: Promise<{ lo
           <p className="text-sm text-muted-foreground leading-relaxed">{withName(copy.disclosure)}</p>
         </div>
       </section>
+
+      {/* ── What the other's public pages and repository show, dated ─────── */}
+      {m && (
+        <section aria-labelledby="alt-status" className="px-4 pb-12 max-w-3xl mx-auto w-full">
+          <div className="card-surface rounded-xl border p-5 sm:p-6 flex flex-col gap-3">
+            <h2 id="alt-status" className="text-lg font-semibold tracking-tight flex items-center gap-2">
+              <Clock className="size-4 shrink-0 text-amber-500" aria-hidden />
+              {m.statusHeading}
+            </h2>
+            <ul className="flex flex-col gap-2.5">
+              {m.status.map((t) => (
+                <li key={t} className="flex gap-3 text-sm text-muted-foreground leading-relaxed">
+                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-muted-foreground/60" aria-hidden />
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* ── Side by side ─────────────────────────────────────────────────── */}
       <section aria-label={copy.eyebrow} className="px-4 pb-14 max-w-5xl mx-auto w-full">
@@ -143,13 +166,15 @@ export default async function AlternativePage({ params }: { params: Promise<{ lo
             </Link>
           </div>
         </div>
-        <div className="mt-4 rounded-xl border border-border p-5 flex gap-3 items-start" style={{ background: "var(--ink-1)" }}>
-          <Calculator className="size-4 shrink-0 mt-0.5 text-amber-500" aria-hidden />
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            <span className="font-medium text-foreground">{copy.labels.calculation}. </span>
-            {v.calculation}
-          </p>
-        </div>
+        {v.calculation && (
+          <div className="mt-4 rounded-xl border border-border p-5 flex gap-3 items-start" style={{ background: "var(--ink-1)" }}>
+            <Calculator className="size-4 shrink-0 mt-0.5 text-amber-500" aria-hidden />
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              <span className="font-medium text-foreground">{copy.labels.calculation}. </span>
+              {v.calculation}
+            </p>
+          </div>
+        )}
       </section>
 
       {/* ── When the other is better, and what we do not do ──────────────── */}
@@ -179,6 +204,147 @@ export default async function AlternativePage({ params }: { params: Promise<{ lo
           </div>
         </div>
       </section>
+
+      {/* ── Other replacements, and when IBANforge is the better choice ──── */}
+      {m && (
+        <section aria-labelledby="alt-others" className="px-4 pb-14 max-w-5xl mx-auto w-full">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="card-surface rounded-xl border p-5 sm:p-6 flex flex-col gap-4">
+              <h2 id="alt-others" className="text-xl font-semibold tracking-tight">{m.othersHeading}</h2>
+              <ul className="flex flex-col gap-3">
+                {m.others.map((t) => (
+                  <li key={t} className="text-sm text-muted-foreground leading-relaxed">{t}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 sm:p-6 flex flex-col gap-4">
+              <h2 className="text-xl font-semibold tracking-tight">{m.forWhoHeading}</h2>
+              <ul className="flex flex-col gap-3">
+                {m.forWho.map((t) => (
+                  <li key={t} className="flex gap-3 text-sm text-foreground/90 leading-relaxed">
+                    <Check className="size-4 shrink-0 mt-0.5 text-amber-500" aria-hidden />
+                    <span>{t}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                <Link href={localePath(locale, "/sources")} className="text-amber-500 hover:text-amber-400 underline underline-offset-4">
+                  {m.forWhoLinks[0]}
+                </Link>
+                <Link href={localePath(locale, "/trust")} className="text-amber-500 hover:text-amber-400 underline underline-offset-4">
+                  {m.forWhoLinks[1]}
+                </Link>
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── The move: the call, the fields, what else changes, the snippets ─ */}
+      {m && (
+        <section aria-labelledby="alt-move" className="px-4 pb-14 max-w-5xl mx-auto w-full flex flex-col gap-8">
+          <div className="flex flex-col gap-3">
+            <h2 id="alt-move" className="text-2xl font-semibold tracking-tight">{m.heading}</h2>
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">{m.intro}</p>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <h3 className="text-lg font-semibold">{m.requestHeading}</h3>
+            <div className="rounded-xl border overflow-x-auto" style={{ borderColor: "var(--ink-4)", background: "var(--ink-1)" }}>
+              <table className="w-full text-sm" style={{ minWidth: "640px" }}>
+                <thead>
+                  <tr className="border-b" style={{ borderColor: "var(--ink-4)", background: "var(--ink-2)" }}>
+                    {m.requestHead.map((h, i) => (
+                      <th key={i} scope="col" className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {m.requestRows.map((row) => (
+                    <tr key={row[0]} className="border-b last:border-b-0" style={{ borderColor: "var(--hairline)" }}>
+                      <th scope="row" className="px-4 py-3 align-top text-left text-xs font-medium text-foreground">{row[0]}</th>
+                      <td className="px-4 py-3 align-top text-xs text-muted-foreground leading-relaxed break-words">{row[1]}</td>
+                      <td className="px-4 py-3 align-top text-xs text-muted-foreground leading-relaxed break-words">{row[2]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <h3 className="text-lg font-semibold">{m.fieldsHeading}</h3>
+            <div className="rounded-xl border overflow-x-auto" style={{ borderColor: "var(--ink-4)", background: "var(--ink-1)" }}>
+              <table className="w-full text-sm" style={{ minWidth: "720px" }}>
+                <thead>
+                  <tr className="border-b" style={{ borderColor: "var(--ink-4)", background: "var(--ink-2)" }}>
+                    {m.fieldsHead.map((h, i) => (
+                      <th key={i} scope="col" className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {m.fieldsRows.map((row) => (
+                    <tr key={row[0]} className="border-b last:border-b-0" style={{ borderColor: "var(--hairline)" }}>
+                      <td className="px-4 py-3 align-top text-xs font-mono text-foreground break-words">{row[0]}</td>
+                      <td className="px-4 py-3 align-top text-xs font-mono text-foreground break-words">{row[1]}</td>
+                      <td className="px-4 py-3 align-top text-xs text-muted-foreground leading-relaxed">{row[2]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+              <Link href={localePath(locale, "/docs/iban-validate")} className="text-amber-500 hover:text-amber-400 underline underline-offset-4">
+                {m.fieldsLinks[0]}
+              </Link>
+              <Link href={localePath(locale, "/docs/nl-bank-codes")} className="text-amber-500 hover:text-amber-400 underline underline-offset-4">
+                {m.fieldsLinks[1]}
+              </Link>
+            </p>
+          </div>
+
+          <div className="card-surface rounded-xl border p-5 sm:p-6 flex flex-col gap-4">
+            <h3 className="text-lg font-semibold">{m.differencesHeading}</h3>
+            <ul className="flex flex-col gap-3">
+              {m.differences.map((t) => (
+                <li key={t} className="flex gap-3 text-sm text-muted-foreground leading-relaxed">
+                  <ArrowRight className="size-4 shrink-0 mt-0.5 text-amber-500" aria-hidden />
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <h3 className="text-lg font-semibold">{m.snippetsHeading}</h3>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="flex flex-col gap-2 min-w-0">
+                <p className="text-sm font-medium text-foreground">{m.beforeLabel}</p>
+                <MigrationSnippets snippets={beforeSnippets()} label={m.beforeLabel} />
+              </div>
+              <div className="flex flex-col gap-2 min-w-0">
+                <p className="text-sm font-medium text-foreground">{m.afterLabel}</p>
+                <MigrationSnippets snippets={afterSnippets()} label={m.afterLabel} />
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed">{m.snippetsNote}</p>
+          </div>
+
+          <div className="card-surface rounded-xl border p-5 sm:p-6 flex flex-col gap-3">
+            <h3 className="text-lg font-semibold">{m.coverageHeading}</h3>
+            <p className="text-xs text-muted-foreground">{m.coverageIntro}</p>
+            <ul className="flex flex-col gap-2.5">
+              {[...copy.ours.free, ...copy.ours.paid].map((p) => (
+                <li key={p} className="flex gap-3 text-sm text-muted-foreground leading-relaxed">
+                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden />
+                  <span>{p}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* ── Go further ───────────────────────────────────────────────────── */}
       <section aria-labelledby="alt-next" className="px-4 pb-14 max-w-5xl mx-auto w-full">

@@ -16,7 +16,7 @@
 /** The day the providers' public pages were re-read (the /compare footnote says the same). */
 export const READ_ON = '2026-09-24';
 
-export const VENDOR_SLUGS = ['ibanapi', 'iban-com', 'abstractapi'] as const;
+export const VENDOR_SLUGS = ['ibanapi', 'iban-com', 'abstractapi', 'openiban'] as const;
 
 export type VendorSlug = (typeof VENDOR_SLUGS)[number];
 
@@ -75,6 +75,24 @@ export const VENDORS: Record<VendorSlug, Vendor> = {
     sources: [
       { url: 'https://www.abstractapi.com/api/iban-validation', label: 'abstractapi.com/api/iban-validation' },
       { url: 'https://docs.abstractapi.com/api/iban-validation', label: 'docs.abstractapi.com/api/iban-validation' },
+    ],
+  },
+  openiban: {
+    slug: 'openiban',
+    // The name as the service writes it on its own page: lower case. Never used
+    // as a product, offer or logo name here, only to say whose page is read.
+    name: 'openiban',
+    // Re-read on 03/12/2026: the home page (parameters, response, notes, countries),
+    // the repository (GitHub page: archived on 20/06/2024; API: last commit
+    // 05/08/2019, MIT licence; README first line) and iban.pizza (its own
+    // statement about the routes it serves). The same facts are listed, with the
+    // raw lines, in the private hand-over of the draft.
+    readOn: '2026-12-03',
+    sources: [
+      { url: 'https://openiban.com/', label: 'openiban.com' },
+      { url: 'https://github.com/apilayer/goiban-service', label: 'github.com/apilayer/goiban-service' },
+      { url: 'https://github.com/apilayer/goiban-service/blob/master/README.md', label: 'goiban-service README' },
+      { url: 'https://iban.pizza/', label: 'iban.pizza' },
     ],
   },
 };

@@ -37,7 +37,7 @@ export default async function AlternativesIndexPage({ params }: { params: Promis
       </section>
 
       <section className="px-4 pb-12 max-w-5xl mx-auto w-full">
-        <ul className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {VENDOR_SLUGS.map((slug) => (
             <li key={slug}>
               <Link

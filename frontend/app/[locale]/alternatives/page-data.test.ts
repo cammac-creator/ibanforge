@@ -21,6 +21,7 @@ import {
   vendorMetadata,
   vendorPath,
 } from "./page-data"
+import { afterSnippets, beforeSnippets, IBANFORGE_URL, OPENIBAN_URL } from "./migration-snippets"
 import { READ_ON, VENDORS, VENDOR_SLUGS, vendorReadOn, type VendorSlug } from "./vendors"
 
 const LOCALES: AlternativesLocale[] = ["en", "fr", "de"]
@@ -161,6 +162,22 @@ describe("les faits sur les fournisseurs", () => {
         prices: c.vendors[slug].prices.length,
         betterFor: c.vendors[slug].betterFor.length,
         note: Boolean(c.vendors[slug].note),
+        calculation: Boolean(c.vendors[slug].calculation),
+        migration: (() => {
+          const m = c.vendors[slug].migration
+          return m
+            ? {
+                status: m.status.length,
+                others: m.others.length,
+                forWho: m.forWho.length,
+                requestRows: m.requestRows.length,
+                fieldsRows: m.fieldsRows.length,
+                differences: m.differences.length,
+                // The field names of the table are the same in each language.
+                fields: m.fieldsRows.map((r) => `${r[0].split(" ")[0]}|${r[1].split(/[ ,;]/)[0]}`),
+              }
+            : null
+        })(),
         // Every figure of a price list appears in each language.
         figures: c.vendors[slug].prices.map((p) => (p.match(/\d+/g) ?? []).join("").length),
       }))
@@ -206,6 +223,8 @@ describe("les prix d'IBANforge suivent ceux que l'API applique", () => {
     expect(v.ibanapi.calculation).toContain(usd("8", locale))
     expect(v["iban-com"].calculation).toContain(usd("8", locale))
     expect(v.abstractapi.calculation).toContain(usd("20", locale))
+    // A free service has no amount to set against ours: none is invented.
+    expect(v.openiban.calculation).toBeUndefined()
   })
 })
 
@@ -226,5 +245,117 @@ describe("les liens", () => {
 
   it("s'écrivent sans tiret long", () => {
     for (const locale of LOCALES) expect(strings(RAW[locale]).filter((s) => s.includes("—")), locale).toEqual([])
+  })
+})
+
+describe("openiban : des faits relus, datés, sans jugement de performance", () => {
+  const RAWS = LOCALES.map((l) => [l, RAW[l].vendors.openiban] as const)
+
+  it("est relue le 03.12.2026, et /compare le dit dans les trois langues", () => {
+    expect(vendorReadOn("openiban")).toBe("2026-12-03")
+    const messages = { en, fr, de }
+    for (const locale of LOCALES) {
+      expect(messages[locale].compare.footnote, locale).toContain(formatDayWords("2026-12-03", locale))
+      const copy = alternativesCopy(locale, "openiban")
+      expect(copy.labels.sources, locale).toContain(formatDayWords("2026-12-03", locale))
+      expect(copy.vendors.openiban.migration?.statusHeading, locale).toContain(formatDayWords("2026-12-03", locale))
+    }
+  })
+
+  it.each(LOCALES)("%s : les dates relues sont celles des sources (archivage, dernier commit, notes de la page)", (locale) => {
+    const status = (alternativesCopy(locale, "openiban").vendors.openiban.migration?.status ?? []).join(" ")
+    const days = {
+      en: ["25 July 2019", "24 January 2018", "20 June 2024", "5 August 2019"],
+      fr: ["25 juillet 2019", "24 janvier 2018", "20 juin 2024", "5 août 2019"],
+      de: ["25. Juli 2019", "24. Januar 2018", "20. Juni 2024", "5. August 2019"],
+    }[locale]
+    for (const day of days) expect(status, day).toContain(day)
+    expect(status).toContain("apilayer/goiban-service")
+    expect(status).toContain("Openiban is going to be revived, stay tuned!")
+  })
+
+  it("renvoie à ses sources : le site, le dépôt, son README et la page du remplaçant cité", () => {
+    const urls = VENDORS.openiban.sources.map((x) => x.url)
+    expect(urls).toEqual([
+      "https://openiban.com/",
+      "https://github.com/apilayer/goiban-service",
+      "https://github.com/apilayer/goiban-service/blob/master/README.md",
+      "https://iban.pizza/",
+    ])
+  })
+
+  it.each(LOCALES)("%s : la non-affiliation est dite, et le nom n'est ni un titre de produit ni une offre", (locale) => {
+    const v = RAW[locale].vendors.openiban
+    expect(v.note).toContain("openiban")
+    expect(v.note).toContain("apilayer")
+    // The name appears in a page title only to say whose page it is, never as a name of ours.
+    expect(RAW[locale].ours.heading).not.toMatch(/openiban/i)
+    for (const line of [...RAW[locale].ours.items, ...RAW[locale].ours.free, ...RAW[locale].ours.paid]) {
+      expect(line).not.toMatch(/openiban/i)
+    }
+  })
+
+  it("ne dit jamais qu'il est lent, en panne ou limité, ni qu'il rejette tel IBAN (rien de cela n'est mesuré)", () => {
+    const judgement =
+      /\b(slow|slower|fast|faster|outage|broken|unreliable|abandoned|dead|rejects?|rejected|rate[- ]limited|lent|plus lent|en panne|rejette|abandonné|langsam|Ausfall|lehnt|abgelehnt|aufgegeben)\b/i
+    for (const [locale, v] of RAWS) {
+      const found = strings(v).filter((x) => judgement.test(x))
+      expect(found, locale).toEqual([])
+    }
+  })
+
+  it("ne contient aucun chiffre d'activité ni prix tapé à la main hors des dates de lecture", () => {
+    for (const [locale, v] of RAWS) {
+      const m = v.migration!
+      const free = [...m.forWho, ...m.differences, ...m.fieldsRows.flat(), ...m.requestRows.flat(), m.snippetsNote, m.coverageIntro]
+      for (const line of free) expect(line, `${locale}: ${line}`).not.toMatch(/\b\d{2,}\b/)
+    }
+  })
+
+  it("le tableau des champs ne nomme que des champs qui existent dans la réponse de l'API", () => {
+    const openapi = readFileSync(resolve(REPO, "src/routes/openapi.ts"), "utf8")
+    const types = readFileSync(resolve(REPO, "src/types.ts"), "utf8")
+    const known = (field: string) => openapi.includes(field) || types.includes(field)
+    for (const row of RAW.en.vendors.openiban.migration!.fieldsRows) {
+      for (const cell of [row[1]]) {
+        for (const name of cell.split(/ and |, |; /).map((x) => x.trim())) {
+          const leaf = name.split(".").pop()!
+          expect(known(leaf), `${name} -> ${leaf}`).toBe(true)
+        }
+      }
+    }
+  })
+
+  it("dit que la clé reste côté serveur parce que l'API ne répond qu'à une liste d'origines (réglage lu dans src/app.ts)", () => {
+    const app = readFileSync(resolve(REPO, "src/app.ts"), "utf8")
+    // The two facts the sentence rests on: production refuses a wildcard, and a foreign origin is answered with the configured one.
+    expect(app).toContain("In production, CORS_ORIGIN must be set to an explicit comma-separated list (no wildcard).")
+    expect(app).toContain("return configuredOrigins.includes(origin) ? origin : configuredOrigins[0];")
+    for (const locale of LOCALES) {
+      const first = RAW[locale].vendors.openiban.migration!.differences[0]
+      expect(first, locale).toMatch(/CORS|origin|Origin|Ursprung|Ursprünge|origines/)
+    }
+  })
+
+  it("les extraits avant et après : l'appel documenté par openiban, puis le POST avec YOUR_API_KEY, dans quatre langages", () => {
+    expect(OPENIBAN_URL).toBe("https://openiban.com/validate/DE89370400440532013000?getBIC=true&validateBankCode=true")
+    expect(IBANFORGE_URL).toBe("https://api.ibanforge.com/v1/iban/validate")
+    expect(beforeSnippets().map((x) => x.key)).toEqual(["curl", "node", "python", "php"])
+    expect(afterSnippets().map((x) => x.key)).toEqual(["curl", "node", "python", "php"])
+    for (const x of beforeSnippets()) {
+      expect(x.code, x.key).toContain("openiban.com/validate/")
+      expect(x.code, x.key).not.toContain("YOUR_API_KEY")
+    }
+    for (const x of afterSnippets()) {
+      expect(x.code, x.key).toContain("YOUR_API_KEY")
+      expect(x.code, x.key).toContain("/v1/iban/validate")
+      expect(x.code, x.key).toContain("Authorization")
+    }
+  })
+
+  it("renvoie vers la page Pays-Bas de la documentation, dans les trois langues", () => {
+    for (const locale of LOCALES) {
+      expect(existsSync(resolve(FRONTEND, `content/${locale}/docs/nl-bank-codes.mdx`)), locale).toBe(true)
+    }
   })
 })
