@@ -2865,7 +2865,7 @@
         },
         {
           "vendor": "openiban",
-          "sells": "Clé de contrôle plus enrichissement banque pour BE, DE, NL, LU, CH, AT, LI, signalés « not guaranteed » ; données BIC mises à jour pour la dernière fois le 24 janvier 2018, selon la page",
+          "sells": "Clé de contrôle plus enrichissement banque pour BE, DE, NL, LU, CH, AT, LI, signalés « not guaranteed » ; la dernière note de sa page sur les données BIC, pour DE, LU, NL, BE, CH, date du 24 janvier 2018",
           "price": "Service public gratuit et code open source ; aucun SLA payant établi dans cette comparaison",
           "free": "Tout"
         }

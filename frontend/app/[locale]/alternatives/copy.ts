@@ -54,7 +54,8 @@ export interface VendorCopy {
  * The migration block of a provider whose API a reader may replace call for call.
  * No code lives here: the snippets are in `migration-snippets.ts`, in no language,
  * because the copy goes through the `{name}` placeholders and code has braces.
- * No `{` in any string of this block (`page-data.test.ts` refuses an unfilled one).
+ * The only brace a string of this block may carry is the `{readOn}` placeholder, filled by
+ * `fillDeep` (`page-data.test.ts` refuses an unfilled one).
  */
 export interface MigrationCopy {
   /** Dated facts about the service and its source, as read (each one is linked below). */

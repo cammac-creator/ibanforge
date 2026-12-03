@@ -2865,7 +2865,7 @@
         },
         {
           "vendor": "openiban",
-          "sells": "Prüfziffer plus Bankanreicherung für BE, DE, NL, LU, CH, AT, LI, als „not guaranteed“ gekennzeichnet; BIC-Daten zuletzt am 24. Januar 2018 aktualisiert, laut Seite",
+          "sells": "Prüfziffer plus Bankanreicherung für BE, DE, NL, LU, CH, AT, LI, als „not guaranteed“ gekennzeichnet; der letzte Hinweis seiner Seite zu BIC-Daten, für DE, LU, NL, BE, CH, trägt das Datum 24. Januar 2018",
           "price": "Kostenloser öffentlicher Dienst und Open-Source-Code; kein kostenpflichtiges SLA in diesem Vergleich belegt",
           "free": "Alles"
         }
