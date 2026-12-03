@@ -2979,7 +2979,7 @@
     "projectionRate": "Seit Beginn dieser Periode: {n, plural, one {etwa {rate} Aufruf} other {etwa {rate} Aufrufe}} pro Tag.",
     "projectionWhenDay": "etwa am {day}",
     "projectionWhenDate": "etwa am {date}",
-    "projectionReachCredits": "In diesem Tempo wäre das Kontingent {when} aufgebraucht. Danach übernehmen die Prepaid-Credits dieses Schlüssels, ohne Unterbrechung.",
+    "projectionReachCredits": "In diesem Tempo wäre das Kontingent {when} aufgebraucht. Danach übernehmen die Prepaid-Credits dieses Schlüssels, solange welche übrig sind.",
     "projectionReachRefused": "In diesem Tempo wäre das Kontingent {when} aufgebraucht. Danach würden Aufrufe abgelehnt (HTTP 402), bis der Zähler am {date} von vorn beginnt.",
     "projectionReachRefusedSubscription": "In diesem Tempo wäre das Kontingent {when} aufgebraucht. Danach würden Aufrufe abgelehnt (HTTP 402), bis der Zähler am {date} von vorn beginnt, sofern das Abonnement dann noch läuft.",
     "projectionReachRefusedUnknown": "In diesem Tempo wäre das Kontingent {when} aufgebraucht. Danach würden Aufrufe abgelehnt (HTTP 402), bis der Zähler am {date} von vorn beginnt, sofern sich der Plan dieses Schlüssels bis dahin nicht geändert hat.",

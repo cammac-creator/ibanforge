@@ -2979,7 +2979,7 @@
     "projectionRate": "Since this period started: {n, plural, one {about {rate} call} other {about {rate} calls}} a day.",
     "projectionWhenDay": "around the {day}",
     "projectionWhenDate": "around {date}",
-    "projectionReachCredits": "At this rate, the allowance would be used up {when}. The prepaid credits of this key then take over, without interruption.",
+    "projectionReachCredits": "At this rate, the allowance would be used up {when}. The prepaid credits of this key then take over, for as long as some remain.",
     "projectionReachRefused": "At this rate, the allowance would be used up {when}. Calls would then be refused (HTTP 402) until the counter starts over on {date}.",
     "projectionReachRefusedSubscription": "At this rate, the allowance would be used up {when}. Calls would then be refused (HTTP 402) until the counter starts over on {date}, if the subscription is still running then.",
     "projectionReachRefusedUnknown": "At this rate, the allowance would be used up {when}. Calls would then be refused (HTTP 402) until the counter starts over on {date}, provided the plan of this key has not changed by then.",

@@ -2979,7 +2979,7 @@
     "projectionRate": "Depuis le début de cette période : {n, plural, one {environ {rate} appel} other {environ {rate} appels}} par jour.",
     "projectionWhenDay": "vers le {day}",
     "projectionWhenDate": "vers le {date}",
-    "projectionReachCredits": "À ce rythme, l’allocation serait épuisée {when}. Les crédits prépayés de cette clé prennent alors le relais, sans interruption.",
+    "projectionReachCredits": "À ce rythme, l’allocation serait épuisée {when}. Les crédits prépayés de cette clé prennent alors le relais, tant qu’il en reste.",
     "projectionReachRefused": "À ce rythme, l’allocation serait épuisée {when}. Les appels seraient alors refusés (HTTP 402) jusqu’à la remise à zéro du compteur, le {date}.",
     "projectionReachRefusedSubscription": "À ce rythme, l’allocation serait épuisée {when}. Les appels seraient alors refusés (HTTP 402) jusqu’à la remise à zéro du compteur, le {date}, si l’abonnement court encore à cette date.",
     "projectionReachRefusedUnknown": "À ce rythme, l’allocation serait épuisée {when}. Les appels seraient alors refusés (HTTP 402) jusqu’à la remise à zéro du compteur, le {date}, à condition que la formule de cette clé n’ait pas changé d’ici là.",
