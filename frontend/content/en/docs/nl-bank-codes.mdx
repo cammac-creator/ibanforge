@@ -1,0 +1,121 @@
+---
+title: "Dutch Bank Codes (Betaalvereniging)"
+description: "Read the answer for a Dutch IBAN: why the Betaalvereniging list confirms that a four-letter code belongs to an IBAN-issuing provider without ever denying a code, what inferred means, and what stays unchecked."
+order: 11
+---
+
+# Dutch bank codes: a provider list that confirms and never denies
+
+A Dutch IBAN carries a **four-letter code** right after the check digits: in `NL91 ABNA 0417 1643 00` it is `ABNA`. Unlike Germany, Austria or Belgium, the Netherlands is not one of the countries where we read a national register of bank codes. The answer to a Dutch IBAN combines two sources of different weight, and at first sight two of its fields seem to disagree:
+
+- `issuer.iban_issuer` says **`confirmed`**,
+- while `checks.bank_code` says **`inferred`** and `bank_code_check.authoritative` is **`false`**.
+
+Both are right. This page says what each one means, and what to conclude for your own code.
+
+## One call
+
+```bash
+curl -X POST https://api.ibanforge.com/v1/iban/validate \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"iban": "NL91ABNA0417164300"}'
+```
+
+To read a real answer without a key, open `GET https://api.ibanforge.com/v1/demo/NL`: it runs the same validation on the example IBAN of the ISO 13616 registry for the Netherlands and costs no quota. Its answer, read on 3 December 2026 (`served_at` 2026-12-03T13:29:56Z) and abridged to the fields this page is about, reads:
+
+```json
+{
+  "valid": true,
+  "bank_code_holder": "inferred",
+  "checks": {
+    "iban_structure": "pass",
+    "iban_checksum": "pass",
+    "bank_code": "inferred",
+    "bic": "inferred",
+    "national_check_digits": "not_checked",
+    "account_exists": "not_checked",
+    "payee_name": "not_checked"
+  },
+  "bic": {
+    "code": "ABNANL2A",
+    "source": "IBANforge curated bank-code map",
+    "basis": "curated_map",
+    "authoritative": false
+  },
+  "issuer": {
+    "type": "bank",
+    "name": "ABN AMRO Bank N.V.",
+    "classification": "default",
+    "iban_issuer": "confirmed"
+  },
+  "bank_code_check": {
+    "value": "ABNA",
+    "status": "verified",
+    "match": "register",
+    "register": "IBANforge composite bank-code map (assembled from BIC directories, not a national bank-code register)",
+    "authoritative": false,
+    "as_of": "2026-12"
+  }
+}
+```
+
+The demo wraps this block under `iban_example`; a `POST` returns the same fields at the top level. The month in `as_of` moves with each refresh.
+
+## The four fields, one by one
+
+| Field | Value here | What it says |
+|---|---|---|
+| `issuer.iban_issuer` | `confirmed` | The four letters are the identifier of a provider on the **Betaalvereniging Nederland** list. Present only for the Netherlands |
+| `checks.bank_code` (and `bank_code_holder`) | `inferred` | No source settles who holds the code: the institution named is **our inference** from the BIC directories |
+| `bank_code_check.status` | `verified` | The code **resolves** to an institution we can name. Resolved, not confirmed |
+| `bank_code_check.authoritative` | `false` | The reference set is our composite map, **not a national register**: an absent code is never read as "not allocated" |
+
+## What the Betaalvereniging list confirms
+
+Betaalvereniging Nederland, the Dutch payments association, publishes an overview of Dutch payment service providers and their BICs. The four-letter identifier is handed to a provider **because it issues Dutch IBANs**. A code on that list therefore says something a BIC alone does not: the code belongs to a provider that issues IBANs in the Netherlands. That is what `iban_issuer: "confirmed"` records.
+
+It matters because holding a Dutch BIC is a different fact from issuing Dutch IBANs. Companies hold a BIC for their own SWIFT traffic. Our composite map keys Dutch codes by the first four letters of their BIC, so on its own it confirms a code by comparing it to itself. Measured on 29 July 2026, that was enough for a fabricated IBAN carrying a company's four letters to come back as a bank. The list closes that gap in one direction.
+
+The list is read from `https://www.betaalvereniging.nl/kennisbank/iban-en-bic/` and re-read every month by the data robot. It is used with the association's confirmation, on two conditions that travel with the data: attribution to Betaalvereniging Nederland, and the warning that a BIC or a bank code can be changed, withdrawn or added at any time. The association does not guarantee that the list stays accurate.
+
+## Why it confirms and never denies
+
+The list is **voluntary**. Betaalvereniging's own page on BIC codes, read on 3 December 2026, says:
+
+> "Het is voor betaaldienstverleners niet verplicht om op deze lijst te staan en daarom is het overzicht niet compleet."
+
+In English: it is not mandatory for payment service providers to be on this list, and the overview is therefore not complete. So the absence of a code from the list is not evidence that nobody holds it. That is why:
+
+- the Netherlands stays **`authoritative: false`**;
+- the signal from this list is a **separate field**, `issuer.iban_issuer`, and never a change to `bank_code_check.status`;
+- a code that is not on the list comes back **`iban_issuer: "not_listed"`**, not as "not allocated". The institution keeps its name, `issuer.type` drops to `null` where it was only the default `bank` (an assertion we cannot support), and `next_steps` tells you not to treat it as a confirmed bank and to verify the payee by name. It is a reason to look closer, never a refusal.
+
+You will never see `not_allocated` for a Dutch bank code.
+
+## What `inferred` means
+
+`inferred` is the weaker of the two states of `bank_code_holder`. `confirmed` is reserved for a source that settles who holds the code, as the Bundesbank file does for Germany. For the Netherlands, the name and the BIC come from the composite map: usually right, and not an allocation record, so `bic.basis` is `curated_map` and `bic.authoritative` is `false`. The Betaalvereniging list tells you the **code** belongs to an IBAN-issuing provider. It does not turn the **name** we attach to it into a register's verdict.
+
+## What is not checked
+
+- **No national check key.** `national_check_digits` is `not_checked` for the Netherlands: IBANforge recomputes a national key only for the countries listed in the "National check digits" section of the [validate page](/docs/iban-validate). The IBAN checksum (`iban_checksum: pass`) is the only arithmetic check on the account part.
+- **The account.** `account_exists: not_checked`. A Dutch IBAN that passes every check above can still be fabricated.
+- **The holder's name.** `payee_name: not_checked`. For the name, use the Verification of Payee flow of the banks (`sepa.vop_required` says when it is mandated) or ask your counterparty.
+
+## What to conclude for your code
+
+| You read | Conclude | Do |
+|---|---|---|
+| `iban_issuer: "confirmed"`, `inferred` | The code belongs to an IBAN-issuing provider. The named institution is an indication, not a register's word | Accept it as the bank for display and routing hints. Confirm the BIC before storing it as a settlement instruction |
+| `iban_issuer: "not_listed"` | The holder is not among the known issuers. The account may not exist, or the provider may simply not be on a voluntary list | Do not treat it as a confirmed bank. Verify the payee by name before sending. Do not reject on this alone |
+| `valid: false` | A typo or a fabricated number, whatever the rest says | Reject and ask for the IBAN again |
+
+## The honest limits
+
+- **A hit confirms the code, not the account, not the holder, not the branch.**
+- **A miss proves nothing.** The list is voluntary and dated; an absent code is not a refusal.
+- **`inferred` is not a defect.** It is the answer saying how far to trust it, in a field you can branch on.
+- **We check the bank code, never the payee.**
+
+Related: [What "verified" means](/docs/iban-validate) · [Data sources & provenance](/docs/data-sources) · [IBAN to BIC](/docs/iban-to-bic) · [Finnish bank codes](/docs/fi-bank-codes)

@@ -1,0 +1,121 @@
+---
+title: "Niederländische Bankcodes (Betaalvereniging)"
+description: "Die Antwort für eine niederländische IBAN lesen: warum die Liste der Betaalvereniging bestätigt, dass ein Code aus vier Buchstaben zu einem IBAN ausgebenden Anbieter gehört, ohne je einen Code abzulehnen, was inferred bedeutet und was ungeprüft bleibt."
+order: 11
+---
+
+# Niederländische Bankcodes: eine Anbieterliste, die bestätigt und nie ablehnt
+
+Eine niederländische IBAN trägt direkt nach den Prüfziffern einen **Code aus vier Buchstaben**: in `NL91 ABNA 0417 1643 00` ist es `ABNA`. Anders als Deutschland, Österreich oder Belgien gehören die Niederlande nicht zu den Ländern, in denen wir ein nationales Register der Bankcodes lesen. Die Antwort für eine niederländische IBAN verbindet zwei Quellen von unterschiedlichem Gewicht, und auf den ersten Blick scheinen sich zwei ihrer Felder zu widersprechen:
+
+- `issuer.iban_issuer` sagt **`confirmed`**,
+- während `checks.bank_code` **`inferred`** sagt und `bank_code_check.authoritative` **`false`** ist.
+
+Beides stimmt. Diese Seite sagt, was jedes Feld bedeutet und was Sie für Ihren eigenen Code daraus schließen sollten.
+
+## Ein Aufruf
+
+```bash
+curl -X POST https://api.ibanforge.com/v1/iban/validate \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"iban": "NL91ABNA0417164300"}'
+```
+
+Um eine echte Antwort ohne Schlüssel zu lesen, öffnen Sie `GET https://api.ibanforge.com/v1/demo/NL`: Sie führt dieselbe Prüfung mit der Beispiel-IBAN des ISO-13616-Registers für die Niederlande aus und kostet kein Kontingent. Ihre Antwort, gelesen am 3. Dezember 2026 (`served_at` 2026-12-03T13:29:56Z) und gekürzt auf die Felder, um die es hier geht, lautet:
+
+```json
+{
+  "valid": true,
+  "bank_code_holder": "inferred",
+  "checks": {
+    "iban_structure": "pass",
+    "iban_checksum": "pass",
+    "bank_code": "inferred",
+    "bic": "inferred",
+    "national_check_digits": "not_checked",
+    "account_exists": "not_checked",
+    "payee_name": "not_checked"
+  },
+  "bic": {
+    "code": "ABNANL2A",
+    "source": "IBANforge curated bank-code map",
+    "basis": "curated_map",
+    "authoritative": false
+  },
+  "issuer": {
+    "type": "bank",
+    "name": "ABN AMRO Bank N.V.",
+    "classification": "default",
+    "iban_issuer": "confirmed"
+  },
+  "bank_code_check": {
+    "value": "ABNA",
+    "status": "verified",
+    "match": "register",
+    "register": "IBANforge composite bank-code map (assembled from BIC directories, not a national bank-code register)",
+    "authoritative": false,
+    "as_of": "2026-12"
+  }
+}
+```
+
+Die Demo legt diesen Block unter `iban_example` ab; ein `POST` liefert dieselben Felder auf oberster Ebene. Der Monat in `as_of` wandert mit jeder Aktualisierung.
+
+## Die vier Felder, eines nach dem anderen
+
+| Feld | Wert hier | Was es sagt |
+|---|---|---|
+| `issuer.iban_issuer` | `confirmed` | Die vier Buchstaben sind die Kennung eines Anbieters auf der Liste von **Betaalvereniging Nederland**. Nur für die Niederlande vorhanden |
+| `checks.bank_code` (und `bank_code_holder`) | `inferred` | Keine Quelle entscheidet, wer den Code hält: Die genannte Institution ist **unsere Schlussfolgerung** aus den BIC-Verzeichnissen |
+| `bank_code_check.status` | `verified` | Der Code **löst sich** in eine Institution auf, die wir benennen können. Aufgelöst, nicht bestätigt |
+| `bank_code_check.authoritative` | `false` | Die herangezogene Referenz ist unsere zusammengesetzte Zuordnung, **kein nationales Register**: Ein fehlender Code wird nie als „nicht vergeben“ gelesen |
+
+## Was die Liste der Betaalvereniging bestätigt
+
+Betaalvereniging Nederland, der niederländische Zahlungsverband, veröffentlicht eine Übersicht der niederländischen Zahlungsdienstleister und ihrer BICs. Die Kennung aus vier Buchstaben wird einem Anbieter **zugeteilt, weil er niederländische IBANs ausgibt**. Ein Code auf dieser Liste sagt daher etwas, das ein BIC allein nicht sagt: Der Code gehört einem Anbieter, der in den Niederlanden IBANs ausgibt. Das hält `iban_issuer: "confirmed"` fest.
+
+Das ist wichtig, denn einen niederländischen BIC zu halten ist etwas anderes, als niederländische IBANs auszugeben. Unternehmen halten einen BIC für ihren eigenen SWIFT-Verkehr. Unsere zusammengesetzte Zuordnung ordnet niederländische Codes nach den ersten vier Buchstaben ihres BIC zu: Für sich allein bestätigt sie einen Code, indem sie ihn mit sich selbst vergleicht. Gemessen am 29. Juli 2026 genügte das, damit eine erfundene IBAN mit den vier Buchstaben eines Unternehmens als Bank zurückkam. Die Liste schließt diese Lücke in einer Richtung.
+
+Die Liste wird von `https://www.betaalvereniging.nl/kennisbank/iban-en-bic/` gelesen und jeden Monat vom Datenroboter neu eingelesen. Sie wird mit der Bestätigung des Verbands verwendet, unter zwei Bedingungen, die die Daten begleiten: Nennung von Betaalvereniging Nederland als Quelle und der Hinweis, dass ein BIC oder ein Bankcode jederzeit geändert, zurückgezogen oder ergänzt werden kann. Der Verband garantiert nicht, dass die Liste dauerhaft zutrifft.
+
+## Warum sie bestätigt und nie ablehnt
+
+Die Liste ist **freiwillig**. Die Seite der Betaalvereniging zu BIC-Codes, gelesen am 3. Dezember 2026, sagt:
+
+> „Het is voor betaaldienstverleners niet verplicht om op deze lijst te staan en daarom is het overzicht niet compleet.“
+
+Auf Deutsch: Zahlungsdienstleister müssen nicht auf dieser Liste stehen, und die Übersicht ist daher nicht vollständig. Das Fehlen eines Codes in der Liste ist also kein Beleg dafür, dass ihn niemand hält. Deshalb gilt:
+
+- Die Niederlande bleiben **`authoritative: false`**.
+- Das Signal dieser Liste ist ein **eigenes Feld**, `issuer.iban_issuer`, und nie eine Änderung von `bank_code_check.status`.
+- Ein Code, der nicht auf der Liste steht, kommt mit **`iban_issuer: "not_listed"`** zurück, nicht als „nicht vergeben“. Die Institution behält ihren Namen, `issuer.type` fällt auf `null`, wo es nur der Standardwert `bank` war (eine Behauptung, die wir nicht stützen können), und `next_steps` sagt Ihnen, sie nicht als bestätigte Bank zu behandeln und den Zahlungsempfänger über den Namen zu prüfen. Das ist ein Grund, genauer hinzusehen, nie eine Ablehnung.
+
+Sie werden für einen niederländischen Bankcode nie `not_allocated` sehen.
+
+## Was `inferred` bedeutet
+
+`inferred` ist der schwächere der beiden Zustände von `bank_code_holder`. `confirmed` ist einer Quelle vorbehalten, die entscheidet, wer den Code hält, wie die Datei der Bundesbank für Deutschland. Für die Niederlande stammen Name und BIC aus der zusammengesetzten Zuordnung: meist richtig, aber kein Vergabeverzeichnis, daher ist `bic.basis` gleich `curated_map` und `bic.authoritative` gleich `false`. Die Liste der Betaalvereniging sagt Ihnen, dass der **Code** zu einem IBAN ausgebenden Anbieter gehört. Sie macht den **Namen**, den wir ihm zuordnen, nicht zum Urteil eines Registers.
+
+## Was nicht geprüft wird
+
+- **Kein nationaler Prüfschlüssel.** `national_check_digits` ist für die Niederlande `not_checked`: IBANforge berechnet einen nationalen Schlüssel nur für die Länder, die im Abschnitt „National check digits“ der [Prüfseite](/docs/iban-validate) aufgeführt sind. Die IBAN-Prüfsumme (`iban_checksum: pass`) ist die einzige rechnerische Prüfung des Kontoteils.
+- **Das Konto.** `account_exists: not_checked`. Eine niederländische IBAN, die alle obigen Prüfungen besteht, kann trotzdem erfunden sein.
+- **Der Name des Inhabers.** `payee_name: not_checked`. Für den Namen nutzen Sie die Empfängerüberprüfung (Verification of Payee) der Banken (`sepa.vop_required` sagt, wann sie vorgeschrieben ist) oder fragen Ihre Gegenpartei.
+
+## Was Sie für Ihren Code daraus schließen
+
+| Sie lesen | Schluss | Tun Sie |
+|---|---|---|
+| `iban_issuer: "confirmed"`, `inferred` | Der Code gehört einem IBAN ausgebenden Anbieter. Die genannte Institution ist ein Hinweis, nicht das Wort eines Registers | Übernehmen Sie sie als Bank für Anzeige und Routing-Hinweise. Bestätigen Sie den BIC, bevor Sie ihn als Zahlungsanweisung speichern |
+| `iban_issuer: "not_listed"` | Der Inhaber steht nicht unter den bekannten Ausgebern. Das Konto kann nicht existieren, oder der Anbieter steht schlicht nicht auf einer freiwilligen Liste | Behandeln Sie sie nicht als bestätigte Bank. Prüfen Sie den Empfänger über den Namen, bevor Sie senden. Lehnen Sie nicht allein deswegen ab |
+| `valid: false` | Ein Tippfehler oder eine erfundene Nummer, was auch der Rest sagt | Ablehnen und die IBAN neu erfragen |
+
+## Die ehrlichen Grenzen
+
+- **Ein Treffer bestätigt den Code, nicht das Konto, nicht den Inhaber, nicht die Filiale.**
+- **Ein Fehlen beweist nichts.** Die Liste ist freiwillig und datiert; ein fehlender Code ist keine Ablehnung.
+- **`inferred` ist kein Mangel.** Es ist die Antwort, die sagt, wie weit man ihr trauen kann, in einem Feld, auf das Sie Ihre Logik stützen können.
+- **Wir prüfen den Bankcode, nie den Zahlungsempfänger.**
+
+Siehe auch: [Was „verified“ bedeutet](/docs/iban-validate) · [Datenquellen und Herkunft](/docs/data-sources) · [IBAN zu BIC](/docs/iban-to-bic) · [Finnische Bankcodes](/docs/fi-bank-codes)
