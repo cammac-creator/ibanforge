@@ -234,3 +234,4 @@ Read the score at `compliance.risk_score` / `compliance.risk_level`. Sanctions l
 - GitHub: https://github.com/cammac-creator/ibanforge
 - Status: https://ibanforge.com/status
 - SLA (Editor/OEM subscriptions only): https://ibanforge.com/legal/sla
+- Operator: IBANforge is a sole proprietorship under Swiss law; identity and postal address: https://ibanforge.com/legal/imprint
