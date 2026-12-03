@@ -10,7 +10,7 @@ Checking an IBAN in Python usually starts with a checksum library. That settles 
 
 The mod-97 checksum and the country layout can be checked on your machine, with no network call. Do it in every form: it catches typing errors at no cost.
 
-A checksum proves that an IBAN is well formed. It does not say which bank holds the code, what its BIC is, or whether that bank code is allocated at all. Those answers come from bank registers, which change every month. Some libraries bundle bank tables for a few countries; check the date of the copy they ship.
+A checksum proves that an IBAN is well formed. It does not say which bank holds the code, what its BIC is, or whether that bank code is allocated at all. Those answers come from bank registers, which change over time. Some libraries bundle bank tables for a few countries; check the date of the copy they ship.
 
 ## A short script for the bank and the BIC
 
@@ -66,4 +66,4 @@ It does not check who holds the account, and it does not prove that the account 
 
 ## The same call in other languages
 
-The [Node.js version](/blog/2026-12-03-iban-bank-name-bic-nodejs) uses native `fetch`. [Recipes](/docs/recipes) has the SDK versions and Java and .NET, and [the validation reference](/docs/iban-validate) describes the answer.
+The [Node.js version](/blog/2026-12-03-iban-bank-name-bic-nodejs) uses native `fetch`. [Recipes](/docs/recipes) covers the SDKs, Java and .NET, and [the validation reference](/docs/iban-validate) describes the answer.

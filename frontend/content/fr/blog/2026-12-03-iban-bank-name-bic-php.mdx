@@ -10,7 +10,7 @@ Contrôler un IBAN en PHP commence en général par une bibliothèque de contrô
 
 La clé mod-97 et le format du pays se contrôlent sur votre machine, sans appel réseau. Faites-le dans chaque formulaire : cela attrape les fautes de frappe sans rien coûter.
 
-Une clé de contrôle prouve qu'un IBAN est bien formé. Elle ne dit pas quelle banque tient le code, quel est son BIC, ni si ce code bancaire est attribué. Ces réponses viennent des registres bancaires, qui changent chaque mois. Certaines bibliothèques embarquent des tables bancaires pour quelques pays ; regardez la date de la copie qu'elles livrent.
+Une clé de contrôle prouve qu'un IBAN est bien formé. Elle ne dit pas quelle banque tient le code, quel est son BIC, ni si ce code bancaire est attribué. Ces réponses viennent des registres bancaires, qui changent au fil du temps. Certaines bibliothèques embarquent des tables bancaires pour quelques pays ; regardez la date de la copie qu'elles livrent.
 
 ## Un court script pour la banque et le BIC
 
@@ -70,4 +70,4 @@ Il ne contrôle pas qui détient le compte, et il ne prouve pas que le compte ex
 
 ## Le même appel dans d'autres langages
 
-La [version Node.js](/fr/blog/2026-12-03-iban-bank-name-bic-nodejs) utilise le `fetch` natif. [Recettes](/fr/docs/recipes) donne les versions avec SDK ainsi que Java et .NET, et [la référence de la validation](/fr/docs/iban-validate) décrit la réponse.
+La [version Node.js](/fr/blog/2026-12-03-iban-bank-name-bic-nodejs) utilise le `fetch` natif. [Recettes](/fr/docs/recipes) couvre les SDK, Java et .NET, et [la référence de la validation](/fr/docs/iban-validate) décrit la réponse.

@@ -10,7 +10,7 @@ Die Prüfung einer IBAN in PHP beginnt meist mit einer Prüfbibliothek. Sie klä
 
 Die Mod-97-Prüfsumme und das Länderformat lassen sich auf Ihrem Rechner prüfen, ohne Netzwerkaufruf. Tun Sie das in jedem Formular: Es fängt Tippfehler ab, ohne etwas zu kosten.
 
-Eine Prüfsumme belegt, dass eine IBAN formal stimmt. Sie sagt nicht, welche Bank den Code führt, wie ihr BIC lautet oder ob diese Bankleitzahl überhaupt vergeben ist. Diese Antworten stammen aus Bankregistern, die sich jeden Monat ändern. Manche Bibliotheken bringen Banktabellen für einige Länder mit; prüfen Sie das Datum der mitgelieferten Kopie.
+Eine Prüfsumme belegt, dass eine IBAN formal stimmt. Sie sagt nicht, welche Bank den Code führt, wie ihr BIC lautet oder ob diese Bankleitzahl überhaupt vergeben ist. Diese Antworten stammen aus Bankregistern, die sich laufend ändern. Manche Bibliotheken bringen Banktabellen für einige Länder mit; prüfen Sie das Datum der mitgelieferten Kopie.
 
 ## Ein kurzes Skript für Bank und BIC
 
@@ -70,4 +70,4 @@ Er prüft nicht, wem das Konto gehört, und er belegt nicht, dass das Konto exis
 
 ## Derselbe Aufruf in anderen Sprachen
 
-Die [Node.js-Fassung](/de/blog/2026-12-03-iban-bank-name-bic-nodejs) nutzt das native `fetch`. [Rezepte](/de/docs/recipes) enthält die SDK-Fassungen sowie Java und .NET, und [die Referenz der Validierung](/de/docs/iban-validate) beschreibt die Antwort.
+Die [Node.js-Fassung](/de/blog/2026-12-03-iban-bank-name-bic-nodejs) nutzt das native `fetch`. [Rezepte](/de/docs/recipes) behandelt die SDKs, Java und .NET, und [die Referenz der Validierung](/de/docs/iban-validate) beschreibt die Antwort.
