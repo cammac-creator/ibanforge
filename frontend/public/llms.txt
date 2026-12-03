@@ -178,3 +178,4 @@ Zero to first payment in 3 steps (wallet with budget → USDC on Base → one $4
 
 ## Links
 Docs: https://ibanforge.com/docs?src=llms · Playground: https://ibanforge.com/playground?src=llms · Pricing: https://ibanforge.com/pricing?src=llms · GitHub: https://github.com/cammac-creator/ibanforge · Status: https://ibanforge.com/status · SLA: https://ibanforge.com/legal/sla
+Operator: IBANforge is a sole proprietorship under Swiss law; identity and postal address: https://ibanforge.com/legal/imprint
