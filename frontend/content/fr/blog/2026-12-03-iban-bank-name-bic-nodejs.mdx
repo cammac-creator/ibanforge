@@ -1,0 +1,65 @@
+---
+title: "Obtenir le nom de la banque et le BIC d'un IBAN en Node.js"
+description: "Une bibliothèque de contrôle dit si un IBAN est bien formé, pas quelle banque le tient. Dix lignes de Node.js qui rendent la banque, son BIC et le registre derrière la réponse."
+date: "2026-12-03"
+---
+
+À la question « comment valider un IBAN en Node.js », la réponse courante associe une bibliothèque de contrôle et un service de recherche gratuit. La première moitié est solide. La seconde est celle d'où viennent le nom de la banque et le BIC, et elle mérite un regard avant d'entrer dans un formulaire de paiement ou un import de fournisseurs.
+
+## Ce qu'une bibliothèque dit, et ce qu'elle ne peut pas dire
+
+Une bibliothèque comme `ibantools`, ou le paquet MIT `ibanforge`, contrôle la longueur, le format du pays et la clé mod-97 sur votre machine, sans appel réseau. Mettez-en une dans chaque formulaire : elle attrape les fautes de frappe sans rien coûter.
+
+Une clé de contrôle prouve qu'un IBAN est bien formé. Elle ne dit pas quelle banque tient le code, quel est son BIC, ni si ce code bancaire est attribué. Ces réponses demandent un annuaire bancaire, et une bibliothèque n'en embarque pas.
+
+Le service de recherche le plus souvent cité pour cette seconde moitié est openiban. Sa propre page annonce des données de code bancaire et de BIC pour sept pays (BE, DE, NL, LU, CH, AT, LI) et marque ces deux options « not guaranteed » (lu le 3 décembre 2026 sur [openiban.com](https://openiban.com/)). Si vous l'appelez déjà, la page [alternative à openiban](/fr/alternatives/openiban) fait correspondre ses champs à ceux qui suivent.
+
+## Dix lignes pour la banque et le BIC
+
+Créez une clé une fois. Elle ne demande ni e-mail ni carte, et la réponse indique l'allocation de la clé ; [Clés d'API](/fr/docs/api-keys) explique comment un code reçu par e-mail la relève.
+
+```bash
+curl -X POST https://api.ibanforge.com/v1/keys/generate
+export IBANFORGE_API_KEY="ifk_..."
+```
+
+Avec Node.js 20 ou plus récent, enregistrez ceci sous `bank.mjs` et lancez `node bank.mjs`. Le `fetch` natif ne demande aucun paquet.
+
+```javascript
+const key = process.env.IBANFORGE_API_KEY;
+const response = await fetch("https://api.ibanforge.com/v1/iban/validate", {
+  method: "POST",
+  headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+  body: JSON.stringify({ iban: "DE89370400440532013000" }),
+  signal: AbortSignal.timeout(15_000),
+});
+if (!response.ok) throw new Error(`HTTP ${response.status}`);
+const result = await response.json();
+console.log(result.valid, result.bic?.bank_name, result.bic?.code);
+console.log(result.bic?.source, result.bic?.as_of, result.bank_code_check?.status);
+```
+
+Pour l'exemple de documentation de l'Allemagne, l'API a répondu ceci le 3 décembre 2026 :
+
+```text
+true Commerzbank COBADEFFXXX
+Deutsche Bundesbank Bankleitzahlendatei 2026-12 verified
+```
+
+La même réponse se lit sans clé ni code : ouvrez [api.ibanforge.com/v1/demo/DE](https://api.ibanforge.com/v1/demo/DE) dans un navigateur, et remplacez `DE` par un autre code de pays.
+
+## Trois champs à lire avant de se fier à la réponse
+
+- `valid` ne couvre que la structure et la clé de contrôle. Un IBAN valide peut encore désigner un code bancaire que personne ne détient.
+- `bank_code_check.status` et `bank_code_check.authoritative` disent si le registre national lui-même a répondu. Avec `authoritative: true`, un code absent du registre revient `not_allocated`. Avec `authoritative: false`, la réponse vient d'un registre partiel ou d'une table composite et ne permet pas d'exclure un code.
+- `bic.source` et `bic.as_of` nomment le registre derrière le nom de la banque et le BIC, et sa date quand la source en porte une. Gardez-les avec le résultat.
+
+Une réponse HTTP 402, 429 ou 5xx n'est pas `valid: false`. Laissez-la arrêter le script plutôt que d'enregistrer un verdict.
+
+## Ce que cet appel ne fait pas
+
+Il ne contrôle pas qui détient le compte, et il ne prouve pas que le compte existe ou est ouvert. Seule la banque du bénéficiaire peut répondre, par la vérification du bénéficiaire (VoP) ou un service équivalent.
+
+## Le même appel dans d'autres langages
+
+[Recettes](/fr/docs/recipes) donne les versions Python, PHP, Java et .NET, et [la référence de la validation](/fr/docs/iban-validate) décrit chaque champ. Pour un lot allant jusqu'à 100 IBAN en une requête, voir [la validation par lot](/fr/docs/iban-batch).

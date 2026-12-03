@@ -37,8 +37,14 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return germanApiMetadata(locale)
 }
 
-/** The column of /compare each provider of the "alternative" pages reads. */
-const COMPARE_COLUMN: Record<VendorSlug, "ibanapi" | "ibancom" | "abstract"> = {
+/**
+ * The column of /compare each provider of the main table reads. openiban has a
+ * page of its own but no column: it sits in the "also on the market" rows of
+ * /compare, so this page does not list it.
+ */
+type TableVendor = Exclude<VendorSlug, "openiban">
+const TABLE_VENDORS = VENDOR_SLUGS.filter((slug): slug is TableVendor => slug !== "openiban")
+const COMPARE_COLUMN: Record<TableVendor, "ibanapi" | "ibancom" | "abstract"> = {
   ibanapi: "ibanapi",
   "iban-com": "ibancom",
   abstractapi: "abstract",
@@ -250,7 +256,7 @@ export default async function GermanApiPage({ params }: { params: Promise<{ loca
             </Link>
           </article>
 
-          {VENDOR_SLUGS.map((slug) => {
+          {TABLE_VENDORS.map((slug) => {
             const vendor = others.vendors[slug]
             const name = VENDORS[slug].name
             return (

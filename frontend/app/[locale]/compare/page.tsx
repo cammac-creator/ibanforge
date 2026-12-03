@@ -6,7 +6,7 @@ import { alternatesFor } from "@/lib/seo";
 import Link from "next/link";
 import { localePath } from "@/lib/locale-path";
 import { alternativesCopy, vendorPath } from "../alternatives/page-data";
-import { VENDOR_SLUGS } from "../alternatives/vendors";
+import { VENDORS, VENDOR_SLUGS } from "../alternatives/vendors";
 
 export async function generateMetadata({
   params,
@@ -207,7 +207,7 @@ export default async function ComparePage({
         <p className="text-sm text-muted-foreground text-center mb-8" style={{ lineHeight: 1.65 }}>
           {perVendor.fromCompare.body}
         </p>
-        <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {VENDOR_SLUGS.map((slug) => (
             <li key={slug}>
               <Link
@@ -274,7 +274,19 @@ export default async function ComparePage({
             <tbody>
               {OTHERS.map((i) => (
                 <tr key={i} className={i < OTHERS.length - 1 ? "border-b" : ""} style={{ borderColor: "var(--hairline)" }}>
-                  <td className="px-4 py-4 align-top text-xs font-mono font-semibold text-foreground">{t(`others.rows.${i}.vendor`)}</td>
+                  <td className="px-4 py-4 align-top text-xs font-mono font-semibold text-foreground">
+                    {t(`others.rows.${i}.vendor`)}
+                    {/* A row whose vendor has its own page links to it (matched by name, not by position). */}
+                    {VENDOR_SLUGS.filter((slug) => VENDORS[slug].name === t(`others.rows.${i}.vendor`)).map((slug) => (
+                      <Link
+                        key={slug}
+                        href={localePath(locale, vendorPath(slug))}
+                        className="mt-2 block font-sans font-normal text-amber-500 hover:text-amber-400 underline underline-offset-4"
+                      >
+                        {perVendor.index.cardCta}
+                      </Link>
+                    ))}
+                  </td>
                   <td className="px-4 py-4 align-top text-xs text-muted-foreground" style={{ lineHeight: 1.6 }}>{t(`others.rows.${i}.sells`)}</td>
                   <td className="px-4 py-4 align-top text-xs text-muted-foreground" style={{ lineHeight: 1.6 }}>{t(`others.rows.${i}.price`)}</td>
                   <td className="px-4 py-4 align-top text-xs text-muted-foreground" style={{ lineHeight: 1.6 }}>{t(`others.rows.${i}.free`)}</td>

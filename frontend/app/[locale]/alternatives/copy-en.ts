@@ -54,9 +54,9 @@ export const COPY_EN: AlternativesCopy = {
   },
   index: {
     meta: {
-      title: 'IBAN API alternatives: IBANAPI, iban.com, AbstractAPI',
+      title: 'IBAN API alternatives: IBANAPI, iban.com, AbstractAPI, openiban',
       description:
-        'Alternatives to IBANAPI, iban.com and AbstractAPI for IBAN validation: what each does well, what IBANforge does differently, and both price lists, dated.',
+        'Alternatives to IBANAPI, iban.com, AbstractAPI and openiban for IBAN validation: what each does well, what IBANforge does differently, with dated sources.',
     },
     h1: 'Alternatives to IBAN validation APIs',
     lead:
@@ -68,7 +68,7 @@ export const COPY_EN: AlternativesCopy = {
   },
   fromCompare: {
     heading: 'One page per provider',
-    body: 'IBANAPI, iban.com and AbstractAPI, each next to IBANforge: strengths, prices and when to choose which.',
+    body: 'IBANAPI, iban.com, AbstractAPI and openiban, each next to IBANforge: strengths, prices or sources, and when to choose which.',
   },
   vendors: {
     ibanapi: {
@@ -165,6 +165,115 @@ export const COPY_EN: AlternativesCopy = {
         'You only need to know whether an IBAN is well formed, at a high rate of single calls: Standard lists 25 requests per second. IBANforge accepts 100 requests a minute per IP address, with up to 100 IBANs in one batch call.',
         'You want an Enterprise plan whose card lists a 99.99% uptime SLA.',
       ],
+    },
+    openiban: {
+      meta: {
+        title: 'openiban alternative: moving to a keyed IBAN API',
+        description:
+          'Looking for an openiban alternative? What openiban does well, what its public pages and repository show, with dates, and how the call changes when you move.',
+      },
+      h1: 'An alternative to openiban',
+      lead:
+        'openiban.com is a free, public IBAN validation web service with open-source code. If you are weighing a move to IBANforge, here is what each one does, what openiban’s public pages and repository show, and how the call changes.',
+      summary: 'A free public service, open-source code, bank data for seven countries, a GET call.',
+      strengths: [
+        'A free, public service: its page calls it a free and public IBAN validation and calculation web service, and its examples call it with no key.',
+        'Open-source code: its page links the goiban-service source for a copy you host yourself, and the repository carries the MIT licence.',
+        'A short, documented answer: valid, messages, iban, bankData and checkResults, with an optional bank-code check and BIC lookup that its page marks “not guaranteed”.',
+        'Bank-code validation and BIC lookup for Belgium, Germany, the Netherlands, Luxembourg, Switzerland, Austria and Liechtenstein, the countries its page lists.',
+        'A statement of what its check means: valid means the IBAN is technically correct for its country, and even a technically valid IBAN may still carry a crafted bank code or account number.',
+        'No personal data stored and no request logs written, according to its page, which says everything works in memory.',
+        'Calls from a browser: its page says it allows cross-domain access and shows a call written for JavaScript in a page.',
+        'A calculation endpoint, in beta, that builds an IBAN from a country, a bank code and an account number.',
+      ],
+      prices: [
+        'Free: the examples on its page call it with no key.',
+        'Open-source code under the MIT licence, for a copy you host yourself.',
+      ],
+      betterFor: [
+        'You want a free service that a page calls straight from the browser, with no key to look after.',
+        'You host the service yourself: its source is open and can run on your own servers.',
+        'You use its calculation endpoint, in beta, which this page does not cover.',
+      ],
+      note:
+        'IBANforge is not affiliated with openiban or apilayer. “openiban” is the name of their service: this page uses it only to say whose public pages were read.',
+      migration: {
+        statusHeading: 'What its public pages and repository show, as read on {readOn}',
+        status: [
+          'The newest note on openiban.com is “Openiban is back online”, dated 25 July 2019. The latest note about BIC data, “Updated BIC data for DE, LU, NL, BE, CH”, is dated 24 January 2018. The page footer reads © 2019 apilayer.',
+          'Its source repository, apilayer/goiban-service on GitHub, was archived by its owner on 20 June 2024 and is read-only. The last commit dates from 5 August 2019.',
+          'The first line of that repository’s README reads “Openiban is going to be revived, stay tuned!”.',
+          'These are facts about its public pages and repository. They say nothing about how the service performs today.',
+        ],
+        othersHeading: 'Other replacements exist',
+        others: [
+          'Free, compatible replacements exist. One of them is iban.pizza, an open-source server (MIT licence) whose page, read on {readOn}, says it serves the openiban.com routes unchanged, so that an existing client only changes its base URL. Read its page and licence yourself: this page does not rate it, and IBANforge is not affiliated with it.',
+          'If changing the address is all you need, that may be the shortest move. This page covers the other one, a move to IBANforge, where the call itself changes.',
+        ],
+        forWhoHeading: 'When IBANforge is the better choice',
+        forWho: [
+          'You want registers read at the source, with their date in each answer: when a register entry or BIC is resolved, the response reports the available provenance and dates.',
+          'You want a field that says a bank code is not allocated: when the national register is available, an absent code returns not_allocated with authoritative: true, and an unavailable source stays inconclusive.',
+          'You work with Switzerland: SIX clearing data, the link between IID and QR-IID where available, and a check of Swiss QR-bill text.',
+          'You want a key and a quota announced in advance (the prices are above), and a person reading the support mail at support@ibanforge.com.',
+        ],
+        forWhoLinks: ['Sources of the data', 'Security and trust'],
+        heading: 'Moving from openiban to IBANforge',
+        intro:
+          'The move is one call. This page covers the validation call only, GET /validate/IBAN_NUMBER on openiban.com: its list of countries and its calculation endpoint are not covered. IBANforge accepts spaces in an IBAN and normalizes it.',
+        requestHeading: 'The call',
+        requestHead: ['', 'openiban.com', 'IBANforge'],
+        requestRows: [
+          ['Method and address', 'GET https://openiban.com/validate/IBAN_NUMBER', 'POST https://api.ibanforge.com/v1/iban/validate'],
+          ['Where the IBAN goes', 'In the path of the address.', 'In the JSON body, in a field named iban.'],
+          [
+            'Options',
+            'getBIC=true and validateBankCode=true, as its page documents them (“not guaranteed”).',
+            'None to switch on: the bank-code verdict and the BIC lookup come with the answer, and say when they could not be made.',
+          ],
+          [
+            'Key',
+            'None in the examples on its page.',
+            'A key in the Authorization header, kept on your server. The keyless trial and the free key are in the price block above.',
+          ],
+          [
+            'Invalid IBAN',
+            'valid: false, with the reason in messages.',
+            'A normal answer with valid: false, an error code and an error_detail sentence. Other statuses are about the request itself.',
+          ],
+        ],
+        fieldsHeading: 'Where each field of the answer goes',
+        fieldsHead: ['openiban field', 'IBANforge field', 'Note'],
+        fieldsRows: [
+          ['valid', 'valid', 'The IBAN itself: structure, length and checksum. The bank code is in bank_code_check.'],
+          ['messages', 'error, error_detail', 'Only on an invalid IBAN. A valid answer has no list of messages: read bank_code_check.'],
+          ['iban', 'iban', 'The IBAN as normalized. formatted gives it in groups of four.'],
+          ['bankData.bankCode', 'bban.bank_code and bank_code_check.value', 'The bank code taken from the BBAN.'],
+          ['bankData.name', 'bic.bank_name and bank_code_check.institution.name', 'The institution block is there where a register names the holder.'],
+          ['bankData.zip', 'bank_code_check.institution.post_code', 'null where the register publishes no postal code. Not the bic.address block, which comes from GLEIF.'],
+          ['bankData.city', 'bank_code_check.institution.town', 'bic.city is the city of the BIC entry.'],
+          ['bankData.bic', 'bic.code', 'bic.source, bic.as_of, bic.basis and bic.authoritative say where the BIC comes from.'],
+          [
+            'checkResults.bankCode (true or false)',
+            'bank_code_check.status, reason and authoritative; checks.bank_code',
+            'A yes or no becomes a verdict with its basis. Only not_allocated with authoritative: true says a code does not exist: read the three fields together.',
+          ],
+        ],
+        fieldsLinks: ['How to read a validation answer', 'How to read a Dutch answer'],
+        differencesHeading: 'What changes besides the call',
+        differences: [
+          'The key stays on your server. The API answers browsers only for the origins on its own list, so a browser on another site cannot read its answers: call it from your backend and keep the key there. openiban’s page, by contrast, says it allows cross-domain access.',
+          'The IBAN travels in the body of a POST, not in the address of a GET.',
+          'The answer says how far to trust it: status, reason, authoritative and as_of tell a verdict of a national register from a lookup in a composite map. openiban’s checkResults.bankCode is a true or false.',
+        ],
+        snippetsHeading: 'The same call, before and after',
+        beforeLabel: 'Before: openiban.com',
+        afterLabel: 'After: IBANforge',
+        snippetsNote:
+          'Replace YOUR_API_KEY with your key and run the call from your server. To see a real answer first, open https://api.ibanforge.com/v1/demo/DE: it validates an example IBAN on the spot, with no key and no quota.',
+        coverageHeading: 'What the free and paid tiers cover',
+        coverageIntro: 'The same figures as the price block above and the pricing page:',
+      },
     },
   },
 };

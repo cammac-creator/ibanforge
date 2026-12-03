@@ -21,6 +21,8 @@
  * the German and Swiss registers, {readOn} the day the providers' pages were read.
  */
 
+import type { VendorSlug } from './vendors';
+
 export type AlternativesLocale = 'en' | 'fr' | 'de';
 
 export interface VendorCopy {
@@ -35,12 +37,57 @@ export interface VendorCopy {
   summary: string;
   strengths: string[];
   prices: string[];
-  /** The same need priced at both, labelled a calculation. */
-  calculation: string;
+  /**
+   * The same need priced at both, labelled a calculation. Absent when the other
+   * service is free: there is no amount to set against ours, and none is invented.
+   */
+  calculation?: string;
   /** When this provider is the better choice. */
   betterFor: string[];
   /** Any other fact worth a reader's time (a sister site, a limit of scope). */
   note?: string;
+  /** A page that also helps a reader leave the other service (openiban only). */
+  migration?: MigrationCopy;
+}
+
+/**
+ * The migration block of a provider whose API a reader may replace call for call.
+ * No code lives here: the snippets are in `migration-snippets.ts`, in no language,
+ * because the copy goes through the `{name}` placeholders and code has braces.
+ * No `{` in any string of this block (`page-data.test.ts` refuses an unfilled one).
+ */
+export interface MigrationCopy {
+  /** Dated facts about the service and its source, as read (each one is linked below). */
+  statusHeading: string;
+  status: string[];
+  /** Other replacements that exist, said plainly. */
+  othersHeading: string;
+  others: string[];
+  /** When IBANforge is the right choice instead. */
+  forWhoHeading: string;
+  forWho: string[];
+  /** The labels of the two links under that list: the sources page, the trust page. */
+  forWhoLinks: [string, string];
+  /** The move itself. */
+  heading: string;
+  intro: string;
+  requestHeading: string;
+  requestHead: [string, string, string];
+  requestRows: Array<[string, string, string]>;
+  fieldsHeading: string;
+  fieldsHead: [string, string, string];
+  fieldsRows: Array<[string, string, string]>;
+  /** The labels of the two links under that table: how to read a validation, the Dutch page. */
+  fieldsLinks: [string, string];
+  /** What openiban's call does that IBANforge's does not, and the reverse. */
+  differencesHeading: string;
+  differences: string[];
+  snippetsHeading: string;
+  beforeLabel: string;
+  afterLabel: string;
+  snippetsNote: string;
+  coverageHeading: string;
+  coverageIntro: string;
 }
 
 export interface OursCopy {
@@ -92,5 +139,5 @@ export interface AlternativesCopy {
   };
   /** The link the /compare page shows towards these pages. */
   fromCompare: { heading: string; body: string };
-  vendors: Record<'ibanapi' | 'iban-com' | 'abstractapi', VendorCopy>;
+  vendors: Record<VendorSlug, VendorCopy>;
 }
