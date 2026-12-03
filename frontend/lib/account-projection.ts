@@ -120,27 +120,37 @@ export function projectQuota(input: ProjectionInput): Projection | null {
 }
 
 /**
- * La remise à zéro dite après un refus ne vaut sans condition que pour une clé
- * dont on SAIT qu'elle n'a aucun abonnement (formule `free` ou `custom`, mois
- * civil). Un abonnement (`pro`, `editor`), une formule inconnue ou une clé
- * collée dont la formule n'est pas servie : la remise à zéro est conditionnelle,
- * parce qu'une résiliation programmée n'est pas visible (01.12.2026).
+ * Sous quelle condition la remise à zéro est dite après un refus :
+ *  - `subscription` : un abonnement (`pro`, `editor`, ou période ancrée sur lui) ;
+ *    la phrase vérifiée le 01.12.2026 (« si l'abonnement court encore à cette date »),
+ *    parce qu'une résiliation programmée pour la fin de la période n'est pas visible ;
+ *  - `unknown` : formule non servie (clé collée) ou inconnue du site, sans base
+ *    d'abonnement : on ne peut pas exclure un abonnement, tournure neutre ;
+ *  - `none` : formule connue sans abonnement (`free`, `custom`, avec ou sans pack).
+ *    `custom` est « allocation relevée SANS abonnement vivant » (`planOf`) : un
+ *    abonné encore au mois civil est `pro` ou `editor`, jamais `custom`.
  */
-export function resetIsConditional(planParts: readonly string[] | null, basis: 'subscription' | 'calendar' | null): boolean {
-  if (basis === 'subscription') return true;
-  if (!planParts || planParts.length === 0) return true;
-  return planParts.some((part) => part !== 'free' && part !== 'custom' && part !== 'pack');
+export type ResetCondition = 'none' | 'subscription' | 'unknown';
+
+export function resetCondition(
+  planParts: readonly string[] | null,
+  basis: 'subscription' | 'calendar' | null,
+): ResetCondition {
+  if (basis === 'subscription') return 'subscription';
+  if (planParts && planParts.some((part) => part === 'pro' || part === 'editor')) return 'subscription';
+  if (!planParts || planParts.length === 0) return 'unknown';
+  return planParts.every((part) => part === 'free' || part === 'custom' || part === 'pack') ? 'none' : 'unknown';
 }
 
 /**
  * La prévision d'une fiche, avec ce que la fiche sait déjà : l'allocation
  * mensuelle (jamais « à vie »), les crédits, le début et la fin de période.
- * `conditional` dit si la remise à zéro doit s'écrire sous condition.
+ * `condition` dit sous quelle condition la remise à zéro s'écrit (`resetCondition`).
  */
 export function projectSheet(
   sheet: KeySheet,
   now: number,
-): (Projection & { conditional: boolean }) | null {
+): (Projection & { condition: ResetCondition }) | null {
   const allowance = sheet.allowance;
   if (!allowance || allowance.lifetime) return null;
   const projection = projectQuota({
@@ -153,5 +163,5 @@ export function projectSheet(
     now,
   });
   if (!projection) return null;
-  return { ...projection, conditional: resetIsConditional(sheet.plan?.parts ?? null, sheet.resetsBasis) };
+  return { ...projection, condition: resetCondition(sheet.plan?.parts ?? null, sheet.resetsBasis) };
 }

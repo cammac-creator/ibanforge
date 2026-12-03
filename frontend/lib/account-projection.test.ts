@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { projectQuota, projectSheet, resetIsConditional, type ProjectionInput } from './account-projection';
-import { sheetFromOverviewKey } from './account-overview';
+import { projectQuota, projectSheet, resetCondition, type ProjectionInput } from './account-projection';
+import { sheetFromOverviewKey, sheetFromReport, type KeyReportPayload } from './account-overview';
 
 /** Fixtures inventées (dépôt public) : aucune clé, aucun client, aucun chiffre réel. */
-const D = 86_400_000;
 const utc = (y: number, m: number, d: number, h = 0) => Date.UTC(y, m - 1, d, h);
 const iso = (ms: number) => new Date(ms).toISOString();
 
@@ -176,24 +175,27 @@ describe('projectQuota : ce qui arrive ensuite', () => {
   });
 });
 
-describe('resetIsConditional : jamais de remise à zéro sans condition quand un abonnement peut finir', () => {
-  it('abonnement, ancré ou encore au mois civil : conditionnelle', () => {
-    expect(resetIsConditional(['pro'], 'subscription')).toBe(true);
-    expect(resetIsConditional(['pro'], 'calendar')).toBe(true);
-    expect(resetIsConditional(['editor', 'pack'], 'calendar')).toBe(true);
+describe('resetCondition : jamais de remise à zéro sans condition quand un abonnement peut finir', () => {
+  it('abonnement, ancré ou encore au mois civil : phrase de l\'abonnement', () => {
+    expect(resetCondition(['pro'], 'subscription')).toBe('subscription');
+    expect(resetCondition(['pro'], 'calendar')).toBe('subscription');
+    expect(resetCondition(['editor', 'pack'], 'calendar')).toBe('subscription');
     // Un pack ne change rien à une clé abonnée.
-    expect(resetIsConditional(['pro', 'pack'], 'subscription')).toBe(true);
+    expect(resetCondition(['pro', 'pack'], 'subscription')).toBe('subscription');
+    // Une clé collée dont la période est ancrée sur l'abonnement le dit, sans formule.
+    expect(resetCondition(null, 'subscription')).toBe('subscription');
   });
 
-  it('formule inconnue ou clé collée sans formule : conditionnelle aussi', () => {
-    expect(resetIsConditional(null, 'calendar')).toBe(true);
-    expect(resetIsConditional([], 'calendar')).toBe(true);
+  it('formule inconnue ou clé collée sans formule : tournure neutre', () => {
+    expect(resetCondition(null, 'calendar')).toBe('unknown');
+    expect(resetCondition([], 'calendar')).toBe('unknown');
+    expect(resetCondition(['inconnue'], 'calendar')).toBe('unknown');
   });
 
-  it('clé gratuite ou sur mesure, mois civil : sans condition', () => {
-    expect(resetIsConditional(['free'], 'calendar')).toBe(false);
-    expect(resetIsConditional(['free', 'pack'], 'calendar')).toBe(false);
-    expect(resetIsConditional(['custom'], 'calendar')).toBe(false);
+  it('clé gratuite ou sur mesure, mois civil : sans condition (custom n\'est jamais un abonné vivant)', () => {
+    expect(resetCondition(['free'], 'calendar')).toBe('none');
+    expect(resetCondition(['free', 'pack'], 'calendar')).toBe('none');
+    expect(resetCondition(['custom'], 'calendar')).toBe('none');
   });
 });
 
@@ -225,7 +227,7 @@ describe('projectSheet : depuis la fiche de la vue d\'ensemble', () => {
       kind: 'reach',
       perDay: 10,
       then: 'refused',
-      conditional: false,
+      condition: 'none',
     });
   });
 
@@ -234,7 +236,7 @@ describe('projectSheet : depuis la fiche de la vue d\'ensemble', () => {
       key({ plan: 'pro', allowance: { basis: 'monthly', limit: 10_000, used: 5000, remaining: 5000 } }),
       '2026-12',
     );
-    expect(pro && projectSheet(pro, now)).toMatchObject({ kind: 'reach', then: 'refused', conditional: true });
+    expect(pro && projectSheet(pro, now)).toMatchObject({ kind: 'reach', then: 'refused', condition: 'subscription' });
     const mixed = sheetFromOverviewKey(
       key({
         plan: 'pro+pack',
@@ -259,5 +261,29 @@ describe('projectSheet : depuis la fiche de la vue d\'ensemble', () => {
     expect(life && projectSheet(life, now)).toBeNull();
     const old = sheetFromOverviewKey(key({ period_start: undefined }), '2026-12');
     expect(old && projectSheet(old, now)).toBeNull();
+  });
+
+  it('clé collée : la formule n\'est pas servie, la condition est neutre ; ancrée, celle de l\'abonnement', () => {
+    const payload = (over: Record<string, unknown>) =>
+      ({
+        key_prefix: 'ifk_bbbb2222',
+        usage: {
+          used: 100,
+          limit: 200,
+          remaining: 100,
+          month: '2026-12',
+          basis: 'monthly',
+          period_start: iso(utc(2026, 12, 1)),
+          resets_at: iso(utc(2027, 1, 1)),
+          resets_on: '2027-01-01',
+          period_basis: 'calendar',
+          ...over,
+        },
+        report: {},
+      }) as unknown as KeyReportPayload;
+    const calendar = sheetFromReport(payload({}));
+    expect(calendar && projectSheet(calendar, now)).toMatchObject({ kind: 'reach', condition: 'unknown' });
+    const anchored = sheetFromReport(payload({ period_basis: 'subscription', renewal_day: 1 }));
+    expect(anchored && projectSheet(anchored, now)).toMatchObject({ kind: 'reach', condition: 'subscription' });
   });
 });

@@ -642,10 +642,14 @@ function KeySheetCard({ sheet, locale, children }: { sheet: KeySheet; locale: st
                     : t("projectionWhenDate", { date: projection.reach.iso });
                   if (projection.then === "credits") return t("projectionReachCredits", { when });
                   const date = sheet.resetsOn ?? formatUtcStamp(sheet.resetsAt) ?? "";
-                  return t(projection.conditional ? "projectionReachRefusedConditional" : "projectionReachRefused", {
-                    when,
-                    date,
-                  });
+                  return t(
+                    projection.condition === "subscription"
+                      ? "projectionReachRefusedSubscription"
+                      : projection.condition === "unknown"
+                        ? "projectionReachRefusedUnknown"
+                        : "projectionReachRefused",
+                    { when, date },
+                  );
                 })()}
                 {projection.then === "refused" && sheet.topup ? ` ${t("projectionRecharge")}` : ""}
               </p>
