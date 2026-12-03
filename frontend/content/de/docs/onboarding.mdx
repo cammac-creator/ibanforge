@@ -140,6 +140,8 @@ Ein Batch nimmt bis zu 100 IBANs an und verbraucht **eine Kontingenteinheit pro 
 
 Die Antwort enthält `results`, `count` und `valid_count`. Prüfen Sie den HTTP-Status, die Anzahl der Ergebnisse und die Übereinstimmung jeder normalisierten IBAN mit der Eingabe am gleichen Index. Bewahren Sie Originaldaten und Vorschläge in getrennten Feldern auf; ein Dienstausfall darf keine als freigegeben behandelte Datei erzeugen. Referenz: [Batch-Validierung](/de/docs/iban-batch).
 
+Ratenlimit: Mehr als 100 Anfragen in einer Minute von derselben IP-Adresse erhalten ein `429`, mit jedem Schlüssel, auch einem bezahlten; warten Sie `Retry-After` ab. `POST /v1/iban/batch` validiert bis zu 100 IBANs in einem Aufruf, nutzen Sie ihn statt 100 Einzelaufrufen. Details: [Fehler](/de/docs/errors).
+
 ## 5. Bei Bedarf denselben Schlüssel beanspruchen
 
 Nach mindestens einer Validierung mit diesem Schlüssel nimmt `POST /v1/keys/claim` Ihre E-Mail-Adresse im JSON-Inhalt entgegen, mit dem Schlüssel im `Authorization`-Header. Ohne Code kündigt eine Antwort mit `202` und `status: "code_sent"` den Codeversand an. Wiederholen Sie die Anfrage innerhalb von 15 Minuten mit demselben Schlüssel, derselben Adresse und dem erhaltenen Code. `200` mit `claimed: true` bestätigt die Beanspruchung; der Schlüssel bleibt unverändert.

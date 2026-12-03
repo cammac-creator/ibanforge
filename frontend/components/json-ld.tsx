@@ -40,6 +40,8 @@
  */
 
 import catalogue from "@/data/onboarding.json";
+import { CREDIT_PACKS, PRO_PAYMENT_LINK } from "@/lib/credit-packs";
+import { PRO_MONTHLY_PRICE, PRO_MONTHLY_UNITS } from "@/lib/pricing-estimate";
 
 const FREE_KEY = `a free API key (${catalogue.claimedMonthly} requests a month once claimed with an e-mail, ${catalogue.anonymousMonthly} a month before that, with no e-mail)`;
 
@@ -100,6 +102,24 @@ const SOFTWARE_APPLICATION = {
     },
     {
       '@type': 'Offer',
+      name: 'Pro subscription',
+      description: `Flat monthly plan: ${PRO_MONTHLY_UNITS} requests a month, every endpoint, card checkout`,
+      url: PRO_PAYMENT_LINK,
+      price: String(PRO_MONTHLY_PRICE),
+      priceCurrency: 'USD',
+      eligibleQuantity: { '@type': 'QuantitativeValue', value: PRO_MONTHLY_UNITS, unitText: 'requests/month' },
+    },
+    ...CREDIT_PACKS.map((pack) => ({
+      '@type': 'Offer',
+      name: `Prepaid credit pack (${pack.credits} credits)`,
+      description: `${pack.credits} prepaid credits, card checkout`,
+      url: pack.url,
+      price: String(pack.price),
+      priceCurrency: 'USD',
+      eligibleQuantity: { '@type': 'QuantitativeValue', value: pack.credits, unitText: 'credits' },
+    })),
+    {
+      '@type': 'Offer',
       name: 'Free API key',
       description: `${catalogue.claimedMonthly} requests a month once the key is claimed with an e-mail, ${catalogue.anonymousMonthly} a month before that, with no e-mail`,
       price: '0',
@@ -145,6 +165,8 @@ const ORGANIZATION = {
 // No HowTo since 2026-09-05: Google dropped that rich result in 2023, the
 // block was 1 KB of dead weight on every page.
 const SCHEMAS = [SOFTWARE_APPLICATION, ORGANIZATION];
+
+export const JSON_LD_SCHEMAS = SCHEMAS;
 
 export function JsonLd() {
   return (

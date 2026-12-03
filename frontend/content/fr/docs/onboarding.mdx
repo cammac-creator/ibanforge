@@ -140,6 +140,8 @@ Un lot accepte jusqu’à 100 IBAN et consomme **une unité de quota par IBAN**.
 
 La réponse fournit `results`, `count` et `valid_count`. Vérifiez le statut HTTP, le nombre de résultats et la correspondance de chaque IBAN normalisé avec l’entrée au même index. Conservez les données d’origine et les propositions dans des champs séparés ; une erreur de service ne doit pas produire un fichier considéré comme approuvé. Référence : [validation par lot](/fr/docs/iban-batch).
 
+Limite de débit : plus de 100 requêtes en une minute depuis la même adresse IP reçoivent un `429`, quelle que soit la clé, payante comprise ; attendez `Retry-After`. `POST /v1/iban/batch` valide jusqu’à 100 IBAN en un seul appel : préférez-le à 100 appels isolés. Détails : [erreurs](/fr/docs/errors).
+
 ## 5. Réclamer la même clé si vous le souhaitez
 
 Après au moins une validation avec cette clé, `POST /v1/keys/claim` accepte votre adresse dans un corps JSON, avec la clé dans l’en-tête `Authorization`. Sans code, la réponse `202` et `status: "code_sent"` annoncent l’envoi d’un code. Répétez cette demande avec la même clé, la même adresse et le code reçu dans les 15 minutes. Une réponse `200` avec `claimed: true` confirme la réclamation ; la clé ne change pas.

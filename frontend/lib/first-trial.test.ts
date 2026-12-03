@@ -23,7 +23,8 @@ describe('les deux lignes du premier essai réussi', () => {
   });
 
   it('le paquet d entrée est celui que la page des tarifs vend', () => {
-    const pricing = readFileSync(join(import.meta.dirname, '..', 'app', '[locale]', 'pricing', 'page.tsx'), 'utf8');
+    // La liste des packs vit dans lib/credit-packs.ts, que la page des tarifs importe.
+    const pricing = readFileSync(join(import.meta.dirname, 'credit-packs.ts'), 'utf8');
     expect(pricing).toMatch(new RegExp(`bundle: "1k", price: ${PACK_ENTRY_PRICE},`));
   });
 
