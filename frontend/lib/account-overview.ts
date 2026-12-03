@@ -225,6 +225,8 @@ export interface KeySheet {
   alerts: Array<{ kind: AlertKind; sentAt: string | null }> | null;
   /** Quand le compteur repart à zéro (ISO UTC), pour une clé mensuelle ; null sinon. */
   resetsAt: string | null;
+  /** Depuis quand ce compteur compte (ISO UTC), pour une clé mensuelle ; null sinon. Sert au rythme moyen de la période (`account-projection.ts`). */
+  periodStart: string | null;
   /**
    * Le JOUR de cette remise à zéro, « AAAA-MM-JJ » : le jour de Zurich pour un
    * abonnement (la remise à zéro tombe à minuit de Zurich, la veille en UTC), le
@@ -346,6 +348,7 @@ interface SheetInput {
   lastCall: { at: unknown } | null;
   alerts: unknown;
   resetsAt?: unknown;
+  periodStart?: unknown;
   resetsOn?: unknown;
   renewalDay?: unknown;
   resetsBasis?: unknown;
@@ -414,6 +417,7 @@ function buildSheet(input: SheetInput): KeySheet | null {
     lastCall: input.lastCall ? { at: text(input.lastCall.at) } : null,
     alerts: readAlerts(input.alerts),
     resetsAt: text(input.resetsAt) && formatUtcStamp(text(input.resetsAt)) ? text(input.resetsAt) : null,
+    periodStart: text(input.periodStart) && formatUtcStamp(text(input.periodStart)) ? text(input.periodStart) : null,
     resetsOn: readDay(input.resetsOn),
     renewalDay: readRenewalDay(input.renewalDay, readDay(input.resetsOn)),
     resetsBasis:
@@ -456,6 +460,7 @@ export function sheetFromOverviewKey(raw: unknown, month: unknown): KeySheet | n
     lastCall: { at: key.last_call_at },
     alerts: key.alerts,
     resetsAt: key.resets_at,
+    periodStart: key.period_start,
     resetsOn: key.resets_on,
     renewalDay: key.renewal_day,
     resetsBasis: key.resets_basis,
@@ -496,6 +501,7 @@ export function sheetFromReport(payload: KeyReportPayload): KeySheet | null {
     // mais pas régler ses alertes : une clé qui a fuité ne doit pas pouvoir
     // diriger du courrier vers une adresse.
     resetsAt: usage.basis === 'lifetime' || credit ? null : (usage.resets_at ?? null),
+    periodStart: usage.basis === 'lifetime' || credit ? null : (usage.period_start ?? null),
     resetsOn: usage.basis === 'lifetime' || credit ? null : (usage.resets_on ?? null),
     renewalDay: usage.basis === 'lifetime' || credit ? null : (usage.renewal_day ?? null),
     resetsBasis: usage.basis === 'lifetime' || credit ? null : (usage.period_basis ?? null),
