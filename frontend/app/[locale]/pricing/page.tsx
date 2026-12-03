@@ -13,6 +13,7 @@ import { localePath } from "@/lib/locale-path"
 import { formatGrouped } from "@/lib/format-grouped"
 import { formatUsd } from "@/lib/format-usd"
 import { endpointCost } from "@/lib/pricing-estimate"
+import { CREDIT_PACKS, PRO_PAYMENT_LINK } from "@/lib/credit-packs"
 
 // Title and description come from the catalogue since 2026-09-05 (evening
 // check): French and German searchers used to read an English snippet for a
@@ -31,19 +32,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 const ENDPOINT_COUNT = 5
 
-// Live Stripe Payment Links for the prepaid credit packs (card checkout).
-// Des nombres, pas du texte : la page les écrit dans sa langue (« 1,000 »
-// crédits pour « $4 » en anglais, « 1 000 » pour « 4 $ » en français et en allemand).
-const CREDIT_PACKS = [
-  { bundle: "1k", price: 4, credits: 1_000, url: "https://buy.stripe.com/bJe3coeZb31P6CsamK8so05" },
-  { bundle: "5k", price: 20, credits: 5_000, url: "https://buy.stripe.com/aFafZa6sF45TaSI9iG8so01" },
-  { bundle: "25k", price: 80, credits: 25_000, url: "https://buy.stripe.com/14A7sE9ERbyld0QcuS8so02" },
-] as const
-
-// Pro subscription (02/09/2026): the flat monthly tier, a public Payment Link
-// whose metadata.plan = 'pro' is what the API webhook keys on. Price and
-// allowance are restated in src/lib/payment-links.ts and src/lib/api-keys.ts.
-const PRO_PAYMENT_LINK = "https://buy.stripe.com/aFacMYaIVeKx1i87ay8so04"
+// Pro subscription (02/09/2026): the flat monthly tier. Its public Payment Link
+// (metadata.plan = 'pro', what the API webhook keys on) lives in
+// lib/credit-packs.ts. Price and allowance are restated in
+// src/lib/payment-links.ts and src/lib/api-keys.ts.
 
 // Stripe customer portal (16/09/2026): the Pro subscriber manages their card,
 // invoices and cancellation there. Depuis le lot B2 (25.09.2026), la résiliation

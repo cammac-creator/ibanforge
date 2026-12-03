@@ -140,6 +140,8 @@ A batch accepts up to 100 IBANs and consumes **one allowance unit per IBAN**. St
 
 The response includes `results`, `count` and `valid_count`. Check the HTTP status, result count and each normalized IBAN against the input at the same index. Keep original data and proposals in separate fields; a service failure must not produce a file treated as approved. Reference: [batch validation](/docs/iban-batch).
 
+Rate limit: more than 100 requests in one minute from the same IP address get a `429`, whatever the key, a paid one included; wait for `Retry-After`. `POST /v1/iban/batch` validates up to 100 IBANs in one call, so use it rather than 100 single calls. Details: [errors](/docs/errors).
+
 ## 5. Claim the same key if needed
 
 After at least one validation with this key, `POST /v1/keys/claim` accepts your email address in a JSON body, with the key in the `Authorization` header. Without a code, a `202` response with `status: "code_sent"` announces that a code was sent. Repeat the request with the same key, the same address and the received code within 15 minutes. A `200` response with `claimed: true` confirms the claim; the key stays the same.
