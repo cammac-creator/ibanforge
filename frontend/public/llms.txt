@@ -165,7 +165,7 @@ Zero to first payment in 3 steps (wallet with budget → USDC on Base → one $4
 - IBAN format by country (89 countries: length, layout, official example, register checked): https://ibanforge.com/iban?src=llms
 - German IBAN API, the Bundesbank register, bank and BIC, Verification of Payee and a comparison (in German): https://ibanforge.com/de/iban-api-deutschland?src=llms
 - German Bankleitzahlen: https://ibanforge.com/de/blz?src=llms · Swiss IID: https://ibanforge.com/iid?src=llms · Austrian bank codes: https://ibanforge.com/de/at?src=llms · Belgian bank codes: https://ibanforge.com/be?src=llms
-- Code to copy, bank name and BIC from an IBAN in Node.js (ten lines, with the real answer): https://ibanforge.com/blog/2026-12-03-iban-bank-name-bic-nodejs?src=llms · Python, PHP, Java and .NET: https://ibanforge.com/docs/recipes?src=llms
+- Code to copy, bank name and BIC from an IBAN in Node.js (ten lines, with the real answer): https://ibanforge.com/blog/2026-12-03-iban-bank-name-bic-nodejs?src=llms · the same in Python: https://ibanforge.com/blog/2026-12-03-iban-bank-name-bic-python?src=llms · in PHP: https://ibanforge.com/blog/2026-12-03-iban-bank-name-bic-php?src=llms · SDKs, Java and .NET: https://ibanforge.com/docs/recipes?src=llms
 - Moving from openiban, field by field: https://ibanforge.com/alternatives/openiban?src=llms
 - Free tools, no key: test IBANs https://ibanforge.com/tools/test-iban?src=llms · Swiss QR-bill check https://ibanforge.com/tools/qr-bill?src=llms
 - Creditor-file audit: IBAN, bank, BIC, SEPA reach and address conformity per row (CSV/XLSX, free preview): https://ibanforge.com/audit?src=llms

@@ -1,0 +1,73 @@
+---
+title: "Get the bank name and BIC from an IBAN in PHP"
+description: "A checksum says whether an IBAN is well formed, not which bank holds it. A short PHP script that returns the bank, its BIC and the register behind the answer."
+date: "2026-12-03"
+---
+
+Checking an IBAN in PHP usually starts with a checksum library. That settles whether the number is well formed. It does not say which bank holds it, and that second question is the one a payment form or a supplier import needs answered.
+
+## What a checksum tells you, and what it cannot
+
+The mod-97 checksum and the country layout can be checked on your machine, with no network call. Do it in every form: it catches typing errors at no cost.
+
+A checksum proves that an IBAN is well formed. It does not say which bank holds the code, what its BIC is, or whether that bank code is allocated at all. Those answers come from bank registers, which change over time. Some libraries bundle bank tables for a few countries; check the date of the copy they ship.
+
+## A short script for the bank and the BIC
+
+Create a key once. It needs no e-mail and no card, and the answer states the allowance of the key; [API keys](/docs/api-keys) explains how a mailed code raises it.
+
+```bash
+curl -X POST https://api.ibanforge.com/v1/keys/generate
+export IBANFORGE_API_KEY="ifk_..."
+```
+
+With PHP 8 and its curl extension, save this as `bank.php` and run `php bank.php`. No Composer package is needed.
+
+```php
+<?php
+$request = curl_init("https://api.ibanforge.com/v1/iban/validate");
+curl_setopt_array($request, [
+    CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => json_encode(["iban" => "DE89370400440532013000"]),
+    CURLOPT_HTTPHEADER => [
+        "Content-Type: application/json",
+        "Authorization: Bearer " . getenv("IBANFORGE_API_KEY"),
+    ],
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_TIMEOUT => 15,
+]);
+$body = curl_exec($request);
+$status = curl_getinfo($request, CURLINFO_HTTP_CODE);
+if ($body === false || $status !== 200) {
+    throw new RuntimeException("HTTP $status");
+}
+$result = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+$bic = $result["bic"] ?? [];
+echo json_encode($result["valid"]), " ", $bic["bank_name"] ?? "null", " ", $bic["code"] ?? "null", "\n";
+echo $bic["source"] ?? "null", " ", $bic["as_of"] ?? "null", " ", $result["bank_code_check"]["status"] ?? "null", "\n";
+```
+
+For the documentation example of Germany, the API answered this on 3 December 2026:
+
+```text
+true Commerzbank COBADEFFXXX
+Deutsche Bundesbank Bankleitzahlendatei 2026-12 verified
+```
+
+You can read the same answer without a key or any code: open [api.ibanforge.com/v1/demo/DE](https://api.ibanforge.com/v1/demo/DE) in a browser, and replace `DE` with another country code.
+
+## Three fields to read before you trust the answer
+
+- `valid` covers structure and checksum only. A valid IBAN can still point at a bank code nobody holds.
+- `bank_code_check.status` and `bank_code_check.authoritative` say whether the national register itself answered. With `authoritative: true`, a code the register does not hold comes back `not_allocated`. With `authoritative: false`, the answer comes from a partial register or a composite map and cannot rule a code out.
+- `bic.source` and `bic.as_of` name the register behind the bank name and the BIC, and its date when the source carries one. Keep them with the result.
+
+An HTTP 402, 429 or 5xx is not `valid: false`. The script throws on any status other than 200: let it stop instead of recording a verdict.
+
+## What this call does not do
+
+It does not check who holds the account, and it does not prove that the account exists or is open. Only the payee's bank can answer that, through Verification of Payee or an equivalent service.
+
+## The same call in other languages
+
+The [Node.js version](/blog/2026-12-03-iban-bank-name-bic-nodejs) uses native `fetch`. [Recipes](/docs/recipes) covers the SDKs, Java and .NET, and [the validation reference](/docs/iban-validate) describes the answer.

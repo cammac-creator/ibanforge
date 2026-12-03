@@ -1,0 +1,69 @@
+---
+title: "Bankname und BIC zu einer IBAN in Python ermitteln"
+description: "Eine Prüfsumme sagt, ob eine IBAN formal stimmt, nicht welche Bank dahintersteht. Ein kurzes Python-Skript liefert Bank, BIC und das Register hinter der Antwort."
+date: "2026-12-03"
+---
+
+Die Prüfung einer IBAN in Python beginnt meist mit einer Prüfbibliothek. Sie klärt, ob die Nummer formal stimmt. Sie sagt nicht, welche Bank dahintersteht, und genau diese zweite Frage muss ein Zahlungsformular oder ein Lieferantenimport beantworten.
+
+## Was eine Prüfsumme sagt und was sie nicht sagen kann
+
+Die Mod-97-Prüfsumme und das Länderformat lassen sich auf Ihrem Rechner prüfen, ohne Netzwerkaufruf. Tun Sie das in jedem Formular: Es fängt Tippfehler ab, ohne etwas zu kosten.
+
+Eine Prüfsumme belegt, dass eine IBAN formal stimmt. Sie sagt nicht, welche Bank den Code führt, wie ihr BIC lautet oder ob diese Bankleitzahl überhaupt vergeben ist. Diese Antworten stammen aus Bankregistern, die sich laufend ändern. Manche Bibliotheken bringen Banktabellen für einige Länder mit; prüfen Sie das Datum der mitgelieferten Kopie.
+
+## Ein kurzes Skript für Bank und BIC
+
+Erstellen Sie einmal einen Schlüssel. Er verlangt weder E-Mail noch Karte, und die Antwort nennt das Kontingent des Schlüssels; [API-Schlüssel](/de/docs/api-keys) erklärt, wie ein per E-Mail zugesandter Code es erhöht.
+
+```bash
+curl -X POST https://api.ibanforge.com/v1/keys/generate
+export IBANFORGE_API_KEY="ifk_..."
+```
+
+Mit Python 3.9 oder neuer speichern Sie dies als `bank.py` und starten `python bank.py`. Die Standardbibliothek genügt; kein Paket ist zu installieren.
+
+```python
+import json
+import os
+import urllib.request
+
+request = urllib.request.Request(
+    "https://api.ibanforge.com/v1/iban/validate",
+    data=json.dumps({"iban": "DE89370400440532013000"}).encode(),
+    headers={
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {os.environ['IBANFORGE_API_KEY']}",
+    },
+)
+with urllib.request.urlopen(request, timeout=15) as response:
+    result = json.load(response)
+bic = result.get("bic") or {}
+print(result["valid"], bic.get("bank_name"), bic.get("code"))
+print(bic.get("source"), bic.get("as_of"), (result.get("bank_code_check") or {}).get("status"))
+```
+
+Für das Dokumentationsbeispiel Deutschlands antwortete die API am 3. Dezember 2026:
+
+```text
+True Commerzbank COBADEFFXXX
+Deutsche Bundesbank Bankleitzahlendatei 2026-12 verified
+```
+
+Dieselbe Antwort lässt sich ohne Schlüssel und ohne Code lesen: Öffnen Sie [api.ibanforge.com/v1/demo/DE](https://api.ibanforge.com/v1/demo/DE) im Browser und ersetzen Sie `DE` durch einen anderen Ländercode.
+
+## Drei Felder, die Sie lesen sollten, bevor Sie der Antwort vertrauen
+
+- `valid` deckt nur Struktur und Prüfsumme ab. Eine gültige IBAN kann trotzdem auf eine Bankleitzahl zeigen, die niemand führt.
+- `bank_code_check.status` und `bank_code_check.authoritative` sagen, ob das nationale Register selbst geantwortet hat. Bei `authoritative: true` kommt ein Code, den das Register nicht führt, als `not_allocated` zurück. Bei `authoritative: false` stammt die Antwort aus einem Teilregister oder einer zusammengesetzten Tabelle und kann einen Code nicht ausschließen.
+- `bic.source` und `bic.as_of` nennen das Register hinter Bankname und BIC sowie dessen Datum, wenn die Quelle eines trägt. Bewahren Sie beide mit dem Ergebnis auf.
+
+Ein HTTP 402, 429 oder 5xx ist nicht `valid: false`. `urlopen` löst bei diesen Status eine Ausnahme aus: Lassen Sie das Skript daran abbrechen, statt ein Urteil zu speichern.
+
+## Was dieser Aufruf nicht leistet
+
+Er prüft nicht, wem das Konto gehört, und er belegt nicht, dass das Konto existiert oder offen ist. Das kann nur die Bank des Zahlungsempfängers beantworten, über die Empfängerüberprüfung (VoP) oder einen gleichwertigen Dienst.
+
+## Derselbe Aufruf in anderen Sprachen
+
+Die [Node.js-Fassung](/de/blog/2026-12-03-iban-bank-name-bic-nodejs) nutzt das native `fetch`. [Rezepte](/de/docs/recipes) behandelt die SDKs, Java und .NET, und [die Referenz der Validierung](/de/docs/iban-validate) beschreibt die Antwort.

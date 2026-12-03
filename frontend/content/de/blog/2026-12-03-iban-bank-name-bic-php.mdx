@@ -1,0 +1,73 @@
+---
+title: "Bankname und BIC zu einer IBAN in PHP ermitteln"
+description: "Eine Prüfsumme sagt, ob eine IBAN formal stimmt, nicht welche Bank dahintersteht. Ein kurzes PHP-Skript liefert Bank, BIC und das Register hinter der Antwort."
+date: "2026-12-03"
+---
+
+Die Prüfung einer IBAN in PHP beginnt meist mit einer Prüfbibliothek. Sie klärt, ob die Nummer formal stimmt. Sie sagt nicht, welche Bank dahintersteht, und genau diese zweite Frage muss ein Zahlungsformular oder ein Lieferantenimport beantworten.
+
+## Was eine Prüfsumme sagt und was sie nicht sagen kann
+
+Die Mod-97-Prüfsumme und das Länderformat lassen sich auf Ihrem Rechner prüfen, ohne Netzwerkaufruf. Tun Sie das in jedem Formular: Es fängt Tippfehler ab, ohne etwas zu kosten.
+
+Eine Prüfsumme belegt, dass eine IBAN formal stimmt. Sie sagt nicht, welche Bank den Code führt, wie ihr BIC lautet oder ob diese Bankleitzahl überhaupt vergeben ist. Diese Antworten stammen aus Bankregistern, die sich laufend ändern. Manche Bibliotheken bringen Banktabellen für einige Länder mit; prüfen Sie das Datum der mitgelieferten Kopie.
+
+## Ein kurzes Skript für Bank und BIC
+
+Erstellen Sie einmal einen Schlüssel. Er verlangt weder E-Mail noch Karte, und die Antwort nennt das Kontingent des Schlüssels; [API-Schlüssel](/de/docs/api-keys) erklärt, wie ein per E-Mail zugesandter Code es erhöht.
+
+```bash
+curl -X POST https://api.ibanforge.com/v1/keys/generate
+export IBANFORGE_API_KEY="ifk_..."
+```
+
+Mit PHP 8 und der curl-Erweiterung speichern Sie dies als `bank.php` und starten `php bank.php`. Ein Composer-Paket ist nicht nötig.
+
+```php
+<?php
+$request = curl_init("https://api.ibanforge.com/v1/iban/validate");
+curl_setopt_array($request, [
+    CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => json_encode(["iban" => "DE89370400440532013000"]),
+    CURLOPT_HTTPHEADER => [
+        "Content-Type: application/json",
+        "Authorization: Bearer " . getenv("IBANFORGE_API_KEY"),
+    ],
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_TIMEOUT => 15,
+]);
+$body = curl_exec($request);
+$status = curl_getinfo($request, CURLINFO_HTTP_CODE);
+if ($body === false || $status !== 200) {
+    throw new RuntimeException("HTTP $status");
+}
+$result = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+$bic = $result["bic"] ?? [];
+echo json_encode($result["valid"]), " ", $bic["bank_name"] ?? "null", " ", $bic["code"] ?? "null", "\n";
+echo $bic["source"] ?? "null", " ", $bic["as_of"] ?? "null", " ", $result["bank_code_check"]["status"] ?? "null", "\n";
+```
+
+Für das Dokumentationsbeispiel Deutschlands antwortete die API am 3. Dezember 2026:
+
+```text
+true Commerzbank COBADEFFXXX
+Deutsche Bundesbank Bankleitzahlendatei 2026-12 verified
+```
+
+Dieselbe Antwort lässt sich ohne Schlüssel und ohne Code lesen: Öffnen Sie [api.ibanforge.com/v1/demo/DE](https://api.ibanforge.com/v1/demo/DE) im Browser und ersetzen Sie `DE` durch einen anderen Ländercode.
+
+## Drei Felder, die Sie lesen sollten, bevor Sie der Antwort vertrauen
+
+- `valid` deckt nur Struktur und Prüfsumme ab. Eine gültige IBAN kann trotzdem auf eine Bankleitzahl zeigen, die niemand führt.
+- `bank_code_check.status` und `bank_code_check.authoritative` sagen, ob das nationale Register selbst geantwortet hat. Bei `authoritative: true` kommt ein Code, den das Register nicht führt, als `not_allocated` zurück. Bei `authoritative: false` stammt die Antwort aus einem Teilregister oder einer zusammengesetzten Tabelle und kann einen Code nicht ausschließen.
+- `bic.source` und `bic.as_of` nennen das Register hinter Bankname und BIC sowie dessen Datum, wenn die Quelle eines trägt. Bewahren Sie beide mit dem Ergebnis auf.
+
+Ein HTTP 402, 429 oder 5xx ist nicht `valid: false`. Das Skript wirft bei jedem anderen Status als 200 eine Ausnahme: Lassen Sie es abbrechen, statt ein Urteil zu speichern.
+
+## Was dieser Aufruf nicht leistet
+
+Er prüft nicht, wem das Konto gehört, und er belegt nicht, dass das Konto existiert oder offen ist. Das kann nur die Bank des Zahlungsempfängers beantworten, über die Empfängerüberprüfung (VoP) oder einen gleichwertigen Dienst.
+
+## Derselbe Aufruf in anderen Sprachen
+
+Die [Node.js-Fassung](/de/blog/2026-12-03-iban-bank-name-bic-nodejs) nutzt das native `fetch`. [Rezepte](/de/docs/recipes) behandelt die SDKs, Java und .NET, und [die Referenz der Validierung](/de/docs/iban-validate) beschreibt die Antwort.

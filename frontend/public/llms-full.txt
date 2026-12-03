@@ -212,7 +212,9 @@ Read the score at `compliance.risk_score` / `compliance.risk_level`. Sanctions l
 
 ## Code to copy
 - Bank name and BIC from an IBAN in Node.js (ten lines, with the real answer): https://ibanforge.com/blog/2026-12-03-iban-bank-name-bic-nodejs?src=llms
-- Python, PHP, Java and .NET: https://ibanforge.com/docs/recipes?src=llms
+- The same in Python: https://ibanforge.com/blog/2026-12-03-iban-bank-name-bic-python?src=llms
+- The same in PHP: https://ibanforge.com/blog/2026-12-03-iban-bank-name-bic-php?src=llms
+- SDKs, Java and .NET: https://ibanforge.com/docs/recipes?src=llms
 - Moving from openiban, field by field: https://ibanforge.com/alternatives/openiban?src=llms
 
 ## Errors, limits and support

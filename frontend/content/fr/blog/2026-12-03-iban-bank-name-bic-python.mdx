@@ -1,0 +1,69 @@
+---
+title: "Obtenir le nom de la banque et le BIC d'un IBAN en Python"
+description: "Une clé de contrôle dit si un IBAN est bien formé, pas quelle banque le tient. Un court script Python qui rend la banque, son BIC et le registre derrière la réponse."
+date: "2026-12-03"
+---
+
+Contrôler un IBAN en Python commence en général par une bibliothèque de contrôle. Elle dit si le numéro est bien formé. Elle ne dit pas quelle banque le tient, et c'est cette seconde question qu'un formulaire de paiement ou un import de fournisseurs doit régler.
+
+## Ce qu'une clé de contrôle dit, et ce qu'elle ne peut pas dire
+
+La clé mod-97 et le format du pays se contrôlent sur votre machine, sans appel réseau. Faites-le dans chaque formulaire : cela attrape les fautes de frappe sans rien coûter.
+
+Une clé de contrôle prouve qu'un IBAN est bien formé. Elle ne dit pas quelle banque tient le code, quel est son BIC, ni si ce code bancaire est attribué. Ces réponses viennent des registres bancaires, qui changent au fil du temps. Certaines bibliothèques embarquent des tables bancaires pour quelques pays ; regardez la date de la copie qu'elles livrent.
+
+## Un court script pour la banque et le BIC
+
+Créez une clé une fois. Elle ne demande ni e-mail ni carte, et la réponse indique l'allocation de la clé ; [Clés d'API](/fr/docs/api-keys) explique comment un code reçu par e-mail la relève.
+
+```bash
+curl -X POST https://api.ibanforge.com/v1/keys/generate
+export IBANFORGE_API_KEY="ifk_..."
+```
+
+Avec Python 3.9 ou plus récent, enregistrez ceci sous `bank.py` et lancez `python bank.py`. La bibliothèque standard suffit ; aucun paquet à installer.
+
+```python
+import json
+import os
+import urllib.request
+
+request = urllib.request.Request(
+    "https://api.ibanforge.com/v1/iban/validate",
+    data=json.dumps({"iban": "DE89370400440532013000"}).encode(),
+    headers={
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {os.environ['IBANFORGE_API_KEY']}",
+    },
+)
+with urllib.request.urlopen(request, timeout=15) as response:
+    result = json.load(response)
+bic = result.get("bic") or {}
+print(result["valid"], bic.get("bank_name"), bic.get("code"))
+print(bic.get("source"), bic.get("as_of"), (result.get("bank_code_check") or {}).get("status"))
+```
+
+Pour l'exemple de documentation de l'Allemagne, l'API a répondu ceci le 3 décembre 2026 :
+
+```text
+True Commerzbank COBADEFFXXX
+Deutsche Bundesbank Bankleitzahlendatei 2026-12 verified
+```
+
+La même réponse se lit sans clé ni code : ouvrez [api.ibanforge.com/v1/demo/DE](https://api.ibanforge.com/v1/demo/DE) dans un navigateur, et remplacez `DE` par un autre code de pays.
+
+## Trois champs à lire avant de se fier à la réponse
+
+- `valid` ne couvre que la structure et la clé de contrôle. Un IBAN valide peut encore désigner un code bancaire que personne ne détient.
+- `bank_code_check.status` et `bank_code_check.authoritative` disent si le registre national lui-même a répondu. Avec `authoritative: true`, un code absent du registre revient `not_allocated`. Avec `authoritative: false`, la réponse vient d'un registre partiel ou d'une table composite et ne permet pas d'exclure un code.
+- `bic.source` et `bic.as_of` nomment le registre derrière le nom de la banque et le BIC, et sa date quand la source en porte une. Gardez-les avec le résultat.
+
+Une réponse HTTP 402, 429 ou 5xx n'est pas `valid: false`. `urlopen` lève une exception sur ces statuts : laissez-la arrêter le script plutôt que d'enregistrer un verdict.
+
+## Ce que cet appel ne fait pas
+
+Il ne contrôle pas qui détient le compte, et il ne prouve pas que le compte existe ou est ouvert. Seule la banque du bénéficiaire peut répondre, par la vérification du bénéficiaire (VoP) ou un service équivalent.
+
+## Le même appel dans d'autres langages
+
+La [version Node.js](/fr/blog/2026-12-03-iban-bank-name-bic-nodejs) utilise le `fetch` natif. [Recettes](/fr/docs/recipes) couvre les SDK, Java et .NET, et [la référence de la validation](/fr/docs/iban-validate) décrit la réponse.
