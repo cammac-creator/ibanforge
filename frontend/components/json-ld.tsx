@@ -166,8 +166,6 @@ const ORGANIZATION = {
 // block was 1 KB of dead weight on every page.
 const SCHEMAS = [SOFTWARE_APPLICATION, ORGANIZATION];
 
-export const JSON_LD_SCHEMAS = SCHEMAS;
-
 export function JsonLd() {
   return (
     <>

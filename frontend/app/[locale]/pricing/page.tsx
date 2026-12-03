@@ -32,9 +32,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 const ENDPOINT_COUNT = 5
 
-// Pro subscription (02/09/2026): the flat monthly tier, a public Payment Link
-// whose metadata.plan = 'pro' is what the API webhook keys on. Price and
-// allowance are restated in src/lib/payment-links.ts and src/lib/api-keys.ts.
+// Pro subscription (02/09/2026): the flat monthly tier. Its public Payment Link
+// (metadata.plan = 'pro', what the API webhook keys on) lives in
+// lib/credit-packs.ts. Price and allowance are restated in
+// src/lib/payment-links.ts and src/lib/api-keys.ts.
 
 // Stripe customer portal (16/09/2026): the Pro subscriber manages their card,
 // invoices and cancellation there. Depuis le lot B2 (25.09.2026), la résiliation
