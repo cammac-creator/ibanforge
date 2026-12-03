@@ -2865,7 +2865,7 @@
         },
         {
           "vendor": "openiban",
-          "sells": "Checksum plus bank enrichment for BE, DE, NL, LU, CH, AT, LI, marked “not guaranteed”; BIC data last updated on 24 January 2018, per the page",
+          "sells": "Checksum plus bank enrichment for BE, DE, NL, LU, CH, AT, LI, marked “not guaranteed”; the latest note about BIC data on its page, for DE, LU, NL, BE, CH, is dated 24 January 2018",
           "price": "Free public service and open-source code; no paid SLA established in this comparison",
           "free": "Everything"
         }

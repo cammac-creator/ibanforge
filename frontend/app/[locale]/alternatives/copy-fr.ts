@@ -205,9 +205,9 @@ export const COPY_FR: AlternativesCopy = {
           'La première ligne du README de ce dépôt dit « Openiban is going to be revived, stay tuned! ».',
           'Ce sont des faits sur ses pages publiques et son dépôt. Ils ne disent rien de la manière dont le service se comporte aujourd’hui.',
         ],
-        othersHeading: 'D’autres remplaçants existent',
+        othersHeading: 'Un autre remplaçant existe',
         others: [
-          'Des remplaçants gratuits et compatibles existent. L’un d’eux est iban.pizza, un serveur open source (licence MIT) dont la page, relue le {readOn}, dit qu’il sert les routes d’openiban.com sans changement, de sorte qu’un client existant ne change que son adresse de base. Lisez vous-même sa page et sa licence : cette page ne le note pas, et IBANforge ne lui est pas affilié.',
+          'Un remplaçant compatible existe : iban.pizza, un serveur open source (licence MIT) dont la page, relue le {readOn}, dit qu’il sert les routes d’openiban.com sans changement, de sorte qu’un client existant ne change que son adresse de base. Lisez vous-même sa page et sa licence : cette page ne le note pas, et IBANforge ne lui est pas affilié.',
           'Si changer l’adresse suffit, c’est peut-être le chemin le plus court. Cette page couvre l’autre, le passage à IBANforge, où l’appel lui-même change.',
         ],
         forWhoHeading: 'Quand IBANforge est le meilleur choix',

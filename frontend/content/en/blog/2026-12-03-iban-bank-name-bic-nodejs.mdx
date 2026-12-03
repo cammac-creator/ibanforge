@@ -12,7 +12,7 @@ A library such as `ibantools`, or the MIT package `ibanforge`, checks the length
 
 A checksum proves that an IBAN is well formed. It does not say which bank holds the code, what its BIC is, or whether that bank code is allocated at all. Those answers need a bank directory, and a library ships none.
 
-The lookup service most often named for that second half is openiban. Its own page lists bank-code and BIC data for seven countries (BE, DE, NL, LU, CH, AT, LI) and marks those two options "not guaranteed" (read on 3 December 2026 at [openiban.com](https://openiban.com/)). If you already call it, the page [openiban alternative](/alternatives/openiban) maps its fields to the ones below.
+A lookup service often named for that second half is openiban. Its own page lists bank-code and BIC data for seven countries (BE, DE, NL, LU, CH, AT, LI) and marks those two options "not guaranteed" (read on 3 December 2026 at [openiban.com](https://openiban.com/)). If you already call it, the page [openiban alternative](/alternatives/openiban) maps its fields to the ones below.
 
 ## Ten lines for the bank and the BIC
 
@@ -62,4 +62,4 @@ It does not check who holds the account, and it does not prove that the account 
 
 ## The same call in other languages
 
-[Recipes](/docs/recipes) has the Python, PHP, Java and .NET versions, and [the validation reference](/docs/iban-validate) describes every field. For up to 100 IBANs in one request, see [batch validation](/docs/iban-batch).
+[Recipes](/docs/recipes) has the Python, PHP, Java and .NET versions, and [the validation reference](/docs/iban-validate) describes the answer. For up to 100 IBANs in one request, see [batch validation](/docs/iban-batch).
