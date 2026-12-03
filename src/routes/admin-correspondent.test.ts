@@ -41,7 +41,10 @@ const before: Record<string, string | undefined> = {};
 function iso(d: Date): string {
   return d.toISOString().replace('T', ' ').slice(0, 19);
 }
-const daysAgo = (n: number) => iso(new Date(Date.now() - n * 86_400_000));
+// Une seule lecture de l'horloge pour tout le fichier : relue à chaque appel, la date écrite
+// en base et la date attendue tombaient parfois de part et d'autre d'une seconde.
+const T0 = Date.now();
+const daysAgo = (n: number) => iso(new Date(T0 - n * 86_400_000));
 
 let app: ReturnType<typeof buildApp>;
 let ipCounter = 0;
