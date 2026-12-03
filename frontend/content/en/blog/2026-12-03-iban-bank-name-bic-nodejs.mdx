@@ -1,0 +1,65 @@
+---
+title: "Get the bank name and BIC from an IBAN in Node.js"
+description: "A checksum library says whether an IBAN is well formed, not which bank holds it. Ten lines of Node.js that return the bank, its BIC and the register behind the answer."
+date: "2026-12-03"
+---
+
+A common answer to "how do I validate an IBAN in Node.js" pairs a checksum library with a free lookup service. The first half is sound. The second half is where the bank name and the BIC come from, and it deserves a closer look before it goes into a payment form or a supplier import.
+
+## What a library tells you, and what it cannot
+
+A library such as `ibantools`, or the MIT package `ibanforge`, checks the length, the country layout and the mod-97 checksum on your machine, with no network call. Use one in every form: it catches typing errors at no cost.
+
+A checksum proves that an IBAN is well formed. It does not say which bank holds the code, what its BIC is, or whether that bank code is allocated at all. Those answers need a bank directory, and a library ships none.
+
+The lookup service most often named for that second half is openiban. Its own page lists bank-code and BIC data for seven countries (BE, DE, NL, LU, CH, AT, LI) and marks those two options "not guaranteed" (read on 3 December 2026 at [openiban.com](https://openiban.com/)). If you already call it, the page [openiban alternative](/alternatives/openiban) maps its fields to the ones below.
+
+## Ten lines for the bank and the BIC
+
+Create a key once. It needs no e-mail and no card, and the answer states the allowance of the key; [API keys](/docs/api-keys) explains how a mailed code raises it.
+
+```bash
+curl -X POST https://api.ibanforge.com/v1/keys/generate
+export IBANFORGE_API_KEY="ifk_..."
+```
+
+With Node.js 20 or later, save this as `bank.mjs` and run `node bank.mjs`. Native `fetch` needs no package.
+
+```javascript
+const key = process.env.IBANFORGE_API_KEY;
+const response = await fetch("https://api.ibanforge.com/v1/iban/validate", {
+  method: "POST",
+  headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+  body: JSON.stringify({ iban: "DE89370400440532013000" }),
+  signal: AbortSignal.timeout(15_000),
+});
+if (!response.ok) throw new Error(`HTTP ${response.status}`);
+const result = await response.json();
+console.log(result.valid, result.bic?.bank_name, result.bic?.code);
+console.log(result.bic?.source, result.bic?.as_of, result.bank_code_check?.status);
+```
+
+For the documentation example of Germany, the API answered this on 3 December 2026:
+
+```text
+true Commerzbank COBADEFFXXX
+Deutsche Bundesbank Bankleitzahlendatei 2026-12 verified
+```
+
+You can read the same answer without a key or any code: open [api.ibanforge.com/v1/demo/DE](https://api.ibanforge.com/v1/demo/DE) in a browser, and replace `DE` with another country code.
+
+## Three fields to read before you trust the answer
+
+- `valid` covers structure and checksum only. A valid IBAN can still point at a bank code nobody holds.
+- `bank_code_check.status` and `bank_code_check.authoritative` say whether the national register itself answered. With `authoritative: true`, a code the register does not hold comes back `not_allocated`. With `authoritative: false`, the answer comes from a partial register or a composite map and cannot rule a code out.
+- `bic.source` and `bic.as_of` name the register behind the bank name and the BIC, and its date when the source carries one. Keep them with the result.
+
+An HTTP 402, 429 or 5xx is not `valid: false`. Let it stop the script instead of recording a verdict.
+
+## What this call does not do
+
+It does not check who holds the account, and it does not prove that the account exists or is open. Only the payee's bank can answer that, through Verification of Payee or an equivalent service.
+
+## The same call in other languages
+
+[Recipes](/docs/recipes) has the Python, PHP, Java and .NET versions, and [the validation reference](/docs/iban-validate) describes every field. For up to 100 IBANs in one request, see [batch validation](/docs/iban-batch).
