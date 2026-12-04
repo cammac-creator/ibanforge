@@ -2900,7 +2900,7 @@ const buildRawSpec = () => ({
       },
       AccountKey: {
         type: 'object',
-        required: ['key_prefix', 'created_at', 'plan', 'allowance', 'credits', 'subscription', 'calls_this_month', 'last_call_at', 'alerts', 'resets_at', 'resets_on', 'renewal_day', 'resets_basis', 'alert_settings', 'address_proven', 'actions'],
+        required: ['key_prefix', 'created_at', 'plan', 'allowance', 'credits', 'subscription', 'calls_this_month', 'last_call_at', 'alerts', 'resets_at', 'period_start', 'resets_on', 'renewal_day', 'resets_basis', 'alert_settings', 'address_proven', 'actions'],
         properties: {
           key_prefix: { type: 'string', example: 'ifk_3f9c1a7e', description: 'The prefix of the key. The key itself is never served.' },
           created_at: { type: ['string', 'null'], format: 'date-time' },
@@ -2949,6 +2949,11 @@ const buildRawSpec = () => ({
             type: ['string', 'null'],
             format: 'date-time',
             description: 'When the counter of this key starts over (UTC), for a key whose ceiling is measured per month. null on a credits-only key or a lifetime allowance, which starts over on no date.',
+          },
+          period_start: {
+            type: ['string', 'null'],
+            format: 'date-time',
+            description: 'When the counter of this key started counting (UTC): the start of the current period, the same value as period_start of GET /v1/keys/usage. null when the ceiling is not measured per month.',
           },
           resets_on: {
             type: ['string', 'null'],

@@ -662,6 +662,13 @@ export interface OverviewKey {
    */
   resets_at: string | null;
   /**
+   * Depuis quand ce compteur compte (ISO 8601 UTC) : le début de la période en
+   * cours, déjà servi par `GET /v1/keys/usage`. Sert à la page du compte pour
+   * dire le rythme moyen de la période (aucune donnée neuve : la même valeur
+   * que `resets_at`, de la même fonction de période) ; null quand rien ne repart.
+   */
+  period_start: string | null;
+  /**
    * Sur quoi repose cette date : « subscription » (le jour anniversaire de
    * l'abonnement), « calendar » (le 1er du mois, UTC) ; null quand rien ne repart.
    */
@@ -950,6 +957,7 @@ export function buildOverview(
       last_call_at: toIso(row.last_call_at),
       alerts: alerts.get(row.key_hash) ?? [],
       resets_at: typeof block.resets_at === 'string' ? block.resets_at : null,
+      period_start: typeof block.period_start === 'string' ? block.period_start : null,
       resets_on: typeof block.resets_on === 'string' ? block.resets_on : null,
       renewal_day: typeof block.renewal_day === 'number' ? block.renewal_day : null,
       resets_basis:

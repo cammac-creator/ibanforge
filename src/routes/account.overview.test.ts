@@ -58,6 +58,8 @@ interface KeyView {
   calls_this_month: number;
   last_call_at: string | null;
   alerts: Array<{ kind: string; sent_at: string | null }>;
+  resets_at: string | null;
+  period_start: string | null;
   address_proven: boolean;
   actions: {
     topup: Record<string, string> | null;
@@ -258,6 +260,7 @@ describe('GET /v1/account/overview', () => {
         'credits',
         'key_prefix',
         'last_call_at',
+        'period_start',
         'plan',
         'resets_at',
         'renewal_day',
@@ -310,6 +313,9 @@ describe('GET /v1/account/overview', () => {
       const view = body.keys.find((k) => k.key_prefix === prefix);
       expect(view, prefix).toBeDefined();
       expect(view!.allowance, prefix).toEqual(pick(usage));
+      // Aucune donnée neuve : le début de période est celui que sert déjà /v1/keys/usage.
+      expect(view!.period_start, prefix).toEqual(usage.period_start);
+      expect(view!.resets_at, prefix).toEqual(usage.resets_at);
     }
     // Et le cas qui vérifie qu'on ne compare pas deux zéros.
     const { body } = await overviewOf(lifetimeEmail);
@@ -320,6 +326,8 @@ describe('GET /v1/account/overview', () => {
       remaining: 30,
     });
     expect(body.keys[0].calls_this_month).toBe(20);
+    // Une assiette de vie ne repart à aucune date : pas de début de période non plus.
+    expect(body.keys[0].period_start).toBeNull();
   });
 
   it('pack : solde et cumul', async () => {

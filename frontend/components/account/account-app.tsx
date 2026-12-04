@@ -34,6 +34,7 @@ import {
   type KeySheet,
   type Notice,
 } from "@/lib/account-overview";
+import { projectSheet } from "@/lib/account-projection";
 import { formatMinorAmount, readReceiptLink, readReceipts, type ReceiptRow } from "@/lib/account-receipts";
 
 /**
@@ -547,6 +548,10 @@ function KeySheetCard({ sheet, locale, children }: { sheet: KeySheet; locale: st
   const shownAlerts = sheet.alerts?.slice(0, 3) ?? [];
   const olderAlerts = (sheet.alerts?.length ?? 0) - shownAlerts.length;
   const tiles = [sheet.allowance, sheet.credits, sheet.callsThisMonth].filter((v) => v !== null).length;
+  // L'instant de la lecture : la fiche n'existe qu'après l'appel à l'API (jamais rendue
+  // côté serveur), donc aucune différence entre serveur et navigateur à recoller.
+  const [readAt] = useState(() => Date.now());
+  const projection = projectSheet(sheet, readAt);
 
   return (
     <article className="rounded-xl border bg-card">
@@ -616,6 +621,41 @@ function KeySheetCard({ sheet, locale, children }: { sheet: KeySheet; locale: st
                   )
                 : t("resetsOn", { date: formatUtcStamp(sheet.resetsAt) ?? "" })}
           </p>
+        )}
+
+        {/* « À ce rythme » : la moyenne de la période (unités facturées depuis son
+            début, divisées par les jours écoulés), jamais une fenêtre de sept jours.
+            Aucune donnée neuve : tout vient de la fiche. La règle est dans
+            `lib/account-projection.ts`. */}
+        {projection && (
+          <div className="space-y-1.5 rounded-lg border px-4 py-3 text-sm">
+            <p className="font-medium">
+              {t("projectionRate", { n: projection.perDay, rate: formatGrouped(projection.perDay, locale) })}
+            </p>
+            {projection.kind === "steady" ? (
+              <p>{t("projectionSteady")}</p>
+            ) : (
+              <p>
+                {(() => {
+                  const when = projection.reach.sameMonth
+                    ? t("projectionWhenDay", { day: dayOfMonthWord(projection.reach.day, locale) })
+                    : t("projectionWhenDate", { date: projection.reach.iso });
+                  if (projection.then === "credits") return t("projectionReachCredits", { when });
+                  const date = sheet.resetsOn ?? formatUtcStamp(sheet.resetsAt) ?? "";
+                  return t(
+                    projection.condition === "subscription"
+                      ? "projectionReachRefusedSubscription"
+                      : projection.condition === "unknown"
+                        ? "projectionReachRefusedUnknown"
+                        : "projectionReachRefused",
+                    { when, date },
+                  );
+                })()}
+                {projection.then === "refused" && sheet.topup ? ` ${t("projectionRecharge")}` : ""}
+              </p>
+            )}
+            <p className="text-xs text-muted-foreground">{t("projectionEstimate")}</p>
+          </div>
         )}
 
         {/* La note des crédits dit qu'aucun quota mensuel n'est opposé à la
