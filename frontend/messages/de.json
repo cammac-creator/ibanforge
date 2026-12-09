@@ -252,7 +252,7 @@
       "q2": "Kann ich es ohne Anmeldung testen?",
       "a2": "Ja. Ganz ohne Schlüssel beantwortet POST /v1/iban/validate bis zu {trialWeekly} Validierungen pro Woche je Adresse, vollständig.",
       "q3": "Was bringt ein kostenloser Schlüssel?",
-      "a3": "Alle Endpunkte, mit {claimed} Anfragen pro Monat, sobald Sie den Schlüssel mit einer E-Mail-Adresse beanspruchen. Das Erstellen braucht weder Karte noch E-Mail.",
+      "a3": "Alle Endpunkte. Das Erstellen des Schlüssels braucht weder Karte noch E-Mail; wenn Sie ihn später mit einer E-Mail-Adresse beanspruchen, steigt sein Kontingent auf {claimed} Anfragen pro Monat.",
       "q4": "Werden die gesendeten IBANs gespeichert?",
       "a4": "Nicht bei der Validierung: Jede IBAN wird im Speicher geprüft und nie abgelegt. Die Dateiprüfung bewahrt ihren Bericht, der Ihre Spalten übernimmt, 2 Stunden ohne Zahlung oder 24 Stunden nach der Zahlung auf und löscht ihn dann. Die Datenschutzerklärung beschreibt die Anfrage-Metadaten, die höchstens 12 Monate aufbewahrt werden."
     },
@@ -305,14 +305,14 @@
     "deadline": {
       "cta": "Die Regeln lesen, Schiene für Schiene",
       "check": "POST /v1/address/check sagt kostenlos, ob eine Adresse besteht.",
-      "window": "Mitte November 2026",
+      "window": "seit dem 14. November 2026",
       "windowLabel": "strukturierte Adressen · Schweizer Zeitplan"
     }
   },
   "pricing": {
     "metadata": {
       "title": "Preise der IBAN-API: gratis, Pro 29 $, OEM",
-      "description": "25 kostenlose Anfragen pro Monat ohne E-Mail, 200 pro Monat nach Beanspruchung, Pro für 29 $ pro Monat mit 10 000 Anfragen, Guthabenpakete ab 4 $ ohne Ablauf, Herstellerlizenz ab 149 $ pro Monat, Dateiprüfung 149 $."
+      "description": "Ein Schlüssel ohne E-Mail: 25 kostenlose Anfragen pro Monat, 200 pro Monat nach Beanspruchung. Pro für 29 $ pro Monat mit 10 000 Anfragen, Guthabenpakete ab 4 $ ohne Ablauf, Herstellerlizenz ab 149 $ pro Monat, Dateiprüfung ab 149 $."
     },
     "badge": "Transparente Preise",
     "hero": {
@@ -328,7 +328,7 @@
     },
     "table": {
       "heading": "Preise pro Endpoint",
-      "subtitle": "Starten Sie gratis mit 25 Anfragen pro Monat, ohne E-Mail. Beanspruchen Sie denselben Schlüssel für 200 pro Monat. Zahlen Sie erst, wenn Sie wachsen — per Karte oder pro Anfrage in USDC über x402 auf Base L2. Die Preise unten sind die von x402; mit einem Schlüssel oder einem Guthabenpaket zählt jeder Aufruf und jede IBAN eines Stapels als eine Anfrage oder ein Guthaben."
+      "subtitle": "Starten Sie gratis mit einem Schlüssel ohne E-Mail: 25 Anfragen pro Monat. Beanspruchen Sie denselben Schlüssel für 200 pro Monat. Zahlen Sie erst, wenn Sie wachsen — per Karte oder pro Anfrage in USDC über x402 auf Base L2. Die Preise unten sind die von x402; mit einem Schlüssel oder einem Guthabenpaket zählt jeder Aufruf und jede IBAN eines Stapels als eine Anfrage oder ein Guthaben."
     },
     "endpoints": {
       "0": {
@@ -453,7 +453,7 @@
       "key": {
         "tag": "Kostenlos",
         "title": "Kostenloser API-Key",
-        "body": "25 Anfragen pro Monat, ohne E-Mail und ohne Karte. Ein POST mit leerem Body und Sie haben einen ifk_-Key; beanspruchen Sie ihn für 200 pro Monat.",
+        "body": "Ein kostenloser Key: 25 Anfragen pro Monat, ohne E-Mail und ohne Karte. Ein POST mit leerem Body und Sie haben einen ifk_-Key; beanspruchen Sie ihn für 200 pro Monat.",
         "cta": "Kostenlosen Key holen"
       },
       "packs": {
@@ -2245,7 +2245,7 @@
     },
     "apiKey": {
       "eyebrow": "Weg 2 · Kostenloser Schlüssel",
-      "heading": "25 kostenlose Aufrufe pro Monat — ohne E-Mail, ohne Registrierung",
+      "heading": "Ein kostenloser Key, 25 Aufrufe pro Monat — ohne E-Mail, ohne Registrierung",
       "description": "POSTen Sie mit leerem Body und erhalten Sie den Schlüssel. Er wird nur einmal angezeigt. Fügen Sie ihn als Authorization: Bearer ifk_… bei jedem Aufruf hinzu. Für 200 pro Monat rufen Sie /v1/keys/claim mit einer Adresse auf, die Sie lesen können.",
       "fallbackNote": "Wenn das monatliche Kontingent eines Schlüssels aufgebraucht ist, antwortet die REST-API mit 402 und den x402-Zahlungsbedingungen: Ein Agent, dessen Client x402 unterstützt, kann mit einer aufgeladenen USDC-Wallet auf Base weiter aufrufen, zum unten genannten Preis pro Aufruf des jeweiligen Endpunkts. MCP und gewöhnliche SDK-Clients signieren Zahlungen nicht automatisch, und ein Agent am gehosteten MCP-Server (/mcp) erhält eine Ablehnung, keine Zahlungsanforderung. In Claude gehen die Aufrufe eines Connectors von der Cloud von Anthropic aus, nicht von Ihrem Gerät: Ohne Schlüssel wird das Kontingent des gehosteten Servers also mit anderen Nutzern geteilt und kann schon aufgebraucht sein, wenn Sie beginnen. Mit Ihrem eigenen Schlüssel wird der Connector auf diesen Schlüssel gezählt."
     },
@@ -2698,12 +2698,12 @@
   "compare": {
     "meta": {
       "title": "IBANforge gegen AbstractAPI, iban.com, IBANAPI und Open-Source-Bibliotheken: ein ehrlicher Vergleich",
-      "description": "Preise und Leistungen von IBAN-Prüf-APIs, Preise und Kontingente erneut geprüft am 24. September 2026: Abrechnungszeiträume, Bankdatenkontingente, verfügbare SDKs und Grenzen. IBANforge, AbstractAPI, iban.com, IBANAPI und Open-Source-Bibliotheken."
+      "description": "Preise und Leistungen von IBAN-Prüf-APIs, Preise und Kontingente erneut geprüft am 9. Dezember 2026: Abrechnungszeiträume, Bankdatenkontingente, verfügbare SDKs und Grenzen. IBANforge, AbstractAPI, iban.com, IBANAPI und Open-Source-Bibliotheken."
     },
     "eyebrow": "Vergleich",
     "hero": {
       "title": "Eine IBAN-Validierungs-API auswählen",
-      "description": "Vergleichen Sie kostenpflichtige APIs und Open-Source-Bibliotheken anhand der gelieferten Daten, der enthaltenen Bankabfragen und des Abrechnungszeitraums. Preise und Kontingente am 24. September 2026 auf den öffentlichen Seiten erneut geprüft; die Leistungen sind nicht austauschbar."
+      "description": "Vergleichen Sie kostenpflichtige APIs und Open-Source-Bibliotheken anhand der gelieferten Daten, der enthaltenen Bankabfragen und des Abrechnungszeitraums. Preise und Kontingente am 9. Dezember 2026 auf den öffentlichen Seiten erneut geprüft; die Leistungen sind nicht austauschbar."
     },
     "disclosure": "Wir verkaufen eines der Produkte in dieser Tabelle — lesen Sie sie mit diesem Wissen. Jede Zahl ist datiert und stammt von einer öffentlichen Seite; wenn sich ein Preis geändert hat oder uns ein Fehler unterlaufen ist, schreiben Sie an support@ibanforge.com und wir korrigieren.",
     "table": {
@@ -2824,7 +2824,7 @@
       "getKey": "Kostenlosen Schlüssel holen",
       "playground": "Playground öffnen"
     },
-    "footnote": "IBANforge-Zugangswege und Prüfumfang am 4. November 2026 geprüft. Für die Wettbewerber: Preise, Kontingente, kostenlose Angebote und die in der Tabelle genannten Leistungen am 24. September 2026 auf den öffentlichen Seiten erneut geprüft. Preise, Kontingente und Anfrageraten von AbstractAPI am 9. November 2026 erneut geprüft, so wie die Seite sie nach dem Laden im Browser anzeigt. Die Zeile zu openiban wurde am 3. Dezember 2026 erneut geprüft, die Einzelheiten stehen auf ihrer eigenen Seite. Die Zellen zu Anmeldung und Rechtsdokumenten von IBANAPI und AbstractAPI stammen aus der ersten Prüfung am 10. September 2026. Eine stumme Seite beweist nichts: Wo wir eine Leistung nicht geprüft haben, sagt es die Tabelle. Abrechnungszeiträume und Bankdatenkontingente werden getrennt ausgewiesen. Mehrwertsteuer, Lizenzen und die beim Kauf geltenden Bedingungen bestimmt der jeweilige Anbieter.",
+    "footnote": "IBANforge-Zugangswege und Prüfumfang am 4. November 2026 geprüft. Für die Wettbewerber: Preise, Kontingente, kostenlose Angebote und die in der Tabelle genannten Leistungen am 24. September 2026 auf den öffentlichen Seiten erneut geprüft. Preise, Kontingente und kostenlose Angebote beider Tabellen wurden am 9. Dezember 2026 auf ihren öffentlichen Seiten nochmals geprüft: Nichts davon hatte sich geändert. Preise, Kontingente und Anfrageraten von AbstractAPI am 9. November 2026 erneut geprüft, so wie die Seite sie nach dem Laden im Browser anzeigt. Die Zeile zu openiban wurde am 3. Dezember 2026 erneut geprüft, die Einzelheiten stehen auf ihrer eigenen Seite. Die Zellen zu Anmeldung und Rechtsdokumenten von IBANAPI und AbstractAPI stammen aus der ersten Prüfung am 10. September 2026. Eine stumme Seite beweist nichts: Wo wir eine Leistung nicht geprüft haben, sagt es die Tabelle. Abrechnungszeiträume und Bankdatenkontingente werden getrennt ausgewiesen. Mehrwertsteuer, Lizenzen und die beim Kauf geltenden Bedingungen bestimmt der jeweilige Anbieter.",
     "honest": {
       "heading": "Wo wir verlieren, klar gesagt",
       "items": [
@@ -2833,11 +2833,11 @@
       ]
     },
     "others": {
-      "heading": "Ebenfalls am Markt, am selben Tag geprüft",
+      "heading": "Ebenfalls am Markt",
       "cols": {
         "vendor": "Anbieter",
         "sells": "Was er verkauft",
-        "price": "Preis geprüft am 24. September 2026",
+        "price": "Preis, erneut geprüft am 9. Dezember 2026",
         "free": "Kostenlose Stufe"
       },
       "rows": [
@@ -2873,7 +2873,7 @@
         }
       ]
     },
-    "footnoteExtra": "Öffentliche Quellen geprüft am 24. September 2026:",
+    "footnoteExtra": "Öffentliche Quellen geprüft am 24. September 2026, Preise erneut am 9. Dezember 2026 (apilayer auf seiner Marktplatzseite, die eigene Website antwortet nicht mehr):",
     "uses": {
       "heading": "Mit Ihrem Anwendungsfall beginnen",
       "body": "Eine formal gültige IBAN, eine identifizierte Bank und ein geprüfter Kontoinhaber sind unterschiedliche Ergebnisse. IBANforge bestätigt weder das Konto noch seinen Inhaber.",
@@ -3340,7 +3340,7 @@
       "s2t": "Kostenlos sehen, was zu korrigieren ist",
       "s2": "Zähler, Befunde nach Typ, zwanzig maskierte Zeilen.",
       "s3t": "Zahlen, herunterladen",
-      "s3": "149 $ per Karte, die kommentierte Arbeitsmappe sofort, dazu der Link per E-Mail."
+      "s3": "149 $ per Karte bis 5 000 Zeilen, 349 $ bis 20 000; die kommentierte Arbeitsmappe sofort, dazu der Link per E-Mail."
     },
     "workbook": {
       "title": "Was Sie herunterladen",
