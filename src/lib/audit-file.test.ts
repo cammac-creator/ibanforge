@@ -2042,10 +2042,8 @@ describe('les fichiers d’exemple du site donnent le même rapport qu’avant',
     // The sheet fields differ on purpose: a CSV has no sheet, a workbook names its first.
     // Le rapport renvoyé porte des colonnes d'audit « IBAN … » de plus : leurs notes
     // d'ambiguïté sont attendues, le choix des colonnes source ne change pas.
-    expect({ ...withoutSheet(got.summary), column_notes: [] }).toEqual({
-      ...withoutSheet(want.summary),
-      column_notes: [],
-    });
+    const noNotes = (v: unknown) => ({ ...(withoutSheet(v) as object), column_notes: [] });
+    expect(noNotes(got.summary)).toEqual(noNotes(want.summary));
     expect(got.summary.column_mapping).toEqual(want.summary.column_mapping);
     expect(got.columns).toEqual(want.columns);
   };
