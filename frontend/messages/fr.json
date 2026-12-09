@@ -386,6 +386,7 @@
         "compliance": "Vérification compliance"
       },
       "summary": {
+        "announce": "Estimation mise à jour : {total} par mois, en payant chaque appel, pour {units} unités.",
         "total": "Total payé à l’appel (x402)",
         "payg": "agents qui paient chaque appel en USDC, sans clé",
         "note": "Un paquet de crédits ou Pro coûte en général moins pour le même volume : voir plus bas",

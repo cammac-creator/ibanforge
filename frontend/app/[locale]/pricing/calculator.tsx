@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { Input } from "@/components/ui/input"
 import { localePath } from "@/lib/locale-path"
@@ -44,6 +44,16 @@ export function CostCalculator() {
   const paygTotal = rows.reduce((sum, r) => sum + r.total, 0)
   // Credits / free-tier requests needed: 1 per unit, batch included.
   const totalUnits = rows.reduce((sum, r) => sum + r.volume, 0)
+
+  // Annonce pour lecteur d'écran : le total actualisé, dit une fois la saisie
+  // posée (délai), pas à chaque chiffre tapé. Le texte n'est écrit qu'après le
+  // délai : une région `status` qui change de contenu est lue par le lecteur.
+  const announcement = t("summary.announce", { total: formatCost(paygTotal, locale), units: formatNumber(totalUnits) })
+  const [announced, setAnnounced] = useState("")
+  useEffect(() => {
+    const id = setTimeout(() => setAnnounced(announcement), 700)
+    return () => clearTimeout(id)
+  }, [announcement])
 
   const pack = packQuote(totalUnits)
   const freeTier = freeKeyTier(totalUnits)
@@ -145,9 +155,10 @@ export function CostCalculator() {
             <p className="text-xs text-muted-foreground">{t("summary.payg")}</p>
           </div>
         </div>
+        <p className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="calculator-announce">{announced}</p>
         <p className="text-xs text-muted-foreground">{t("summary.basis")}</p>
         {freeTier && <p className="rounded-md border border-amber-500/30 p-3 text-sm" role="status">{t(`summary.${freeTier}`)}</p>}
-        {totalUnits > 0 && <div className="grid gap-3 sm:grid-cols-2" aria-live="polite">
+        {totalUnits > 0 && <div className="grid gap-3 sm:grid-cols-2">
           <a href="#packs" className="rounded-lg border border-border p-4 hover:border-amber-500/60 focus-visible:outline-2 focus-visible:outline-amber-500">
             <p className="text-xs text-muted-foreground">{t("summary.packTitle")}</p>
             <p className="text-xl font-mono font-semibold mt-1">{formatUsd(pack.price, locale)}</p>
