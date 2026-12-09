@@ -122,6 +122,7 @@ export function AuditClient({ locale }: { locale: string }) {
         <Upload className="h-6 w-6 text-muted-foreground" aria-hidden />
         <p className="font-medium">{dragging ? t("upload.dropHere") : t("upload.label")}</p>
         <p className="text-sm text-muted-foreground max-w-prose">{t("upload.hint")}</p>
+        <p className="text-sm text-muted-foreground max-w-prose">{t("upload.formulasNote")}</p>
         <input
           ref={inputRef}
           type="file"
