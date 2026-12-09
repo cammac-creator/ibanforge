@@ -3222,6 +3222,7 @@
         "capacity": "L'audit garde déjà autant de fichiers en attente de paiement qu'il peut. Les dépôts déjà faits restent. Réessayez dans {wait}.",
         "capacityLater": "L'audit garde déjà autant de fichiers en attente de paiement qu'il peut. Les dépôts déjà faits restent. Réessayez un peu plus tard.",
         "unreadable": "Le fichier n'a pas pu être lu comme CSV ou XLSX.",
+        "unreadableEncoding": "Le texte du fichier n'est pas en UTF-8 valide : des caractères (accents, signes) ressortiraient altérés. Enregistrez-le de nouveau en CSV UTF-8, ou en XLSX, puis déposez-le à nouveau.",
         "expired": "Cet audit a expiré. Déposez le fichier à nouveau.",
         "payments": "Le paiement est momentanément indisponible. Réessayez dans quelques secondes. Si le problème persiste, contactez support@ibanforge.com.",
         "generic": "Quelque chose n'a pas marché. Réessayez ou écrivez à support@ibanforge.com.",

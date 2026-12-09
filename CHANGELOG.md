@@ -15,6 +15,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **The creditor-file audit refuses a text file whose characters would come out altered (9 December 2026).** A CSV that is not valid UTF-8 (saved in a legacy Windows encoding, cut in the middle of a character, or already damaged before the upload) used to be audited, and names and addresses came back altered in the report with nothing saying so. It is now refused before the audit starts: `POST /v1/audit/upload` answers 400 `unreadable` with a message that says to save the file again as CSV UTF-8 or XLSX, and the upload page says the same in English, French and German. Valid UTF-8, with or without a byte-order mark, and UTF-16 files are read as before.
+
 - **The pricing calculator now announces its updated total to screen readers (9 December 2026).** A polite status region, visually hidden, reads the pay-per-call total and the number of units in English, French and German, a moment after typing stops rather than at every digit.
 
 - **Older blog posts and the x402 page no longer state access conditions that changed (9 December 2026).** Two April announcements that spoke of a free beta or a free launch mode now open with a dated note pointing to the pricing page; every sentence that gave the free key's monthly ceiling now says it is reached once the key is tied to an e-mail address you can read; the x402 page and the introduction post no longer say there is no rate limit, and say the API's general request rate limit applies per client address. English, French and German. No price or quota changes.
