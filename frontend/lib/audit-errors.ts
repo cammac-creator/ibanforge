@@ -51,7 +51,13 @@ export function auditErrorText(
         : t("upload.error.capacityLater");
     }
     case "unreadable":
-      return t("upload.error.unreadable");
+      // Le refus d'un texte qui n'est pas de l'UTF-8 valide porte la seule
+      // consigne qui le règle (réenregistrer en CSV UTF-8) : elle est dite
+      // dans la langue du parcours. L'API le reconnaît par ces mots, tenus
+      // des deux côtés par les essais (`src/lib/audit-file.test.ts`).
+      return message?.includes("not valid UTF-8")
+        ? t("upload.error.unreadableEncoding")
+        : t("upload.error.unreadable");
     case "checkout_expired":
       return t("upload.error.checkoutExpired");
     case "checkout_in_progress":

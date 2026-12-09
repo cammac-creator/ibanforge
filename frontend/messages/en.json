@@ -3222,6 +3222,7 @@
         "capacity": "The audit is already holding as many files awaiting payment as it keeps. Uploads already made are kept. Try again in {wait}.",
         "capacityLater": "The audit is already holding as many files awaiting payment as it keeps. Uploads already made are kept. Try again a little later.",
         "unreadable": "The file could not be read as CSV or XLSX.",
+        "unreadableEncoding": "The text of the file is not valid UTF-8: some characters (accents, symbols) would come out altered. Save it again as CSV UTF-8, or as XLSX, then upload it again.",
         "expired": "This audit has expired. Upload the file again.",
         "payments": "Payment is temporarily unavailable. Try again in a few seconds. If the problem persists, contact support@ibanforge.com.",
         "generic": "Something went wrong. Try again or write to support@ibanforge.com.",

@@ -2157,6 +2157,54 @@ describe('le texte d’une table est borné', () => {
   });
 });
 
+// Le texte illisible est refusé avant l'audit, jamais rendu altéré (09.12.2026).
+describe('readTable : texte dont le décodage altère des caractères', () => {
+  const csv = 'IBAN;Nom\nDE89370400440532013000;Société Alpha\n';
+  const refused = (b: Buffer, name = 'creanciers.csv'): AuditFileError => {
+    try {
+      readTable(b, name);
+    } catch (e) {
+      return e as AuditFileError;
+    }
+    throw new Error('refus attendu');
+  };
+
+  it('refuse un CSV enregistré en Windows-1252 avec un message qui dit quoi faire', () => {
+    const e = refused(Buffer.from(csv, 'latin1'));
+    expect(e).toBeInstanceOf(AuditFileError);
+    expect(e.code).toBe('unreadable');
+    expect(e.message).toContain('not valid UTF-8');
+    expect(e.message).toContain('CSV UTF-8');
+  });
+
+  it('refuse un fichier déjà abîmé (caractère de remplacement présent)', () => {
+    expect(
+      refused(Buffer.from('IBAN;Nom\nDE89370400440532013000;Soci\uFFFDt\uFFFD\n', 'utf8')).code,
+    ).toBe('unreadable');
+  });
+
+  it('refuse aussi une séquence UTF-8 tronquée', () => {
+    const cut = Buffer.concat([
+      Buffer.from('IBAN;Nom\nDE89370400440532013000;Soci', 'utf8'),
+      Buffer.from([0xc3]),
+    ]);
+    expect(refused(cut).code).toBe('unreadable');
+  });
+
+  it('laisse passer l’UTF-8 sain (avec ou sans marque d’ordre) et l’UTF-16', () => {
+    const bom = Buffer.from([0xef, 0xbb, 0xbf]);
+    for (const b of [
+      Buffer.from(csv, 'utf8'),
+      Buffer.concat([bom, Buffer.from(csv, 'utf8')]),
+      Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(csv, 'utf16le')]),
+    ]) {
+      const { headers, rows } = readTable(b, 'creanciers.csv');
+      expect(headers).toEqual(['IBAN', 'Nom']);
+      expect(rows[0][1]).toBe('Société Alpha');
+    }
+  });
+});
+
 describe('feuille auditée', () => {
   const twoSheets = () => {
     const wb = XLSX.utils.book_new();

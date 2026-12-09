@@ -3222,6 +3222,7 @@
         "capacity": "Die Prüfung hält bereits so viele Dateien, die auf Zahlung warten, wie sie aufbewahrt. Bereits hochgeladene Dateien bleiben erhalten. Versuchen Sie es in {wait} erneut.",
         "capacityLater": "Die Prüfung hält bereits so viele Dateien, die auf Zahlung warten, wie sie aufbewahrt. Bereits hochgeladene Dateien bleiben erhalten. Versuchen Sie es etwas später erneut.",
         "unreadable": "Die Datei konnte nicht als CSV oder XLSX gelesen werden.",
+        "unreadableEncoding": "Der Text der Datei ist kein gültiges UTF-8: Zeichen (Umlaute, Akzente) würden verfälscht erscheinen. Speichern Sie sie erneut als CSV UTF-8 oder als XLSX und laden Sie sie erneut hoch.",
         "expired": "Diese Prüfung ist abgelaufen. Laden Sie die Datei erneut hoch.",
         "payments": "Die Zahlung ist vorübergehend nicht verfügbar. Versuchen Sie es in wenigen Sekunden erneut. Falls das Problem weiterhin besteht, wenden Sie sich an support@ibanforge.com.",
         "generic": "Etwas ist schiefgelaufen. Versuchen Sie es erneut oder schreiben Sie an support@ibanforge.com.",

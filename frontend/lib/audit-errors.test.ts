@@ -83,3 +83,33 @@ describe('Refus de taille et audit plein', () => {
     expect(auditErrorText(t, 'capacity_reached', api)).toBe(t('upload.error.capacityLater'));
   });
 });
+
+/**
+ * 09.12.2026 : un texte qui n'est pas de l'UTF-8 valide est refusé par l'API
+ * avec la consigne de le réenregistrer. Le site la dit dans sa langue, au lieu
+ * du refus général, qui ne dit pas quoi faire. Le message ci-dessous a la forme
+ * de celui de l'API (`refuseGarbledText`, `src/lib/audit-file.ts`).
+ */
+describe('Refus d’un texte qui n’est pas de l’UTF-8', () => {
+  const ENCODING =
+    'The file could not be read as CSV or XLSX (text is not valid UTF-8: some characters would be altered). ' +
+    'Save the file again as CSV UTF-8 (or as XLSX) and upload it again.';
+
+  it.each([
+    ['fr', fr], ['en', en], ['de', de],
+  ] as const)('dit de réenregistrer en CSV UTF-8, en %s', (locale, messages) => {
+    const t = createTranslator({ locale, messages, namespace: 'audit' });
+    const text = auditErrorText(t, 'unreadable', ENCODING, { status: 400 });
+    expect(text).toBe(t('upload.error.unreadableEncoding'));
+    expect(text).toContain('CSV UTF-8');
+    expect(text).toContain('XLSX');
+    expect(text).not.toBe(t('upload.error.unreadable'));
+  });
+
+  it('garde le refus général pour les autres fichiers illisibles', () => {
+    const t = createTranslator({ locale: 'fr', messages: fr, namespace: 'audit' });
+    const other = 'The file could not be read as CSV or XLSX (not a spreadsheet or delimited text).';
+    expect(auditErrorText(t, 'unreadable', other)).toBe(t('upload.error.unreadable'));
+    expect(auditErrorText(t, 'unreadable')).toBe(t('upload.error.unreadable'));
+  });
+});
