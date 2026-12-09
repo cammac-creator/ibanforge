@@ -53,7 +53,7 @@ import catalogue from "@/data/onboarding.json"
  *
  * What it keeps from the audits of September: the figures read live, the
  * locale guard before any Intl call, one JSON-LD graph, the dated trigger of
- * mid-November without a countdown, the file audit as the door for those who
+ * 14 November 2026 without a countdown, the file audit as the door for those who
  * do not code, the data-evt names. The site's own header and footer frame it.
  */
 

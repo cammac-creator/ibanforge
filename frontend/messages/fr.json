@@ -2833,11 +2833,11 @@
       ]
     },
     "others": {
-      "heading": "Aussi sur le marché, vérifiés le même jour",
+      "heading": "Aussi sur le marché",
       "cols": {
         "vendor": "Acteur",
         "sells": "Ce qu'il vend",
-        "price": "Prix, revérifié le 9 décembre 2026",
+        "price": "Prix revérifiés le 9 décembre 2026",
         "free": "Palier gratuit"
       },
       "rows": [
