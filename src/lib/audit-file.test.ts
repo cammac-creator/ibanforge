@@ -29,6 +29,11 @@ import {
   SHEET_ROWS_CAP,
 } from './audit-file.js';
 
+const withoutSheet = (v: unknown): unknown =>
+  JSON.parse(JSON.stringify(v), (k, x) =>
+    k === 'sheet_audited' || k === 'sheets_in_file' ? undefined : x,
+  );
+
 const VALID_CH = 'CH1000230000000012345';
 const UNALLOCATED_CH = 'CH9300762011623852957';
 const VALID_DE = 'DE89370400440532013000';
@@ -877,7 +882,7 @@ describe('la garde de décompression refuse un classeur qui gonfle au-delà du p
     const got = auditFile(zipOf(parts), 'flux.xlsx');
     const want = auditFile(Buffer.from(SAMPLE_CREDITOR_CSV, 'utf8'), 'exemple-creanciers.csv');
     expect(got.rows).toEqual(want.rows);
-    expect(got.summary).toEqual(want.summary);
+    expect(withoutSheet(got.summary)).toEqual(withoutSheet(want.summary));
   });
 
   it('ne lit que la première feuille', () => {
@@ -1972,7 +1977,8 @@ describe('les fichiers d’exemple du site donnent le même rapport qu’avant',
   };
   const same = (got: ReturnType<typeof auditFile>, want: ReturnType<typeof auditFile>) => {
     expect(got.rows).toEqual(want.rows);
-    expect(got.summary).toEqual(want.summary);
+    // The sheet fields differ on purpose: a CSV has no sheet, a workbook names its first.
+    expect(withoutSheet(got.summary)).toEqual(withoutSheet(want.summary));
     expect(got.columns).toEqual(want.columns);
   };
 
@@ -2083,4 +2089,59 @@ describe('le texte d’une table est borné', () => {
     );
     expect(atCap.rows[0]![1]).toHaveLength(AUDIT_MAX_CELL_CHARS);
   });
+});
+
+describe('feuille auditée', () => {
+  const twoSheets = () => {
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(
+      wb,
+      XLSX.utils.aoa_to_sheet([
+        ['Name', 'IBAN'],
+        ['Société Alpha', 'DE89370400440532013000'],
+      ]),
+      'Créanciers',
+    );
+    XLSX.utils.book_append_sheet(
+      wb,
+      XLSX.utils.aoa_to_sheet([
+        ['Name', 'IBAN'],
+        ['Société Beta', 'FR1420041010050500013M02606'],
+      ]),
+      'Archive',
+    );
+    return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }) as Buffer;
+  };
+
+  it('names the first sheet and counts the ones left unread', () => {
+    const res = auditFile(twoSheets(), 'creanciers.xlsx');
+    expect(res.rows).toHaveLength(1);
+    expect(res.summary.sheet_audited).toBe('Créanciers');
+    expect(res.summary.sheets_in_file).toBe(2);
+  });
+
+  it('says there is no sheet for a CSV', () => {
+    const res = auditFile(
+      Buffer.from('Name,IBAN\nSociété Alpha,DE89370400440532013000\n'),
+      'a.csv',
+    );
+    expect(res.summary.sheet_audited).toBeNull();
+    expect(res.summary.sheets_in_file).toBe(1);
+  });
+
+  it.each(['en', 'fr', 'de'] as const)(
+    'writes the audited sheet in the %s summary sheet',
+    (lang) => {
+      const wb = XLSX.read(buildWorkbook(auditFile(twoSheets(), 'c.xlsx'), lang), {
+        type: 'buffer',
+      });
+      const summary = wb.Sheets[wb.SheetNames[1]];
+      const flat = XLSX.utils.sheet_to_json<unknown[]>(summary, { header: 1 }).flat().join(' | ');
+      expect(flat).toContain('Créanciers');
+      expect(flat).toMatch(/Archive|1/);
+      expect(flat).toMatch(
+        lang === 'fr' ? /Feuille auditée/ : lang === 'de' ? /Geprüftes Blatt/ : /Sheet audited/,
+      );
+    },
+  );
 });

@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+
+- **The creditor-file audit says which sheet of a workbook it reads (9 December 2026).** Only the first sheet of an XLSX workbook has always been audited. The upload page now says so, the free preview names the sheet that was read and the number of sheets left out, and the summary sheet of the paid report carries the same line, in English, French and German.
+
 ### Fixed
 
 - **The pricing calculator now announces its updated total to screen readers (9 December 2026).** A polite status region, visually hidden, reads the pay-per-call total and the number of units in English, French and German, a moment after typing stops rather than at every digit.

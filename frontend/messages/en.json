@@ -3207,7 +3207,7 @@
     },
     "upload": {
       "label": "Drop your creditor file here",
-      "hint": "CSV or XLSX, up to 10 MB and 20,000 rows. A column named IBAN is enough; name, BIC and address columns are used when present.",
+      "hint": "CSV or XLSX, up to 10 MB and 20,000 rows. A column named IBAN is enough; name, BIC and address columns are used when present. Only the first sheet of a workbook is audited; put the creditors on that sheet or export it as CSV.",
       "formulasNote": "Excel: the audit reads the values saved in the cells and does not recalculate formulas. If an IBAN comes from a formula, open the workbook and save it, or paste the values, before uploading.",
       "button": "Analyse for free",
       "analyzing": "Analysing",
@@ -3236,6 +3236,7 @@
     "preview": {
       "rows": "Rows",
       "byType": "Findings by type",
+      "sheetNote": "Sheet audited: {sheet}. Only the first sheet of a workbook is read; the {others, plural, one {other sheet was} other {# other sheets were}} not audited.",
       "noAddress": "No address columns found: the ISO 20022 address check was skipped.",
       "clean": "No finding on any row.",
       "table": {

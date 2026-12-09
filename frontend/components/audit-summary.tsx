@@ -27,6 +27,10 @@ export interface AuditStatus {
     rows_without_authoritative_register?: number;
     columns_detected: string[];
     address_checked: boolean;
+    // Absents d'une API ou d'un rapport antérieurs au 09/12/2026 : le bloc ne
+    // s'affiche alors pas. `sheet_audited` vaut null pour un CSV.
+    sheet_audited?: string | null;
+    sheets_in_file?: number;
   };
   preview: Array<{
     line: number;
@@ -61,6 +65,11 @@ export function AuditSummaryView({ status, masked, demonstration = false }: { st
       <p className="rounded-lg border border-amber-300/60 bg-amber-50/60 dark:bg-amber-950/20 p-4 text-sm leading-relaxed">
         {t("preview.meaning", { errors: s.error, warnings: s.warning })}
       </p>
+      {s.sheet_audited && (s.sheets_in_file ?? 1) > 1 ? (
+        <p className="rounded-lg border p-4 text-sm leading-relaxed" data-testid="audit-sheet-note">
+          {t("preview.sheetNote", { sheet: s.sheet_audited, others: (s.sheets_in_file ?? 1) - 1 })}
+        </p>
+      ) : null}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Stat label={t("preview.rows")} value={s.rows} />
         <Stat label={t("status.ok")} value={s.ok} tone="ok" />
