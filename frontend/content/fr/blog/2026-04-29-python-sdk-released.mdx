@@ -24,7 +24,7 @@ result = client.validate_iban("CH9300762011623852957")
 print(result["valid"], result["bic"]["bank_name"])
 ```
 
-Free tier : 200 appels/mois, sans captcha, sans formulaire d'inscription. La clé est affichée une seule fois — gardez-la. Une fois les 200 appels passés, la même clé continue de fonctionner via x402 (détaillé plus bas).
+Free tier : 200 appels/mois une fois la clé rattachée à une adresse e-mail que vous pouvez lire, comme dans l'exemple ci-dessus (sans adresse, la clé commence plus bas ; conditions actuelles sur la [page des tarifs](/fr/pricing)), sans captcha, sans formulaire d'inscription. La clé est affichée une seule fois — gardez-la. Une fois les 200 appels passés, la même clé continue de fonctionner via x402 (détaillé plus bas).
 
 Si vous avez juste besoin du check de format (mod-97 + structure, sans BIC/SEPA/sanctions), c'est gratuit et sans authentification — voir le post d'hier sur [l'endpoint format gratuit](/blog/2026-04-29-free-iban-format-endpoint) :
 

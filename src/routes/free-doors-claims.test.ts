@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../app.js';
@@ -307,6 +307,119 @@ describe('the MCP server card says how to start for free', () => {
     expect(text).toContain(`${FREE_TIER_MONTHLY_LIMIT} requests a month once claimed`);
     expect(text).toContain(`starts at ${ANONYMOUS_MONTHLY_LIMIT} requests a month`);
     expect(text).toContain('POST /v1/keys/generate with an empty body');
+  });
+});
+
+/**
+ * The blog posts, kept honest about the free key and the free beta.
+ *
+ * Old announcements promised "200 free calls a month" with no condition, and a
+ * free beta without a key; assistants copy those sentences as if they were
+ * today's terms. Two rules hold every post, in the three languages:
+ *  - a sentence that gives the key's monthly ceiling (the free one) says in the
+ *    same sentence that it is reached once the key is claimed with a code sent
+ *    by e-mail;
+ *  - a post that still speaks of a free beta or a free launch mode carries a
+ *    dated note at its head that sends the reader to the pricing page.
+ * The figures themselves are read from the constants, never from this file.
+ */
+const CEILING = String(FREE_TIER_MONTHLY_LIMIT);
+const MONTH_WORD = /month|mois|Monat|\/mo\b/i;
+const FREE_WORD = /free|gratuit|kostenlos|gratis|tier|palier/i;
+// The two ways to the big ceiling: a claim by e-mailed code, or a key tied to an
+// address you can read (given at creation). "No e-mail needed" is neither.
+const CLAIM_CONDITION =
+  /claim|r[ée]clam|best(ä|ae)tigt|(tied|linked|attached) to an e-?mail address|rattach[ée]e? [àa] une adresse|an eine lesbare E-Mail-Adresse gebunden/i;
+
+/** Does this sentence give the free key's monthly ceiling with no claim condition? */
+function promisesUnclaimedCeiling(sentence: string): boolean {
+  if (
+    !new RegExp(String.raw`(?<![.,\d$€/])${CEILING}(?![.,]?\d)(?!/${CEILING})(?![kK])`).test(
+      sentence,
+    )
+  )
+    return false;
+  if (!MONTH_WORD.test(sentence) || !FREE_WORD.test(sentence)) return false;
+  return !CLAIM_CONDITION.test(sentence);
+}
+
+const FREE_BETA =
+  /(free|gratuit|kostenlos)[^.\n]{0,40}\b(beta|bêta)\b|\b(beta|bêta)\b[^.\n]{0,40}(free|gratuit|kostenlos)|free mode|mode gratuit|kostenlosen Modus/i;
+const OLD_BETA_SENTENCES = [
+  'Currently free during beta — no API key, no subscription.',
+  'Actuellement gratuit pendant la beta — pas de cle API, pas d’abonnement.',
+  'Derzeit kostenlos waehrend der Beta — kein API-Key, kein Abonnement.',
+  '**Currently running in free mode** during the launch period.',
+  'No API keys, no subscriptions, no rate limits. You pay per request, automatically.',
+  'Pas de cles API, pas d’abonnement, pas de limites de requetes.',
+  'Keine API-Keys, keine Abonnements, keine Rate-Limits.',
+];
+
+/** The dated note: a quotation block at the head that links the pricing page. */
+function hasDatedNote(text: string): boolean {
+  return text
+    .split('\n')
+    .slice(0, 24)
+    .some((l) => l.startsWith('>') && /\/pricing/.test(l));
+}
+
+const blogFiles = (lang: 'en' | 'fr' | 'de'): string[] =>
+  readdirSync(join(ROOT, 'frontend', 'content', lang, 'blog'))
+    .filter((f) => f.endsWith('.mdx'))
+    .map((f) => `frontend/content/${lang}/blog/${f}`);
+
+describe('the blog never promises the free key’s ceiling without its condition', () => {
+  it.each(['en', 'fr', 'de'] as const)('every post (%s)', (lang) => {
+    const found = blogFiles(lang).flatMap((rel) =>
+      sentences(read(rel))
+        .filter(promisesUnclaimedCeiling)
+        .map((s) => `${rel}: ${s.trim().slice(0, 160)}`),
+    );
+    expect(found, found.join('\n')).toEqual([]);
+  });
+
+  it.each([
+    `Ours: a free key with ${CEILING} requests a month, prepaid packs that do not expire.`,
+    `Chez nous : une clé gratuite à ${CEILING} requêtes par mois, des packs prépayés.`,
+    `Bei uns: ein kostenloser Schlüssel mit ${CEILING} Anfragen im Monat, Prepaid-Pakete.`,
+    `Free tier: ${CEILING} calls/month, no captcha, no signup form.`,
+    `A free key with ${CEILING} requests a month, no e-mail needed.`,
+  ])('catches the promise it exists for: %s', (sentence) => {
+    expect(promisesUnclaimedCeiling(sentence)).toBe(true);
+  });
+
+  it.each([
+    `A free key reaches ${CEILING} requests a month once claimed with a code sent by e-mail.`,
+    `Une clé gratuite atteint ${CEILING} requêtes par mois une fois réclamée par un code reçu par e-mail.`,
+    `Ein kostenloser Schlüssel erreicht ${CEILING} Anfragen im Monat, sobald er per E-Mail-Code bestätigt ist.`,
+    `A free key reaches ${CEILING} requests a month once it is tied to an e-mail address you can read.`,
+    `Une clé gratuite atteint ${CEILING} requêtes par mois une fois rattachée à une adresse e-mail que vous pouvez lire.`,
+    `Ein kostenloser Schlüssel erreicht ${CEILING} Anfragen im Monat, sobald er an eine lesbare E-Mail-Adresse gebunden ist.`,
+    'Your free tier is exhausted for 2026-07 (200/200 requests used).',
+    'Free for the next 200 requests, the next 2,000: there is no quota on this one.',
+  ])('lets a conditioned or unrelated sentence through: %s', (sentence) => {
+    expect(promisesUnclaimedCeiling(sentence)).toBe(false);
+  });
+});
+
+describe('the blog never speaks of a free beta without its dated note', () => {
+  it.each(['en', 'fr', 'de'] as const)('every post (%s)', (lang) => {
+    const found = blogFiles(lang).flatMap((rel) => {
+      const text = read(rel);
+      const problems: string[] = [];
+      if (FREE_BETA.test(text) && !hasDatedNote(text)) problems.push(`${rel}: no dated note`);
+      for (const old of OLD_BETA_SENTENCES) {
+        const needle = old.replace(/\*\*/g, '').slice(0, 28);
+        if (text.replace(/\*\*/g, '').replace(/’/g, "'").includes(needle.replace(/’/g, "'")))
+          problems.push(`${rel}: still says "${needle}"`);
+      }
+      return problems;
+    });
+    expect(found, found.join('\n')).toEqual([]);
+  });
+
+  it('knows a free beta when it reads one', () => {
+    for (const s of OLD_BETA_SENTENCES.slice(0, 4)) expect(FREE_BETA.test(s), s).toBe(true);
   });
 });
 

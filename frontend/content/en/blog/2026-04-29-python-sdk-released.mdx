@@ -24,7 +24,7 @@ result = client.validate_iban("CH9300762011623852957")
 print(result["valid"], result["bic"]["bank_name"])
 ```
 
-Free tier: 200 calls/month, no captcha, no signup form. The key is shown once — store it. After 200 calls, the same key keeps working through x402 (more on that below).
+Free tier: 200 calls/month once the key is tied to an e-mail address you can read, as in the example above (without one, the key starts lower; current terms on the [pricing page](/pricing)), no captcha, no signup form. The key is shown once — store it. After 200 calls, the same key keeps working through x402 (more on that below).
 
 If you only need the format check (mod-97 + structure, no BIC/SEPA/sanctions), it's free and unauthenticated — see yesterday's post on [the free format endpoint](/blog/2026-04-29-free-iban-format-endpoint):
 
