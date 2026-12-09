@@ -252,7 +252,7 @@
       "q2": "Kann ich es ohne Anmeldung testen?",
       "a2": "Ja. Ganz ohne Schlüssel beantwortet POST /v1/iban/validate bis zu {trialWeekly} Validierungen pro Woche je Adresse, vollständig.",
       "q3": "Was bringt ein kostenloser Schlüssel?",
-      "a3": "Alle Endpunkte. Das Erstellen des Schlüssels braucht weder Karte noch E-Mail; wenn Sie ihn später mit einer E-Mail-Adresse beanspruchen, steigt er auf {claimed} Anfragen pro Monat.",
+      "a3": "Alle Endpunkte. Das Erstellen des Schlüssels braucht weder Karte noch E-Mail; wenn Sie ihn später mit einer E-Mail-Adresse beanspruchen, steigt sein Kontingent auf {claimed} Anfragen pro Monat.",
       "q4": "Werden die gesendeten IBANs gespeichert?",
       "a4": "Nicht bei der Validierung: Jede IBAN wird im Speicher geprüft und nie abgelegt. Die Dateiprüfung bewahrt ihren Bericht, der Ihre Spalten übernimmt, 2 Stunden ohne Zahlung oder 24 Stunden nach der Zahlung auf und löscht ihn dann. Die Datenschutzerklärung beschreibt die Anfrage-Metadaten, die höchstens 12 Monate aufbewahrt werden."
     },
@@ -2824,7 +2824,7 @@
       "getKey": "Kostenlosen Schlüssel holen",
       "playground": "Playground öffnen"
     },
-    "footnote": "IBANforge-Zugangswege und Prüfumfang am 4. November 2026 geprüft. Für die Wettbewerber: Preise, Kontingente, kostenlose Angebote und die in der Tabelle genannten Leistungen am 24. September 2026 auf den öffentlichen Seiten erneut geprüft. Preise, Kontingente und kostenlose Angebote beider Tabellen wurden am 9. Dezember 2026 auf diesen Seiten nochmals geprüft: Nichts davon hatte sich geändert. Preise, Kontingente und Anfrageraten von AbstractAPI am 9. November 2026 erneut geprüft, so wie die Seite sie nach dem Laden im Browser anzeigt. Die Zeile zu openiban wurde am 3. Dezember 2026 erneut geprüft, die Einzelheiten stehen auf ihrer eigenen Seite. Die Zellen zu Anmeldung und Rechtsdokumenten von IBANAPI und AbstractAPI stammen aus der ersten Prüfung am 10. September 2026. Eine stumme Seite beweist nichts: Wo wir eine Leistung nicht geprüft haben, sagt es die Tabelle. Abrechnungszeiträume und Bankdatenkontingente werden getrennt ausgewiesen. Mehrwertsteuer, Lizenzen und die beim Kauf geltenden Bedingungen bestimmt der jeweilige Anbieter.",
+    "footnote": "IBANforge-Zugangswege und Prüfumfang am 4. November 2026 geprüft. Für die Wettbewerber: Preise, Kontingente, kostenlose Angebote und die in der Tabelle genannten Leistungen am 24. September 2026 auf den öffentlichen Seiten erneut geprüft. Preise, Kontingente und kostenlose Angebote beider Tabellen wurden am 9. Dezember 2026 auf ihren öffentlichen Seiten nochmals geprüft: Nichts davon hatte sich geändert. Preise, Kontingente und Anfrageraten von AbstractAPI am 9. November 2026 erneut geprüft, so wie die Seite sie nach dem Laden im Browser anzeigt. Die Zeile zu openiban wurde am 3. Dezember 2026 erneut geprüft, die Einzelheiten stehen auf ihrer eigenen Seite. Die Zellen zu Anmeldung und Rechtsdokumenten von IBANAPI und AbstractAPI stammen aus der ersten Prüfung am 10. September 2026. Eine stumme Seite beweist nichts: Wo wir eine Leistung nicht geprüft haben, sagt es die Tabelle. Abrechnungszeiträume und Bankdatenkontingente werden getrennt ausgewiesen. Mehrwertsteuer, Lizenzen und die beim Kauf geltenden Bedingungen bestimmt der jeweilige Anbieter.",
     "honest": {
       "heading": "Wo wir verlieren, klar gesagt",
       "items": [
@@ -2873,7 +2873,7 @@
         }
       ]
     },
-    "footnoteExtra": "Öffentliche Quellen geprüft am 24. September 2026, Preise erneut am 9. Dezember 2026:",
+    "footnoteExtra": "Öffentliche Quellen geprüft am 24. September 2026, Preise erneut am 9. Dezember 2026 (apilayer auf seiner Marktplatzseite, die eigene Website antwortet nicht mehr):",
     "uses": {
       "heading": "Mit Ihrem Anwendungsfall beginnen",
       "body": "Eine formal gültige IBAN, eine identifizierte Bank und ein geprüfter Kontoinhaber sind unterschiedliche Ergebnisse. IBANforge bestätigt weder das Konto noch seinen Inhaber.",
