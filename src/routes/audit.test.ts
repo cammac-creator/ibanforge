@@ -67,7 +67,9 @@ import {
 import { SAMPLE_CREDITOR_CSV } from '../lib/audit-sample.js';
 
 const withoutSheet = (v: unknown): unknown =>
-  JSON.parse(JSON.stringify(v), (k, x) => (k === 'sheet_audited' || k === 'sheets_in_file' ? undefined : x));
+  JSON.parse(JSON.stringify(v), (k, x) =>
+    k === 'sheet_audited' || k === 'sheets_in_file' ? undefined : x,
+  );
 
 const VALID_CH = 'CH1000230000000012345';
 const VALID_DE = 'DE89370400440532013000';

@@ -2178,7 +2178,7 @@ const SUMMARY_LABELS: Record<AuditLang, Record<string, string>> = {
     sheet: 'Synthèse',
     generated: 'Généré le',
     sheet_audited: 'Feuille auditée',
-    sheet_note: "Autres feuilles du classeur, non auditées (seule la première feuille est lue)",
+    sheet_note: 'Autres feuilles du classeur, non auditées (seule la première feuille est lue)',
     sheet_csv: 'Fichier CSV (pas de feuilles)',
     rows: 'Lignes contrôlées',
     ok: 'OK',
@@ -2201,7 +2201,8 @@ const SUMMARY_LABELS: Record<AuditLang, Record<string, string>> = {
     sheet: 'Zusammenfassung',
     generated: 'Erstellt am',
     sheet_audited: 'Geprüftes Blatt',
-    sheet_note: 'Weitere Blätter der Arbeitsmappe, nicht geprüft (nur das erste Blatt wird gelesen)',
+    sheet_note:
+      'Weitere Blätter der Arbeitsmappe, nicht geprüft (nur das erste Blatt wird gelesen)',
     sheet_csv: 'CSV-Datei (keine Blätter)',
     rows: 'Geprüfte Zeilen',
     ok: 'OK',
