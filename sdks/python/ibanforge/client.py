@@ -344,7 +344,7 @@ class IBANforge:
             return res.json()
 
     def usage(self) -> APIKeyUsage:
-        """Get the current month's quota usage for the configured API key."""
+        """Get the quota usage of the current period for the configured API key."""
         if not self.api_key:
             raise AuthError("usage() requires an API key — pass api_key='ifk_...' to the constructor")
         res = self._client.get("/v1/keys/usage")
