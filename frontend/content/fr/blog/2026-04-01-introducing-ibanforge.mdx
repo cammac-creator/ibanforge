@@ -43,7 +43,7 @@ Deux facteurs ont converge pour faire de ce moment le bon.
 
 Premierement, les agents IA sont desormais une realite. Des workflows qui necessitaient auparavant un humain naviguant dans un portail bancaire s'executent maintenant de maniere autonome -- mais uniquement si les outils sous-jacents sont fiables. Un agent qui soumet des IBAN invalides a un processeur de paiement cree de veritables erreurs financieres. La validation doit intervenir au niveau de l'outil, avant tout appel API a une banque.
 
-Deuxiemement, les **micropaiements x402** rendent l'economie du paiement a l'appel viable. Au lieu d'un abonnement mensuel qui cree de la friction pour les petits projets et surfacture les usages occasionnels, IBANforge facture des fractions de centime par appel en USDC, regles on-chain via le protocole x402. Pas d'inscription, pas de carte de credit, pas de limites de requetes. Vous payez ce que vous utilisez, quand vous l'utilisez.
+Deuxiemement, les **micropaiements x402** rendent l'economie du paiement a l'appel viable. Au lieu d'un abonnement mensuel qui cree de la friction pour les petits projets et surfacture les usages occasionnels, IBANforge facture des fractions de centime par appel en USDC, regles on-chain via le protocole x402. Pas d'inscription et pas de carte de credit. La limite generale de debit de l'API s'applique par adresse du client. Vous payez ce que vous utilisez, quand vous l'utilisez.
 
 Ensemble, ces deux evolutions -- workflows agentiques + micropaiements on-chain -- rendent possible une nouvelle classe d'API. IBANforge est concu pour ce monde.
 
@@ -80,7 +80,7 @@ curl https://api.ibanforge.com/v1/demo
 
 IBANforge est en ligne et pret pour la production des aujourd'hui. Voici ce que nous construisons pour la suite :
 
-- **Cles API + offre gratuite** -- 200 appels gratuits/mois pour les developpeurs, en complement du paiement a l'appel x402
+- **Cles API + offre gratuite** -- 200 appels gratuits/mois pour les developpeurs, une fois la cle rattachee a une adresse e-mail que vous pouvez lire, en complement du paiement a l'appel x402
 - **Base d'emetteurs etendue** -- davantage de correspondances EMI et neobanque pour une detection de vIBAN encore plus precise
 - **Validation par webhook** -- validez les IBAN en ligne lors de la soumission de formulaire via un embed leger
 - **Landing multilingue** -- versions FR/DE pour le marche europeen

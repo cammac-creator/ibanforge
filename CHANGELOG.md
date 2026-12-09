@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Older blog posts and the x402 page no longer state access conditions that changed (9 December 2026).** Two April announcements that spoke of a free beta or a free launch mode now open with a dated note pointing to the pricing page; every sentence that gave the free key's monthly ceiling now says it is reached once the key is tied to an e-mail address you can read; the x402 page and the introduction post no longer say there is no rate limit, and say the API's general request rate limit applies per client address. English, French and German. No price or quota changes.
+
 ## [1.12.0] — 2026-12-09
 
 ### Added

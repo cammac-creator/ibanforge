@@ -4,6 +4,8 @@ description: "Tout ce qui est inclus dans la version initiale d'IBANforge"
 date: "2026-04-01"
 ---
 
+> **Annonce d'avril 2026.** Les conditions decrites ici etaient celles de ce mois-la et ont change. Les conditions actuelles figurent sur la [page des tarifs](/fr/pricing) et dans la [documentation](/fr/docs/api-keys).
+
 # v1.0 — Journal des modifications du lancement
 
 Aujourd'hui, nous publions la version initiale d'IBANforge -- une API rapide et pensee pour les developpeurs, dediee a la validation d'IBAN et a la recherche BIC/SWIFT, avec micropaiements x402 et support MCP pour les agents IA.
@@ -54,13 +56,13 @@ Execution locale : `npm run mcp`
 
 ## Support des micropaiements x402
 
-IBANforge utilise le **protocole de paiement x402** -- des micropaiements natifs HTTP en USDC. Pas de cles API, pas d'abonnement, pas de limites de requetes. Vous payez par requete, automatiquement.
+IBANforge utilise le **protocole de paiement x402** -- des micropaiements natifs HTTP en USDC. Avec x402, aucune cle API n'est necessaire : vous payez par requete, automatiquement.
 
 - `POST /v1/iban/validate` -- 0,005 $
 - `POST /v1/iban/batch` -- 0,020 $
 - `GET /v1/bic/:code` -- 0,003 $
 
-**Actuellement en mode gratuit** pendant la periode de lancement. L'application des paiements x402 sera activee une fois l'infrastructure du facilitateur stabilisee.
+Au moment de cette annonce, l'API tournait en mode gratuit pendant la periode de lancement, avant l'application des paiements x402 ; cette periode est terminee.
 
 ## Specification OpenAPI
 

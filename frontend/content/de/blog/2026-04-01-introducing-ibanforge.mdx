@@ -43,7 +43,7 @@ Zwei Entwicklungen sind zusammengekommen, die den richtigen Zeitpunkt geschaffen
 
 Erstens sind KI-Agenten inzwischen Realitaet. Arbeitsprozesse, die frueher einen Menschen erforderten, der sich durch ein Bankportal klickt, laufen jetzt autonom -- aber nur, wenn die zugrunde liegenden Tools zuverlaessig sind. Ein Agent, der ungueltige IBANs an einen Zahlungsdienstleister uebermittelt, verursacht reale Finanzfehler. Die Validierung muss auf Tool-Ebene stattfinden, bevor ein API-Aufruf an eine Bank erfolgt.
 
-Zweitens machen **x402-Mikrozahlungen** ein Pay-per-Call-Modell wirtschaftlich tragfaehig. Anstelle eines monatlichen Abonnements, das bei kleinen Projekten Reibung erzeugt und bei gelegentlicher Nutzung zu teuer ist, berechnet IBANforge Bruchteile eines Cents pro Aufruf in USDC, abgewickelt on-chain ueber das x402-Protokoll. Keine Registrierung, keine Kreditkarte, keine Rate-Limits. Sie zahlen fuer das, was Sie nutzen, wenn Sie es nutzen.
+Zweitens machen **x402-Mikrozahlungen** ein Pay-per-Call-Modell wirtschaftlich tragfaehig. Anstelle eines monatlichen Abonnements, das bei kleinen Projekten Reibung erzeugt und bei gelegentlicher Nutzung zu teuer ist, berechnet IBANforge Bruchteile eines Cents pro Aufruf in USDC, abgewickelt on-chain ueber das x402-Protokoll. Keine Registrierung und keine Kreditkarte. Das allgemeine Ratenlimit der API gilt pro Client-Adresse. Sie zahlen fuer das, was Sie nutzen, wenn Sie es nutzen.
 
 Zusammen machen diese beiden Verschiebungen -- agentenbasierte Workflows + On-Chain-Mikrozahlungen -- eine neue Klasse von APIs moeglich. IBANforge ist fuer diese Welt entwickelt worden.
 
@@ -80,7 +80,7 @@ curl https://api.ibanforge.com/v1/demo
 
 IBANforge ist heute live und produktionsbereit. Hier ist, woran wir arbeiten:
 
-- **API-Keys + kostenloses Kontingent** -- 200 kostenlose Aufrufe/Monat fuer Entwickler, neben x402 Pay-per-Call
+- **API-Keys + kostenloses Kontingent** -- 200 kostenlose Aufrufe/Monat fuer Entwickler, sobald der Schluessel an eine lesbare E-Mail-Adresse gebunden ist, neben x402 Pay-per-Call
 - **Erweiterte Emittenten-Datenbank** -- mehr EMI- und Neobank-Zuordnungen fuer noch bessere vIBAN-Erkennung
 - **Webhook-Validierung** -- IBANs inline bei der Formularuebermittlung ueber ein leichtgewichtiges Embed validieren
 - **Mehrsprachige Landing-Page** -- FR/DE-Versionen fuer den europaeischen Markt

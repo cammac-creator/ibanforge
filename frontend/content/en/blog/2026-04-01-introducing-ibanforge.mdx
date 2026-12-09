@@ -43,7 +43,7 @@ Two things converged to make this the right moment.
 
 First, AI agents are now real. Workflows that used to require a human clicking through a banking portal now run autonomously — but only if the underlying tools are trustworthy. An agent that submits invalid IBANs to a payment processor creates real financial errors. Validation needs to happen at the tool level, before any API call to a bank.
 
-Second, **x402 micropayments** make pay-per-call economics viable. Instead of a monthly subscription that creates friction for small projects and over-charges for occasional use, IBANforge charges fractions of a cent per call in USDC, settled on-chain via the x402 protocol. No signup, no credit card, no rate limits. You pay for what you use, when you use it.
+Second, **x402 micropayments** make pay-per-call economics viable. Instead of a monthly subscription that creates friction for small projects and over-charges for occasional use, IBANforge charges fractions of a cent per call in USDC, settled on-chain via the x402 protocol. No signup and no credit card. The API’s general request rate limit applies per client address. You pay for what you use, when you use it.
 
 Together, these two shifts — agentic workflows + on-chain micropayments — make a new class of API possible. IBANforge is built for that world.
 
@@ -80,7 +80,7 @@ curl https://api.ibanforge.com/v1/demo
 
 IBANforge is live and production-ready today. Here is what we are building toward:
 
-- **API keys + free tier** — 200 free calls/month for developers, alongside x402 pay-per-call
+- **API keys + free tier** — 200 free calls/month for developers once the key is tied to an e-mail address you can read, alongside x402 pay-per-call
 - **Expanded issuer database** — more EMI and neobank mappings for even better vIBAN detection
 - **Webhook validation** — validate IBANs inline during form submission via a lightweight embed
 - **Multi-language landing** — FR/DE versions for the European market

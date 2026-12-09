@@ -24,7 +24,7 @@ result = client.validate_iban("CH9300762011623852957")
 print(result["valid"], result["bic"]["bank_name"])
 ```
 
-Free-Tier: 200 Aufrufe/Monat, kein Captcha, kein Anmeldeformular. Der Schlüssel wird genau einmal angezeigt — sicher speichern. Nach den 200 Aufrufen funktioniert derselbe Schlüssel über x402 weiter (mehr dazu unten).
+Free-Tier: 200 Aufrufe/Monat, sobald der Schlüssel an eine lesbare E-Mail-Adresse gebunden ist, wie im Beispiel oben (ohne Adresse beginnt der Schlüssel niedriger; aktuelle Bedingungen auf der [Preisseite](/de/pricing)), kein Captcha, kein Anmeldeformular. Der Schlüssel wird genau einmal angezeigt — sicher speichern. Nach den 200 Aufrufen funktioniert derselbe Schlüssel über x402 weiter (mehr dazu unten).
 
 Wenn Sie nur den Format-Check brauchen (mod-97 + Struktur, ohne BIC/SEPA/Sanktionen), ist das gratis und ohne Authentifizierung — siehe der gestrige Beitrag über [den kostenlosen Format-Endpunkt](/blog/2026-04-29-free-iban-format-endpoint):
 
