@@ -13,7 +13,7 @@ Validieren Sie eine einzelne IBAN mit vollständiger Prüfsummenverifizierung, l
 Weder Schlüssel noch Konto sind nötig. Zwei Adressen öffnen Sie mit einem einfachen GET: im Browser einfügen oder von einem Assistenten abrufen lassen.
 
 - [https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000](https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000): kostenlose Prüfung von Aufbau und Mod-97-Prüfsumme jeder IBAN, die Sie in die Adresse setzen. Sie nennt die Bank nicht.
-- [https://api.ibanforge.com/v1/demo/DE](https://api.ibanforge.com/v1/demo/DE): eine echte vollständige Validierung einer festen Beispiel-IBAN, mit Bank, BIC, Quelle und Datum. Ersetzen Sie `DE` durch einen anderen zweibuchstabigen Ländercode.
+- [https://api.ibanforge.com/v1/demo/DE](https://api.ibanforge.com/v1/demo/DE): eine echte vollständige Validierung einer festen Beispiel-IBAN, mit Bank, BIC, Quelle und Datum. Ersetzen Sie `DE` durch einen anderen zweibuchstabigen Ländercode. Trägt die offizielle Beispiel-IBAN eines Landes einen Bankcode, den das nationale Register niemandem zuweist (Österreich und Belgien), sagt die Antwort das (not_allocated), statt eine Bank zu nennen.
 
 Um die IBAN Ihrer Wahl mit Bank und BIC zu prüfen, senden Sie sie ohne Schlüssel per POST (die unten beschriebene Kostprobe ohne Schlüssel):
 

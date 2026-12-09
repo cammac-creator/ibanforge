@@ -35,7 +35,7 @@ export const COPY_EN: ApiPageCopy = {
       },
       {
         href: "https://api.ibanforge.com/v1/demo/DE",
-        body: "A real full validation of a fixed example IBAN: the bank, its BIC and the source, with the date. Replace DE by another two-letter country code.",
+        body: "A real full validation of a fixed example IBAN: the bank, its BIC and the source, with the date. Replace DE by another two-letter country code. Where the official example IBAN of a country carries a bank code that the national register allocates to nobody (Austria and Belgium), the answer says so (not_allocated) instead of naming a bank.",
       },
     ],
     post: "To validate the IBAN of your choice, bank and BIC included, use the POST shown at the top of this page, with no key: that is the keyless trial, a weekly allowance counted per source address.",

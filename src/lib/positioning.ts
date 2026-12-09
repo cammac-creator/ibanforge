@@ -550,7 +550,8 @@ export const TRY_FORMAT_LINE =
 
 export const TRY_DEMO_LINE =
   `Real full validations on fixed example IBANs: ${TRY_DEMO_URL} (several examples) and ${TRY_DEMO_COUNTRY_URL} (replace DE by another two-letter country code). ` +
-  'Each answer names the bank and its BIC with the source, and carries its date; these addresses never take an IBAN of your own.';
+  'Each answer carries its date and names the bank and its BIC with the source, except where the official example IBAN of a country carries a bank code that the national register allocates to nobody (Austria and Belgium): the answer then says so (not_allocated) instead of naming a bank. ' +
+  'These addresses never take an IBAN of your own.';
 
 export const TRY_VALIDATE_LINE =
   `The IBAN of your choice, in full, bank and BIC included: POST ${TRY_VALIDATE_URL} with {"iban":"${TRY_EXAMPLE_IBAN}"} and no key. ` +
@@ -594,7 +595,8 @@ export function tryWithoutSigningUpJson(): {
         url: TRY_DEMO_URL,
         gives:
           'Real full validations on fixed example IBANs, bank and BIC included, each with its source and its date. For one country: ' +
-          `${TRY_DEMO_COUNTRY_URL} (replace DE by another two-letter country code).`,
+          `${TRY_DEMO_COUNTRY_URL} (replace DE by another two-letter country code). ` +
+          'Where the official example IBAN of a country carries a bank code that the national register allocates to nobody (Austria and Belgium), the answer says not_allocated instead of naming a bank.',
         limit: 'Never takes an IBAN of your own.',
       },
       {

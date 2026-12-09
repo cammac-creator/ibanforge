@@ -10,6 +10,7 @@ import {
   TRY_FORMAT_URL,
   TRY_TITLE,
   TRY_VALIDATE_URL,
+  tryWithoutSigningUpJson,
   tryWithoutSigningUpLines,
   tryWithoutSigningUpSentence,
 } from '../lib/positioning.js';
@@ -149,4 +150,28 @@ describe('the static surfaces', () => {
       expect(text).toContain('not an IBAN');
     },
   );
+});
+
+describe('the per-country demo does not always name a bank', () => {
+  const NUANCE = /not_allocated/;
+
+  it('the block says that Austria and Belgium answer not_allocated', () => {
+    const text = tryWithoutSigningUpLines().join('\n');
+    expect(text).toMatch(NUANCE);
+    expect(text).toContain('Austria and Belgium');
+    expect(JSON.stringify(tryWithoutSigningUpJson())).toMatch(NUANCE);
+  });
+
+  it.each(PAGES.filter((rel) => rel.endsWith('.mdx') || rel.endsWith('.ts')))(
+    '%s carries the same nuance beside the country replacement',
+    (rel) => {
+      expect(read(rel)).toMatch(NUANCE);
+    },
+  );
+
+  it('the keyless MCP tool falls back to the format check once the trial is spent', () => {
+    const text = read('mcp/README.md').slice(0, 3500);
+    expect(text).toContain('format check only');
+    expect(text).toContain('_scope: format_only');
+  });
 });

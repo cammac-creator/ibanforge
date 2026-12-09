@@ -35,7 +35,7 @@ export const COPY_DE: ApiPageCopy = {
       },
       {
         href: "https://api.ibanforge.com/v1/demo/DE",
-        body: "Eine echte vollständige Validierung einer festen Beispiel-IBAN: Bank, BIC und Quelle, mit Datum. Ersetzen Sie DE durch einen anderen zweibuchstabigen Ländercode.",
+        body: "Eine echte vollständige Validierung einer festen Beispiel-IBAN: Bank, BIC und Quelle, mit Datum. Ersetzen Sie DE durch einen anderen zweibuchstabigen Ländercode. Trägt die offizielle Beispiel-IBAN eines Landes einen Bankcode, den das nationale Register niemandem zuweist (Österreich und Belgien), sagt die Antwort das (not_allocated), statt eine Bank zu nennen.",
       },
     ],
     post: "Um die IBAN Ihrer Wahl samt Bank und BIC zu prüfen, nutzen Sie den POST oben auf dieser Seite, ohne Schlüssel: Das ist die Kostprobe ohne Schlüssel, ein Wochenkontingent pro Quelladresse.",
