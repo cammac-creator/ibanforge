@@ -10,11 +10,15 @@ import type { SwissApiCopy, SwissApiLocale } from "./copy"
 import { COPY_DE } from "./copy-de"
 import { COPY_EN } from "./copy-en"
 import { COPY_FR } from "./copy-fr"
+import { COPY_DE as COPY_DE_GERMAN } from "../iban-api-deutschland/copy-de"
+import { COPY_EN as COPY_EN_GERMAN } from "../iban-api-deutschland/copy-en"
+import { COPY_FR as COPY_FR_GERMAN } from "../iban-api-deutschland/copy-fr"
 import captured from "./swiss-example.json"
 import {
   calendarYear,
   curlExample,
   DEMO_URL,
+  exampleHolds,
   SIX_READ_ON,
   SIX_RETIREMENT_PATH,
   SWISS_API_PATH,
@@ -148,16 +152,19 @@ describe("les faits viennent des exports, jamais du texte", () => {
 })
 
 describe("la réponse montrée est celle du registre", () => {
-  it("le code ancien est redirigé vers le nouveau dans l'export, sinon la page retire l'exemple", () => {
-    const entry = chIidFile().entries["04835"]
-    const example = swissExample()
-    if (entry?.register.redirect_iid === "00230") {
-      expect(example).not.toBeNull()
-      expect(example?.answer).toEqual(captured.answer)
-      expect(example?.capturedOn).toBe(captured.captured_on)
-    } else {
-      expect(example).toBeNull()
-    }
+  it("l'exemple n'est vrai que si l'export dit que l'ancien code est redirigé vers le nouveau", () => {
+    const redirected = { api: { iid: "00230", redirected_from: "04835" } }
+    expect(exampleHolds(redirected)).toBe(true)
+    expect(exampleHolds({ api: { iid: "00230" } })).toBe(false)
+    expect(exampleHolds({ api: { iid: "00231", redirected_from: "04835" } })).toBe(false)
+    expect(exampleHolds({ api: { iid: "00230", redirected_from: "04836" } })).toBe(false)
+    expect(exampleHolds(null)).toBe(false)
+    expect(exampleHolds(undefined)).toBe(false)
+  })
+
+  it("la page montre l'exemple exactement quand l'export de l'ancien code le permet", () => {
+    const holds = exampleHolds(chIidFile().entries["04835"])
+    expect(swissExample() !== null).toBe(holds)
   })
 
   it("l'IBAN d'exemple est celui de l'appel curl et de la réponse", () => {
@@ -236,6 +243,22 @@ describe("les liens internes mènent à des pages qui existent", () => {
     for (const locale of LOCALES) {
       const mdx = readFileSync(resolve(FRONTEND, "content", locale, "blog", "2026-11-04-six-iban-tool-retirement.mdx"), "utf8")
       expect(mdx).toContain(`${locale === "en" ? "" : `/${locale}`}${SWISS_API_PATH})`)
+    }
+  })
+
+  it("les nouveaux liens vers la page sont en place sur /vendors et sur la page allemande", () => {
+    const vendors = readFileSync(resolve(FRONTEND, "app/[locale]/vendors/page.tsx"), "utf8")
+    expect(vendors).toContain(`localePath(locale, "${SWISS_API_PATH}")`)
+    expect(vendors).toContain('t("args.swissLink")')
+    const german = readFileSync(resolve(FRONTEND, "app/[locale]/iban-api-deutschland/page.tsx"), "utf8")
+    expect(german).toContain("localePath(locale, SWISS_API_PATH)")
+    expect(german).toContain("{copy.europe.swissLink}")
+    for (const locale of LOCALES) {
+      const messages = JSON.parse(readFileSync(resolve(FRONTEND, `messages/${locale}.json`), "utf8"))
+      expect(String(messages.vendors.args.swissLink).length).toBeGreaterThan(20)
+    }
+    for (const copy of [COPY_DE_GERMAN, COPY_EN_GERMAN, COPY_FR_GERMAN]) {
+      expect(copy.europe.swissLink.length).toBeGreaterThan(20)
     }
   })
 

@@ -5,10 +5,25 @@
  * d'`AGENTS.md`) : la réponse tient dans un fichier JSON à côté de la page, et
  * c'est ici, côté API, qu'on la compare à ce que l'API calcule vraiment.
  *
- * Seuls les champs stables sont comparés : les dates de lecture (`as_of`) avancent
- * à chaque relecture hebdomadaire du registre SIX. Si SIX ne redirige plus ce
- * code, la page retire l'exemple d'elle-même (`swissExample()`) et ce test passe
- * sans rien comparer : un robot de données ne rend jamais `main` rouge pour cela.
+ * Ce test est rejoué par les robots de données (`refresh-ch-clearing.yml` chaque
+ * semaine, `refresh-bic.yml` chaque mois) APRÈS la relecture de SIX et AVANT leur
+ * commit : il ne doit donc jamais dépendre d'une donnée qu'une mise à jour
+ * ordinaire de SIX change (nom, adresse, BIC, liste des QR-IID, rails, `as_of`).
+ *
+ * Ce qui est comparé, et seulement cela, quand l'API redirige encore l'ancien
+ * code 04835 vers l'IID 00230 :
+ *   - bank_code_check : `value`, `status`, `match`, `register`, `authoritative` ;
+ *   - bic : `basis`, `authoritative`, `source`, `redirected_from` ;
+ *   - clearing : `iid`.
+ * Ce qui n'est PAS comparé : le nom et l'adresse de l'établissement, le BIC
+ * lui-même, `clearing.qr_iid`, `qr_iids`, les rails de paiement, toute date.
+ *
+ * Quand l'API ne redirige plus ce code, rien n'est comparé et le test passe : la
+ * page retire alors l'exemple d'elle-même (`exampleHolds()` de `page-data.ts`),
+ * dès que l'export du site (`frontend/data/registers/ch-iid.json`), écrit par le
+ * même robot dans le même commit que la base, suit. La page et ce test lisent la
+ * même condition : `api.redirected_from` et `api.iid` de l'export d'un côté,
+ * `bic.redirected_from` et `clearing.iid` de la réponse de l'autre.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,6 +32,9 @@ import { enrichResult } from '../src/lib/enrich.js';
 import { validateIBAN } from '../src/lib/iban.js';
 
 const PAGE = join(import.meta.dirname, '..', 'frontend', 'app', '[locale]', 'iban-api-schweiz');
+
+const OLD_IID = '04835';
+const NEW_IID = '00230';
 
 interface Shown {
   captured_on: string;
@@ -46,9 +64,8 @@ function answer(iban: string): Answer {
   return result as unknown as Answer;
 }
 
-/** Les dates de lecture changent à chaque passage du robot : jamais comparées. */
-function stable(o: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(o).filter(([key]) => key !== 'as_of'));
+function only(o: Record<string, unknown> | null, keys: string[]): Record<string, unknown> {
+  return Object.fromEntries(keys.map((key) => [key, o?.[key]]));
 }
 
 describe('la page suisse montre ce que l’API répond', () => {
@@ -57,14 +74,16 @@ describe('la page suisse montre ce que l’API répond', () => {
     expect(shown.captured_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  it('registre SIX, BIC, redirection et rails : les champs stables sont ceux de l’API', () => {
+  it('registre SIX, redirection et IID du successeur : les seuls champs stables sont ceux de l’API', () => {
     const r = answer(shown.answer.iban);
     expect(r.valid).toBe(shown.answer.valid);
-    // Le registre ne redirige plus ce code : la page retire l'exemple, rien à comparer.
-    if (r.bic?.redirected_from !== '04835') return;
-    expect(r.bank_code_check).toMatchObject(stable(shown.answer.bank_code_check));
-    expect(r.bic).toMatchObject(stable(shown.answer.bic));
-    expect(r.clearing).toMatchObject(shown.answer.clearing);
+    // L'API ne redirige plus ce code : la page retire l'exemple, rien à comparer.
+    if (r.bic?.redirected_from !== OLD_IID || r.clearing?.iid !== NEW_IID) return;
+    const check = ['value', 'status', 'match', 'register', 'authoritative'];
+    expect(only(r.bank_code_check, check)).toEqual(only(shown.answer.bank_code_check, check));
+    const bic = ['basis', 'authoritative', 'source', 'redirected_from'];
+    expect(only(r.bic, bic)).toEqual(only(shown.answer.bic, bic));
+    expect(r.clearing?.iid).toBe(shown.answer.clearing.iid);
   });
 
   it('la page ne montre aucune valeur des registres EPC, servis mais jamais redistribués', () => {

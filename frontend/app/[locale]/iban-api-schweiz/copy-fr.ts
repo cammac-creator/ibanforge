@@ -77,7 +77,7 @@ export const COPY_FR: SwissApiCopy = {
       },
       {
         title: 'QR-IBAN et QR-IID',
-        body: 'Un IID entre 30000 et 31999 est un QR-IID. La route GET /v1/ch/clearing/:iid accepte un IID ou un QR-IID et renvoie l’établissement, son BIC, la participation à SIC et à euroSIC, les paiements instantanés en CHF, LSV+/BDD et le QR-IID. Elle demande une clé : l’essai sans clé ne la couvre pas.',
+        body: 'Un IID entre 30000 et 31999 est un QR-IID. La route GET /v1/ch/clearing/:iid accepte un IID ou un QR-IID et renvoie l’établissement, son BIC, la participation à SIC et à euroSIC, les paiements instantanés en CHF, LSV+/BDD et le QR-IID. Elle demande une clé ou un paiement à l’appel (x402) : l’essai sans clé ne la couvre pas.',
       },
       {
         title: 'QR-facture, références, calendrier',
@@ -99,7 +99,7 @@ export const COPY_FR: SwissApiCopy = {
     items: [
       {
         title: 'Les registres nationaux, lus en entier ou en partie',
-        body: 'Les registres de l’Allemagne, de l’Autriche, de la Belgique, de la Slovaquie, de la Tchéquie, de la Bulgarie, de la Suisse et du Liechtenstein sont lus en entier : un code absent revient not_allocated. Dans les autres des {countries} pays IBAN, un registre partiel ou une table composite nomme la banque, et la réponse dit qu’elle ne peut pas exclure un code.',
+        body: 'Les registres de l’Allemagne, de l’Autriche, de la Belgique, de la Slovaquie, de la Tchéquie, de la Bulgarie, de la Suisse et du Liechtenstein sont lus en entier : un code absent revient not_allocated. Dans les autres pays IBAN couverts (sur {countries}), un registre partiel ou une table composite nomme la banque, et la réponse dit qu’elle ne peut pas exclure un code.',
       },
       {
         title: 'Le type d’émetteur',
@@ -138,7 +138,7 @@ export const COPY_FR: SwissApiCopy = {
       },
       {
         title: 'La Verification of Payee en Suisse',
-        body: 'Les banques suisses ne sont pas tenues à la Verification of Payee, qui vise les banques de la zone euro. Notre article du 2 septembre 2026 donne le document derrière chaque affirmation. Ni SIX ni IBANforge ne s’y substituent.',
+        body: 'L’obligation européenne de Verification of Payee lie les prestataires de paiement des États membres de l’UE : la zone euro depuis le 9 octobre 2025, les autres États membres dès le 9 juillet 2027. Elle ne lie pas les banques suisses : notre article du 2 septembre 2026 n’y trouve ni obligation ni date, et donne le document derrière chaque affirmation. Ni SIX ni IBANforge ne s’y substituent.',
       },
       {
         title: 'Où tournent les données',
@@ -237,7 +237,7 @@ export const COPY_FR: SwissApiCopy = {
       },
       {
         q: 'Un IBAN suisse dont la clé de contrôle est juste peut-il pointer vers une banque qui n’existe pas ?',
-        a: 'Oui. L’IBAN d’exemple du registre de Swift, CH93 0076 2011 6238 5295 7, passe la clé de contrôle, et son code banque 00762 n’est attribué à personne dans le registre de SIX. IBANforge répond not_allocated ; le contrôle d’IBAN de SIX signale un IID invalide.',
+        a: 'Oui. L’IBAN d’exemple du registre de Swift, CH93 0076 2011 6238 5295 7, passe la clé de contrôle, et son code banque 00762 n’est attribué à personne dans le registre de SIX. IBANforge répond not_allocated ; le contrôle d’IBAN de SIX a signalé un IID invalide (relevé le 9 décembre 2026).',
       },
       {
         q: 'Que faire d’un ancien IID fusionné dans le fichier fournisseurs ?',
@@ -252,7 +252,7 @@ export const COPY_FR: SwissApiCopy = {
   next: {
     heading: 'Pour aller plus loin',
     retirement: 'Fin de l’outil IBAN SIX : préparer son intégration pour 2027',
-    swissIban: 'Contrôler une IBAN suisse : clé, registre de SIX, QR-IBAN',
+    swissIban: 'Vérifier un IBAN suisse : clé de contrôle, registre des IID de SIX, QR-IBAN',
     qrIban: 'QR-IBAN suisse : compte, référence et contrôle de QR-facture',
     german: 'La même question pour l’Allemagne : la Bundesbank',
     alternatives: 'Alternatives, une page par fournisseur',

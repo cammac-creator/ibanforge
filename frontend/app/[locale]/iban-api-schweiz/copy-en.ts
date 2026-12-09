@@ -77,7 +77,7 @@ export const COPY_EN: SwissApiCopy = {
       },
       {
         title: 'QR-IBAN and QR-IID',
-        body: 'An IID between 30000 and 31999 is a QR-IID. The route GET /v1/ch/clearing/:iid takes an IID or a QR-IID and returns the institution, its BIC, participation in SIC and euroSIC, instant payments in CHF, LSV+/BDD and the QR-IID. It needs a key: the keyless trial does not cover it.',
+        body: 'An IID between 30000 and 31999 is a QR-IID. The route GET /v1/ch/clearing/:iid takes an IID or a QR-IID and returns the institution, its BIC, participation in SIC and euroSIC, instant payments in CHF, LSV+/BDD and the QR-IID. It needs a key or pay-per-call payment (x402): the keyless trial does not cover it.',
       },
       {
         title: 'QR-bill, references, calendar',
@@ -99,7 +99,7 @@ export const COPY_EN: SwissApiCopy = {
     items: [
       {
         title: 'National registers, read in full or in part',
-        body: 'The registers of Germany, Austria, Belgium, Slovakia, the Czech Republic, Bulgaria, Switzerland and Liechtenstein are read in full: a missing code comes back as not_allocated. In the other of the {countries} IBAN countries, a partial register or a composite table names the bank, and the answer says it cannot rule a code out.',
+        body: 'The registers of Germany, Austria, Belgium, Slovakia, the Czech Republic, Bulgaria, Switzerland and Liechtenstein are read in full: a missing code comes back as not_allocated. In the other IBAN countries of the {countries} covered, a partial register or a composite table names the bank, and the answer says it cannot rule a code out.',
       },
       {
         title: 'The issuer type',
@@ -138,7 +138,7 @@ export const COPY_EN: SwissApiCopy = {
       },
       {
         title: 'Verification of Payee in Switzerland',
-        body: 'Swiss banks are not bound by Verification of Payee, which targets banks in the euro area. Our article of 2 September 2026 gives the document behind every statement. Neither SIX nor IBANforge replaces it.',
+        body: 'The European Verification of Payee obligation binds payment service providers in EU Member States: the euro area since 9 October 2025, the other Member States from 9 July 2027. It does not bind Swiss banks: our article of 2 September 2026 finds neither an obligation nor a date there, and gives the document behind every statement. Neither SIX nor IBANforge replaces it.',
       },
       {
         title: 'Where the data runs',
@@ -237,7 +237,7 @@ export const COPY_EN: SwissApiCopy = {
       },
       {
         q: 'Can a Swiss IBAN with correct check digits point to a bank that does not exist?',
-        a: 'Yes. The example IBAN of the Swift registry, CH93 0076 2011 6238 5295 7, passes the check digits, and its bank code 00762 is allocated to nobody in the SIX register. IBANforge answers not_allocated; the SIX IBAN check reports an invalid IID.',
+        a: 'Yes. The example IBAN of the Swift registry, CH93 0076 2011 6238 5295 7, passes the check digits, and its bank code 00762 is allocated to nobody in the SIX register. IBANforge answers not_allocated; the SIX IBAN check reported an invalid IID (observed on 9 December 2026).',
       },
       {
         q: 'What to do with a merged former IID in the supplier file?',
@@ -252,7 +252,7 @@ export const COPY_EN: SwissApiCopy = {
   next: {
     heading: 'Read on',
     retirement: 'End of the SIX IBAN tool: prepare your integration for 2027',
-    swissIban: 'Checking a Swiss IBAN: check digits, the SIX register, QR-IBAN',
+    swissIban: 'Checking a Swiss IBAN: check digits, the SIX IID register, QR-IBAN',
     qrIban: 'Swiss QR-IBAN: account, reference and QR-bill check',
     german: 'The same question for Germany: the Bundesbank',
     alternatives: 'Alternatives, one page per provider',

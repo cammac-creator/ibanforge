@@ -12,7 +12,7 @@ export const COPY_DE: SwissApiCopy = {
     eyebrow: 'Schweiz · Liechtenstein · SIX · ERP',
     h1: 'IBAN-API für ein ERP in der Schweiz: was SIX leistet, was IBANforge ergänzt',
     answer:
-      'Für Schweizer und liechtensteinische IBAN ist das Bankenstamm-Register von SIX (BankMaster) die maßgebende Quelle. IBANforge liest dieses Register: Die API sagt, ob die Bankleitzahl vergeben ist, nennt die Bank und ihren 11-stelligen BIC und gibt zu jeder Antwort Quelle und Datum an. Für ausländische Lieferanten in derselben Datei antwortet sie in {countries} Ländern und sagt jedes Mal, woher die Antwort stammt.',
+      'Für Schweizer und liechtensteinische IBAN ist das Bankenstamm-Register von SIX (BankMaster) die massgebende Quelle. IBANforge liest dieses Register: Die API sagt, ob die Bankleitzahl vergeben ist, nennt die Bank und ihren 11-stelligen BIC und gibt zu jeder Antwort Quelle und Datum an. Für ausländische Lieferanten in derselben Datei antwortet sie in {countries} Ländern und sagt jedes Mal, woher die Antwort stammt.',
     limit:
       'Weder SIX noch IBANforge prüfen den Namen des Kontoinhabers, und keiner von beiden belegt, dass das Konto existiert oder offen ist.',
     interest:
@@ -39,7 +39,7 @@ export const COPY_DE: SwissApiCopy = {
       },
       {
         title: 'Das IBAN-Tool, dessen Download endet',
-        body: 'SIX kündigt an, dass das IBAN-Tool (Windows- und Java-Version) ab dem 1. Januar 2027 nicht mehr zum Download angeboten wird. Die Plausibilisierung einer IBAN, einschließlich der Gültigkeitsprüfung der IID, steht weiterhin auf der Webseite von SIX zur Verfügung.',
+        body: 'SIX kündigt an, dass das IBAN-Tool (Windows- und Java-Version) ab dem 1. Januar 2027 nicht mehr zum Download angeboten wird. Die Plausibilisierung einer IBAN, einschliesslich der Gültigkeitsprüfung der IID, steht weiterhin auf der Webseite von SIX zur Verfügung.',
       },
     ],
     sourcesTitle: 'Quellen von SIX',
@@ -77,11 +77,11 @@ export const COPY_DE: SwissApiCopy = {
       },
       {
         title: 'QR-IBAN und QR-IID',
-        body: 'Eine IID zwischen 30000 und 31999 ist eine QR-IID. Die Route GET /v1/ch/clearing/:iid nimmt eine IID oder eine QR-IID und liefert das Institut, seinen BIC, die Teilnahme an SIC und euroSIC, Instant Payments in CHF, LSV+/BDD und die QR-IID. Sie verlangt einen Schlüssel: Die Kostprobe ohne Schlüssel deckt sie nicht ab.',
+        body: 'Eine IID zwischen 30000 und 31999 ist eine QR-IID. Die Route GET /v1/ch/clearing/:iid nimmt eine IID oder eine QR-IID und liefert das Institut, seinen BIC, die Teilnahme an SIC und euroSIC, Instant Payments in CHF, LSV+/BDD und die QR-IID. Sie verlangt einen Schlüssel oder die Zahlung pro Aufruf (x402): Die Kostprobe ohne Schlüssel deckt sie nicht ab.',
       },
       {
         title: 'QR-Rechnung, Referenzen, Kalender',
-        body: 'Die Prüfung einer QR-Rechnung und die einer Zahlungsreferenz (der QR-Referenz, QRR) sind kostenlos und ohne Schlüssel. Der Clearing-Kalender nennt die Schließungstage von SIC, euroSIC und T2.',
+        body: 'Die Prüfung einer QR-Rechnung und die einer Zahlungsreferenz (der QR-Referenz, QRR) sind kostenlos und ohne Schlüssel. Der Clearing-Kalender nennt die Schliessungstage von SIC, euroSIC und T2.',
       },
     ],
     links: {
@@ -99,7 +99,7 @@ export const COPY_DE: SwissApiCopy = {
     items: [
       {
         title: 'Die nationalen Register, ganz oder teilweise gelesen',
-        body: 'Die Register von Deutschland, Österreich, Belgien, der Slowakei, Tschechien, Bulgarien, der Schweiz und Liechtenstein werden vollständig gelesen: Ein fehlender Code kommt als not_allocated zurück. In den übrigen der {countries} IBAN-Länder nennt ein Teilregister oder eine zusammengesetzte Tabelle die Bank, und die Antwort sagt, dass sie einen Code nicht ausschließen kann.',
+        body: 'Die Register von Deutschland, Österreich, Belgien, der Slowakei, Tschechien, Bulgarien, der Schweiz und Liechtenstein werden vollständig gelesen: Ein fehlender Code kommt als not_allocated zurück. In den übrigen IBAN-Ländern der {countries} abgedeckten nennt ein Teilregister oder eine zusammengesetzte Tabelle die Bank, und die Antwort sagt, dass sie einen Code nicht ausschliessen kann.',
       },
       {
         title: 'Der Emittententyp',
@@ -134,11 +134,11 @@ export const COPY_DE: SwissApiCopy = {
       },
       {
         title: 'Die Existenz des Kontos',
-        body: 'Eine vergebene Bankleitzahl nennt eine Bank im Register, belegt aber kein offenes Konto. Das weiß nur die Bank des Begünstigten.',
+        body: 'Eine vergebene Bankleitzahl nennt eine Bank im Register, belegt aber kein offenes Konto. Das weiss nur die Bank des Begünstigten.',
       },
       {
         title: 'Verification of Payee in der Schweiz',
-        body: 'Die Schweizer Banken sind nicht zur Verification of Payee verpflichtet, die sich an die Banken im Euroraum richtet. Unser Beitrag vom 2. September 2026 nennt zu jeder Aussage das Dokument. Weder SIX noch IBANforge ersetzen sie.',
+        body: 'Die europäische Pflicht zur Verification of Payee bindet die Zahlungsdienstleister der EU-Mitgliedstaaten: im Euroraum seit dem 9. Oktober 2025, in den übrigen Mitgliedstaaten ab dem 9. Juli 2027. Sie bindet die Schweizer Banken nicht: Unser Beitrag vom 2. September 2026 findet dort weder eine Pflicht noch ein Datum und nennt zu jeder Aussage das Dokument. Weder SIX noch IBANforge ersetzen sie.',
       },
       {
         title: 'Wo die Daten laufen',
@@ -233,11 +233,11 @@ export const COPY_DE: SwissApiCopy = {
     items: [
       {
         q: 'Welche API soll ich nutzen, um die IBAN meiner Lieferanten vor der Zahlung in einem ERP in der Schweiz zu prüfen?',
-        a: 'Für ausschließlich Schweizer und liechtensteinische IBAN ist die Swiss Bank Master API von SIX die offizielle Quelle, zusammen mit ihrem Bankenstamm zu verwenden. Enthält die Datei auch ausländische Lieferanten, antwortet IBANforge in einem Aufruf für {countries} Länder: Validierung, Bank, BIC, Quelle und Vergabe der Bankleitzahl, wo das nationale Register gelesen wird. Keine der beiden prüft den Namen des Kontoinhabers.',
+        a: 'Für ausschliesslich Schweizer und liechtensteinische IBAN ist die Swiss Bank Master API von SIX die offizielle Quelle, zusammen mit ihrem Bankenstamm zu verwenden. Enthält die Datei auch ausländische Lieferanten, antwortet IBANforge in einem Aufruf für {countries} Länder: Validierung, Bank, BIC, Quelle und Vergabe der Bankleitzahl, wo das nationale Register gelesen wird. Keine der beiden prüft den Namen des Kontoinhabers.',
       },
       {
         q: 'Kann eine Schweizer IBAN mit richtiger Prüfziffer auf eine Bank zeigen, die es nicht gibt?',
-        a: 'Ja. Die Beispiel-IBAN aus dem Register von Swift, CH93 0076 2011 6238 5295 7, besteht die Prüfziffer, und ihre Bankleitzahl 00762 ist im Register von SIX niemandem zugeteilt. IBANforge antwortet not_allocated; die IBAN-Prüfung von SIX meldet eine ungültige IID.',
+        a: 'Ja. Die Beispiel-IBAN aus dem Register von Swift, CH93 0076 2011 6238 5295 7, besteht die Prüfziffer, und ihre Bankleitzahl 00762 ist im Register von SIX niemandem zugeteilt. IBANforge antwortet not_allocated; die IBAN-Prüfung von SIX hat eine ungültige IID gemeldet (abgerufen am 9. Dezember 2026).',
       },
       {
         q: 'Was tun mit einer früheren, überführten IID in der Lieferantendatei?',

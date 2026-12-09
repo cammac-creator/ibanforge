@@ -88,13 +88,23 @@ export function swissApiCopy(locale: string): SwissApiCopy {
 }
 
 /**
+ * The one condition under which the example is true: the API answer the export
+ * holds for the old code names the new code as the institution and keeps the old
+ * one in `redirected_from`. `scripts/swiss-api-page.test.ts` reads the same two
+ * facts in the live answer (`bic.redirected_from`, `clearing.iid`), and the export
+ * is the output of that answer (`npm run pages:export`).
+ */
+export function exampleHolds(entry: { api: Record<string, unknown> } | null | undefined): boolean {
+  return !!entry && entry.api.redirected_from === OLD_IID && entry.api.iid === NEW_IID;
+}
+
+/**
  * The captured answer, or null if the register export no longer redirects the
  * old code to the new one (the weekly SIX reading changed it): the page then
- * drops the example and the test of the page says so.
+ * drops the example rather than show an answer the API no longer gives.
  */
 export function swissExample(): { answer: Record<string, unknown>; capturedOn: string } | null {
-  const entry = chIidFile().entries[OLD_IID];
-  if (!entry || entry.register.redirect_iid !== NEW_IID) return null;
+  if (!exampleHolds(chIidFile().entries[OLD_IID])) return null;
   if (!ibanChecksumPasses(SWISS_EXAMPLE_IBAN)) return null;
   return { answer: captured.answer as Record<string, unknown>, capturedOn: captured.captured_on };
 }
