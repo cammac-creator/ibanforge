@@ -809,7 +809,7 @@ export class IBANforge {
     return new IBANforge({ ...clientConfig, apiKey: '' }).post('/v1/keys/generate', body);
   }
 
-  /** Current month's quota usage for the configured API key. */
+  /** Quota usage of the current period for the configured API key. */
   usage(): Promise<APIKeyUsage> {
     if (!this.apiKey) throw new AuthError("usage() requires an API key — pass { apiKey: 'ifk_...' } to the constructor");
     return this.get('/v1/keys/usage');
