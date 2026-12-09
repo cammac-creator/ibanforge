@@ -157,6 +157,7 @@ export const COPY_FR: GermanApiCopy = {
     elsewhere:
       'Dans le reste des {countries} pays IBAN, un registre partiel ou une table composite nomme la banque, et la réponse dit qu\'elle ne peut pas écarter un code. Un appel en lot prend jusqu\'à 100 IBAN.',
     link: 'Formats d\'IBAN et registres par pays',
+    swissLink: 'Pour un ERP en Suisse : ce que fait SIX, ce qu\'IBANforge ajoute',
   },
   next: {
     heading: 'Pour aller plus loin',

@@ -9,6 +9,7 @@ import { localePath } from "@/lib/locale-path"
 import { alternativesCopy, vendorPath } from "../alternatives/page-data"
 import { VENDORS, VENDOR_SLUGS, type VendorSlug } from "../alternatives/vendors"
 import { CODE_ARTICLE_PATH, WELCHE_BANK_PATH } from "../iban-welche-bank/page-data"
+import { SWISS_API_PATH } from "../iban-api-schweiz/page-data"
 import {
   allocatedExample,
   AUTHORITIES_READ_ON,
@@ -324,6 +325,11 @@ export default async function GermanApiPage({ params }: { params: Promise<{ loca
         <p className="text-sm mt-4">
           <Link href={localePath(locale, "/iban")} className={linkClass}>
             {copy.europe.link}
+          </Link>
+        </p>
+        <p className="text-sm mt-2">
+          <Link href={localePath(locale, SWISS_API_PATH)} className={linkClass}>
+            {copy.europe.swissLink}
           </Link>
         </p>
       </section>

@@ -157,6 +157,7 @@ export const COPY_EN: GermanApiCopy = {
     elsewhere:
       'In the rest of the {countries} IBAN countries a partial register or a composite map names the bank, and the answer says that it cannot rule a code out. A batch call takes up to 100 IBANs.',
     link: 'IBAN formats and registers by country',
+    swissLink: 'For an ERP in Switzerland: what SIX does, what IBANforge adds',
   },
   next: {
     heading: 'Read on',

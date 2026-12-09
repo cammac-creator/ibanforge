@@ -97,6 +97,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       // "Which API checks a German IBAN and names the bank and the BIC?"
       // (05/11/2026), in the three languages.
       { url: `${prefix}/iban-api-deutschland`, changeFrequency: "monthly", priority: 0.8 },
+      // "Which API checks my suppliers' IBANs in an ERP in Switzerland?"
+      // (09/12/2026): what SIX does and what IBANforge adds, in the three languages.
+      { url: `${prefix}/iban-api-schweiz`, changeFrequency: "monthly", priority: 0.8 },
       // The closing days of SIC, euroSIC and T2, one page per year with a data
       // file (18/11/2026), in the three languages.
       ...calendarYears().map((year) => ({

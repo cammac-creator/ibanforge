@@ -158,6 +158,7 @@ export const COPY_DE: GermanApiCopy = {
     elsewhere:
       'In den übrigen der {countries} IBAN-Länder nennt ein Teilregister oder eine zusammengesetzte Tabelle die Bank, und die Antwort sagt, dass sie einen Code nicht ausschließen kann. Eine Sammelprüfung nimmt bis zu 100 IBANs je Aufruf.',
     link: 'IBAN-Formate und Register nach Land',
+    swissLink: 'Für ein ERP in der Schweiz: was SIX leistet, was IBANforge ergänzt',
   },
   next: {
     heading: 'Weiterlesen',

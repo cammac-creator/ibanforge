@@ -32,6 +32,7 @@ export const PAGE_TEMPLATES = [
   '/iban',
   '/iban/:cc',
   '/iban-api-deutschland',
+  '/iban-api-schweiz',
   '/iban-validation-api',
   '/iban-welche-bank',
   '/iid',

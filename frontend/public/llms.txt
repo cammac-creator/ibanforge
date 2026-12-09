@@ -164,6 +164,7 @@ Zero to first payment in 3 steps (wallet with budget → USDC on Base → one $4
 ## Reference pages (human-readable, one URL per code)
 - IBAN format by country (89 countries: length, layout, official example, register checked): https://ibanforge.com/iban?src=llms
 - German IBAN API, the Bundesbank register, bank and BIC, Verification of Payee and a comparison (in German): https://ibanforge.com/de/iban-api-deutschland?src=llms
+- IBAN API for an ERP in Switzerland, what the SIX bank register and API do, what IBANforge adds, with the real answer on a Swiss IBAN: https://ibanforge.com/iban-api-schweiz?src=llms · in French: https://ibanforge.com/fr/iban-api-schweiz?src=llms · in German: https://ibanforge.com/de/iban-api-schweiz?src=llms
 - German Bankleitzahlen: https://ibanforge.com/de/blz?src=llms · Swiss IID: https://ibanforge.com/iid?src=llms · Austrian bank codes: https://ibanforge.com/de/at?src=llms · Belgian bank codes: https://ibanforge.com/be?src=llms
 - Code to copy, bank name and BIC from an IBAN in Node.js (ten lines, with the real answer): https://ibanforge.com/blog/2026-12-03-iban-bank-name-bic-nodejs?src=llms · the same in Python: https://ibanforge.com/blog/2026-12-03-iban-bank-name-bic-python?src=llms · in PHP: https://ibanforge.com/blog/2026-12-03-iban-bank-name-bic-php?src=llms · SDKs, Java and .NET: https://ibanforge.com/docs/recipes?src=llms
 - Moving from openiban, field by field: https://ibanforge.com/alternatives/openiban?src=llms
