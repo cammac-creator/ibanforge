@@ -26,7 +26,16 @@ export interface AuditStatus {
     countries: Array<{ code: string; rows: number; register_basis?: RegisterBasis }>;
     rows_without_authoritative_register?: number;
     columns_detected: string[];
+    // Optionnels pour la même raison : une API antérieure au 09/12/2026, ou un
+    // rapport gardé avant cette date, ne les sert pas. Absents, le bloc des
+    // colonnes ne s'affiche pas.
+    column_mapping?: ColumnMappingEntry[];
+    column_notes?: ColumnNote[];
     address_checked: boolean;
+    // Absents d'une API ou d'un rapport antérieurs au 09/12/2026 : le bloc ne
+    // s'affiche alors pas. `sheet_audited` vaut null pour un CSV.
+    sheet_audited?: string | null;
+    sheets_in_file?: number;
   };
   preview: Array<{
     line: number;
@@ -38,6 +47,21 @@ export interface AuditStatus {
   }>;
   download: string | null;
 }
+
+export interface ColumnMappingEntry {
+  role: string;
+  header: string;
+  position: number;
+  found_by: "header" | "content";
+}
+
+export interface ColumnNote {
+  code: "role_ambiguous" | "iban_by_content";
+  role: string;
+  others: Array<{ position: number; header: string }>;
+}
+
+const COLUMN_ROLES = new Set(["iban", "name", "bic", "street", "building", "postal", "city", "country"]);
 
 export type RegisterBasis = "authoritative" | "partial" | "none";
 
@@ -53,6 +77,8 @@ export function AuditSummaryView({ status, masked, demonstration = false }: { st
   const codes = Object.entries(s.by_code).sort((a, b) => b[1] - a[1]);
   // Une API antérieure au 22/09/2026 ne sert pas ces champs. Rien ne s'invente :
   // on montre le bloc seulement quand la réponse le porte.
+  const mapping = s.column_mapping ?? [];
+  const notes = s.column_notes ?? [];
   const missingRegister = s.rows_without_authoritative_register;
   const showRegisters =
     missingRegister !== undefined && s.countries.some((c) => c.register_basis !== undefined);
@@ -61,6 +87,11 @@ export function AuditSummaryView({ status, masked, demonstration = false }: { st
       <p className="rounded-lg border border-amber-300/60 bg-amber-50/60 dark:bg-amber-950/20 p-4 text-sm leading-relaxed">
         {t("preview.meaning", { errors: s.error, warnings: s.warning })}
       </p>
+      {s.sheet_audited && (s.sheets_in_file ?? 1) > 1 ? (
+        <p className="rounded-lg border p-4 text-sm leading-relaxed" data-testid="audit-sheet-note">
+          {t("preview.sheetNote", { sheet: s.sheet_audited, others: (s.sheets_in_file ?? 1) - 1 })}
+        </p>
+      ) : null}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Stat label={t("preview.rows")} value={s.rows} />
         <Stat label={t("status.ok")} value={s.ok} tone="ok" />
@@ -86,6 +117,40 @@ export function AuditSummaryView({ status, masked, demonstration = false }: { st
       ) : (
         <p className="text-sm text-muted-foreground">{t("preview.clean")}</p>
       )}
+
+      {mapping.length > 0 ? (
+        <div className="rounded-lg border p-5 flex flex-col gap-2">
+          <h3 className="font-semibold">{t("preview.columns.title")}</h3>
+          <p className="text-sm text-muted-foreground leading-relaxed">{t("preview.columns.lead")}</p>
+          <ul className="text-sm flex flex-col gap-1 mt-1">
+            {mapping.map((m) => (
+              <li key={m.role} className="flex justify-between gap-4">
+                <span>{roleLabel(t, m.role)}</span>
+                <span className="text-right">
+                  <span className="font-medium break-all">{m.header !== "" ? m.header : t("preview.columns.empty")}</span>{" "}
+                  <span className="text-muted-foreground">· {t("preview.columns.col", { position: m.position })}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          {notes.length > 0 ? (
+            <ul className="text-xs text-amber-800 dark:text-amber-300 mt-2 flex flex-col gap-1 leading-relaxed">
+              {notes.map((n) => (
+                <li key={`${n.code}-${n.role}`}>
+                  {n.code === "iban_by_content"
+                    ? t("preview.columns.byContent")
+                    : t("preview.columns.ambiguous", {
+                        role: roleLabel(t, n.role),
+                        others: n.others
+                          .map((o) => t("preview.columns.other", { position: o.position, header: o.header }))
+                          .join(", "),
+                      })}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
 
       {showRegisters ? (
         <div className="rounded-lg border p-5 flex flex-col gap-2">
@@ -190,6 +255,10 @@ const KNOWN = new Set([
   "postcode_locality_mismatch",
   "bank_not_consulted",
 ]);
+
+function roleLabel(t: ReturnType<typeof useTranslations>, role: string): string {
+  return COLUMN_ROLES.has(role) ? t(`preview.columns.roles.${role}`) : role;
+}
 
 function findingLabel(t: ReturnType<typeof useTranslations>, code: string): string {
   return KNOWN.has(code) ? t(`findings.${code}`) : code;

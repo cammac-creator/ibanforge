@@ -3207,7 +3207,7 @@
     },
     "upload": {
       "label": "Drop your creditor file here",
-      "hint": "CSV or XLSX, up to 10 MB and 20,000 rows. A column named IBAN is enough; name, BIC and address columns are used when present.",
+      "hint": "CSV or XLSX, up to 10 MB and 20,000 rows. A column named IBAN is enough; name, BIC and address columns are used when present. Only the first sheet of a workbook is audited; put the creditors on that sheet or export it as CSV.",
       "formulasNote": "Excel: the audit reads the values saved in the cells and does not recalculate formulas. If an IBAN comes from a formula, open the workbook and save it, or paste the values, before uploading.",
       "button": "Analyse for free",
       "analyzing": "Analysing",
@@ -3236,7 +3236,27 @@
     "preview": {
       "rows": "Rows",
       "byType": "Findings by type",
+      "sheetNote": "Sheet audited: {sheet}. Only the first sheet of a workbook is read; the {others, plural, one {other sheet was} other {# other sheets were}} not audited.",
       "noAddress": "No address columns found: the ISO 20022 address check was skipped.",
+      "columns": {
+        "title": "Columns read in your file",
+        "lead": "This is the column of your file that the audit kept for each item. If one is wrong, rename the header and upload the file again before paying.",
+        "col": "column {position}",
+        "empty": "(no title)",
+        "roles": {
+          "iban": "IBAN",
+          "name": "Name",
+          "bic": "BIC",
+          "street": "Street",
+          "building": "Building number",
+          "postal": "Postcode",
+          "city": "City",
+          "country": "Country"
+        },
+        "byContent": "No header names the IBAN: the column was chosen from what its cells contain. Check that it is the right one.",
+        "ambiguous": "Several columns could serve as “{role}”: the first one is read, the others are ignored. Other candidates: {others}.",
+        "other": "column {position} “{header}”"
+      },
       "clean": "No finding on any row.",
       "table": {
         "line": "Line",

@@ -74,3 +74,39 @@ describe("le résumé d'audit nomme la clé nationale fausse", () => {
     expect(de.audit.findings.national_check_digits_failed).toBe("Nationale Prüfziffer fehlgeschlagen");
   });
 });
+
+describe("le résumé d'audit montre les colonnes retenues", () => {
+  const withColumns: AuditStatus = {
+    ...fixture,
+    summary: {
+      ...fixture.summary,
+      column_mapping: [
+        { role: "iban", header: "Compte", position: 3, found_by: "content" },
+        { role: "name", header: "Fournisseur", position: 1, found_by: "header" },
+        { role: "city", header: "", position: 5, found_by: "header" },
+      ],
+      column_notes: [
+        { code: "iban_by_content", role: "iban", others: [] },
+        { code: "role_ambiguous", role: "name", others: [{ position: 2, header: "Société" }] },
+      ],
+    },
+  };
+
+  it.each(["fr", "en", "de"] as const)("en %s : nom de colonne, position, notes d'ambiguïté", (locale) => {
+    // Le rendu HTML échappe l'apostrophe : on compare le texte, pas le balisage.
+    const html = render(createElement(AuditSummaryView, { status: withColumns, masked: true }), locale).replace(/&#x27;/g, "'");
+    const m = messages[locale].audit.preview.columns;
+    expect(html).toContain(m.title);
+    expect(html).toContain("Fournisseur");
+    expect(html).toContain(m.roles.name);
+    expect(html).toContain(m.empty);
+    expect(html).toContain(m.byContent);
+    expect(html).toContain("Société");
+    expect(html).not.toMatch(/MISSING_MESSAGE|NaN|undefined/);
+  });
+
+  it("ne montre rien quand l'API ne sert pas encore les colonnes", () => {
+    const html = render(createElement(AuditSummaryView, { status: fixture, masked: true }), "fr");
+    expect(html).not.toContain(messages.fr.audit.preview.columns.title);
+  });
+});

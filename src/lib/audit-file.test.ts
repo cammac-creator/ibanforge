@@ -11,6 +11,8 @@ import {
   measureSheetPart,
   measureBinarySheetPart,
   detectColumns,
+  describeColumns,
+  COLUMN_LABEL_MAX,
   auditTable,
   auditFile,
   previewRows,
@@ -28,6 +30,11 @@ import {
   AUDIT_MAX_ZIP_ENTRIES,
   SHEET_ROWS_CAP,
 } from './audit-file.js';
+
+const withoutSheet = (v: unknown): unknown =>
+  JSON.parse(JSON.stringify(v), (k, x) =>
+    k === 'sheet_audited' || k === 'sheets_in_file' ? undefined : x,
+  );
 
 const VALID_CH = 'CH1000230000000012345';
 const UNALLOCATED_CH = 'CH9300762011623852957';
@@ -109,6 +116,66 @@ describe('detectColumns', () => {
 
   it('throws when nothing looks like an IBAN', () => {
     expect(() => detectColumns(['a', 'b'], [['x', 'y']])).toThrow(/No column holds IBANs/);
+  });
+});
+
+describe('describeColumns', () => {
+  it('names the retained column and its position for each role', () => {
+    const headers = ['Fournisseur', 'IBAN', 'BIC', 'NPA', 'Ville'];
+    const { mapping, notes } = describeColumns(headers, detectColumns(headers, []));
+    expect(mapping).toEqual([
+      { role: 'iban', header: 'IBAN', position: 2, found_by: 'header' },
+      { role: 'name', header: 'Fournisseur', position: 1, found_by: 'header' },
+      { role: 'bic', header: 'BIC', position: 3, found_by: 'header' },
+      { role: 'postal', header: 'NPA', position: 4, found_by: 'header' },
+      { role: 'city', header: 'Ville', position: 5, found_by: 'header' },
+    ]);
+    expect(notes).toEqual([]);
+  });
+
+  it('flags a role served by several columns and keeps the first', () => {
+    const headers = ['Name', 'Company', 'IBAN'];
+    const cols = detectColumns(headers, []);
+    const { mapping, notes } = describeColumns(headers, cols);
+    expect(mapping.find((m) => m.role === 'name')).toMatchObject({ header: 'Name', position: 1 });
+    expect(notes).toEqual([
+      { code: 'role_ambiguous', role: 'name', others: [{ position: 2, header: 'Company' }] },
+    ]);
+  });
+
+  it('flags several columns that name an IBAN', () => {
+    const headers = ['IBAN', 'IBAN débiteur'];
+    const { notes } = describeColumns(headers, detectColumns(headers, []));
+    expect(notes).toEqual([
+      { code: 'role_ambiguous', role: 'iban', others: [{ position: 2, header: 'IBAN débiteur' }] },
+    ]);
+  });
+
+  it('says when the IBAN column was found by its content, not by its header', () => {
+    const headers = ['a', 'b'];
+    const rows = [
+      ['x', 'DE89370400440532013000'],
+      ['y', 'CH9300762011623852957'],
+    ];
+    const { mapping, notes } = describeColumns(headers, detectColumns(headers, rows));
+    expect(mapping[0]).toEqual({ role: 'iban', header: 'b', position: 2, found_by: 'content' });
+    expect(notes).toEqual([{ code: 'iban_by_content', role: 'iban', others: [] }]);
+  });
+
+  it('cuts a long header and never carries a cell value', () => {
+    const long = 'IBAN ' + 'x'.repeat(200);
+    const headers = [long, 'Name'];
+    const rows = [['DE89370400440532013000', 'Société Alpha']];
+    const { mapping, notes } = describeColumns(headers, detectColumns(headers, rows));
+    expect(mapping[0]!.header.length).toBe(COLUMN_LABEL_MAX);
+    expect(JSON.stringify({ mapping, notes })).not.toContain('DE89370400440532013000');
+    expect(JSON.stringify({ mapping, notes })).not.toContain('Société Alpha');
+  });
+
+  it('travels in the audit summary', () => {
+    const result = auditTable(['Name', 'IBAN'], [['Société Alpha', 'DE89370400440532013000']]);
+    expect(result.summary.column_mapping?.map((m) => m.role)).toEqual(['iban', 'name']);
+    expect(result.summary.column_notes).toEqual([]);
   });
 });
 
@@ -877,7 +944,7 @@ describe('la garde de décompression refuse un classeur qui gonfle au-delà du p
     const got = auditFile(zipOf(parts), 'flux.xlsx');
     const want = auditFile(Buffer.from(SAMPLE_CREDITOR_CSV, 'utf8'), 'exemple-creanciers.csv');
     expect(got.rows).toEqual(want.rows);
-    expect(got.summary).toEqual(want.summary);
+    expect(withoutSheet(got.summary)).toEqual(withoutSheet(want.summary));
   });
 
   it('ne lit que la première feuille', () => {
@@ -1972,7 +2039,12 @@ describe('les fichiers d’exemple du site donnent le même rapport qu’avant',
   };
   const same = (got: ReturnType<typeof auditFile>, want: ReturnType<typeof auditFile>) => {
     expect(got.rows).toEqual(want.rows);
-    expect(got.summary).toEqual(want.summary);
+    // The sheet fields differ on purpose: a CSV has no sheet, a workbook names its first.
+    // Le rapport renvoyé porte des colonnes d'audit « IBAN … » de plus : leurs notes
+    // d'ambiguïté sont attendues, le choix des colonnes source ne change pas.
+    const noNotes = (v: unknown) => ({ ...(withoutSheet(v) as object), column_notes: [] });
+    expect(noNotes(got.summary)).toEqual(noNotes(want.summary));
+    expect(got.summary.column_mapping).toEqual(want.summary.column_mapping);
     expect(got.columns).toEqual(want.columns);
   };
 
@@ -2131,4 +2203,59 @@ describe('readTable : texte dont le décodage altère des caractères', () => {
       expect(rows[0][1]).toBe('Société Alpha');
     }
   });
+});
+
+describe('feuille auditée', () => {
+  const twoSheets = () => {
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(
+      wb,
+      XLSX.utils.aoa_to_sheet([
+        ['Name', 'IBAN'],
+        ['Société Alpha', 'DE89370400440532013000'],
+      ]),
+      'Créanciers',
+    );
+    XLSX.utils.book_append_sheet(
+      wb,
+      XLSX.utils.aoa_to_sheet([
+        ['Name', 'IBAN'],
+        ['Société Beta', 'FR1420041010050500013M02606'],
+      ]),
+      'Archive',
+    );
+    return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }) as Buffer;
+  };
+
+  it('names the first sheet and counts the ones left unread', () => {
+    const res = auditFile(twoSheets(), 'creanciers.xlsx');
+    expect(res.rows).toHaveLength(1);
+    expect(res.summary.sheet_audited).toBe('Créanciers');
+    expect(res.summary.sheets_in_file).toBe(2);
+  });
+
+  it('says there is no sheet for a CSV', () => {
+    const res = auditFile(
+      Buffer.from('Name,IBAN\nSociété Alpha,DE89370400440532013000\n'),
+      'a.csv',
+    );
+    expect(res.summary.sheet_audited).toBeNull();
+    expect(res.summary.sheets_in_file).toBe(1);
+  });
+
+  it.each(['en', 'fr', 'de'] as const)(
+    'writes the audited sheet in the %s summary sheet',
+    (lang) => {
+      const wb = XLSX.read(buildWorkbook(auditFile(twoSheets(), 'c.xlsx'), lang), {
+        type: 'buffer',
+      });
+      const summary = wb.Sheets[wb.SheetNames[1]];
+      const flat = XLSX.utils.sheet_to_json<unknown[]>(summary, { header: 1 }).flat().join(' | ');
+      expect(flat).toContain('Créanciers');
+      expect(flat).toMatch(/Archive|1/);
+      expect(flat).toMatch(
+        lang === 'fr' ? /Feuille auditée/ : lang === 'de' ? /Geprüftes Blatt/ : /Sheet audited/,
+      );
+    },
+  );
 });

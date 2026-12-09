@@ -295,11 +295,43 @@ export interface AuditSummary {
   /** Rows whose country has no register that settles a negative. */
   rows_without_authoritative_register: number;
   columns_detected: Array<keyof AuditColumnMap>;
+  /**
+   * Which column of the uploaded file each role was read from, and the choices
+   * that could have gone another way (11.12.2026 idea: show the retained columns
+   * before the purchase). Optional: a job stored before that date does not carry it.
+   * Only header labels travel here, truncated, never a cell value.
+   */
+  column_mapping?: ColumnMappingEntry[];
+  column_notes?: ColumnNote[];
   address_checked: boolean;
+  /**
+   * The sheet of the workbook that was read (only ever the first one), or null
+   * for a CSV, which has none. Absent from jobs stored before 09/12/2026.
+   */
+  sheet_audited?: string | null;
+  /** How many sheets the workbook holds; 1 for a CSV. The others are not audited. */
+  sheets_in_file?: number;
   tier: AuditTierCode;
   price: number;
   /** ISO 4217 code of `price`: USD since 16/09/2026. */
   currency: string;
+}
+
+export interface ColumnMappingEntry {
+  role: keyof AuditColumnMap;
+  /** Header text of the retained column, cut at COLUMN_LABEL_MAX characters; empty when the header is blank. */
+  header: string;
+  /** 1-based position of the column in the sheet. */
+  position: number;
+  /** `content`: no header named the IBAN column, it was found by what the cells look like. */
+  found_by: 'header' | 'content';
+}
+
+export interface ColumnNote {
+  code: 'role_ambiguous' | 'iban_by_content';
+  role: keyof AuditColumnMap;
+  /** Positions (1-based) and labels of the other columns that could have served, never more than five. */
+  others: Array<{ position: number; header: string }>;
 }
 
 export interface AuditResult {
@@ -325,8 +357,12 @@ export class AuditFileError extends Error {
 // ---------------------------------------------------------------------------
 
 /** Parse a CSV or XLSX buffer into a header row and string cells. */
-export function readTable(buffer: Buffer, filename = ''): { headers: string[]; rows: string[][] } {
+export function readTable(
+  buffer: Buffer,
+  filename = '',
+): { headers: string[]; rows: string[][]; sheet: { name: string | null; count: number } } {
   let wb: XLSX.WorkBook;
+  let isWorkbook = false;
   try {
     // Le format se décide sur le contenu, avant toute autre borne (10.11.2026).
     // Une archive zip va au lecteur de classeur quel que soit son nom : lue
@@ -336,6 +372,7 @@ export function readTable(buffer: Buffer, filename = ''): { headers: string[]; r
     // doit être du texte délimité, lu comme tel, ou il est refusé.
     const isZip = looksLikeZip(buffer);
     if (isZip || looksLikeOle(buffer)) {
+      isWorkbook = true;
       if (isZip) checkUnzippedSize(buffer);
       else refuseMeasure({ ...emptyMeasure(), linkCells: xlsLinkCells(buffer) });
       // `cellFormula: false` : l'audit ne lit que les valeurs. Les formules ne
@@ -434,7 +471,12 @@ export function readTable(buffer: Buffer, filename = ''): { headers: string[]; r
       `The sheet has ${rows.length} rows; the audit takes at most ${AUDIT_MAX_ROWS}.`,
     );
   }
-  return { headers, rows };
+  // Only the first sheet is ever read. A CSV has no sheet to name.
+  return {
+    headers,
+    rows,
+    sheet: { name: isWorkbook ? first : null, count: isWorkbook ? wb.SheetNames.length : 1 },
+  };
 }
 
 /**
@@ -1482,6 +1524,78 @@ const HEADER_HINTS: Record<Exclude<keyof AuditColumnMap, 'iban'>, RegExp[]> = {
   country: [/^(country|pays|land|ctry|country code|iso country)\b/],
 };
 
+export const COLUMN_LABEL_MAX = 60;
+
+function columnLabel(header: string | undefined): string {
+  const h = (header ?? '').replace(/\s+/g, ' ').trim();
+  return h.length > COLUMN_LABEL_MAX ? `${h.slice(0, COLUMN_LABEL_MAX - 1)}…` : h;
+}
+
+/**
+ * Tell the reader which column each role was read from and where the choice was
+ * not obvious. Recomputes the candidates from the headers the way `detectColumns`
+ * found them: when several columns carry a name that fits a role, the first one
+ * is retained and the others are listed, so that nobody learns after paying that
+ * the audit read "Beneficiary account name" instead of "Beneficiary name".
+ */
+export function describeColumns(
+  headers: string[],
+  cols: AuditColumnMap,
+): { mapping: ColumnMappingEntry[]; notes: ColumnNote[] } {
+  const normalized = headers.map(norm);
+  const mapping: ColumnMappingEntry[] = [];
+  const notes: ColumnNote[] = [];
+  const named = normalized.map((h) => /\biban\b/.test(h));
+  const byHeader = named[cols.iban] === true;
+  mapping.push({
+    role: 'iban',
+    header: columnLabel(headers[cols.iban]),
+    position: cols.iban + 1,
+    found_by: byHeader ? 'header' : 'content',
+  });
+  if (!byHeader) {
+    notes.push({ code: 'iban_by_content', role: 'iban', others: [] });
+  } else {
+    const others = named
+      .map((isIban, i) => (isIban && i !== cols.iban ? i : -1))
+      .filter((i) => i !== -1);
+    if (others.length > 0) {
+      notes.push({
+        code: 'role_ambiguous',
+        role: 'iban',
+        others: others
+          .slice(0, 5)
+          .map((i) => ({ position: i + 1, header: columnLabel(headers[i]) })),
+      });
+    }
+  }
+  for (const key of Object.keys(HEADER_HINTS) as Array<keyof typeof HEADER_HINTS>) {
+    const idx = cols[key];
+    if (idx === undefined) continue;
+    mapping.push({
+      role: key,
+      header: columnLabel(headers[idx]),
+      position: idx + 1,
+      found_by: 'header',
+    });
+    const others = normalized
+      .map((h, i) =>
+        i !== cols.iban && i !== idx && HEADER_HINTS[key].some((re) => re.test(h)) ? i : -1,
+      )
+      .filter((i) => i !== -1);
+    if (others.length > 0) {
+      notes.push({
+        code: 'role_ambiguous',
+        role: key,
+        others: others
+          .slice(0, 5)
+          .map((i) => ({ position: i + 1, header: columnLabel(headers[i]) })),
+      });
+    }
+  }
+  return { mapping, notes };
+}
+
 /** Decide which column holds what. The IBAN column is found by content when no header says it. */
 export function detectColumns(headers: string[], rows: string[][]): AuditColumnMap {
   const normalized = headers.map(norm);
@@ -1579,6 +1693,7 @@ export function auditTable(
   headers: string[],
   rows: string[][],
   columns?: AuditColumnMap,
+  sheet?: { name: string | null; count: number },
 ): AuditResult {
   const cols = columns ?? detectColumns(headers, rows);
   const cache = createEnrichCache();
@@ -1856,12 +1971,22 @@ export function auditTable(
     columns_detected: (Object.keys(cols) as Array<keyof AuditColumnMap>).filter(
       (k) => cols[k] !== undefined,
     ),
+    ...columnReport(headers, cols),
     address_checked: hasAddress,
+    ...(sheet ? { sheet_audited: sheet.name, sheets_in_file: sheet.count } : {}),
     tier: tier.code,
     price: tier.price,
     currency: AUDIT_CURRENCY,
   };
   return { headers, columns: cols, rows: out, source_rows: rows, summary };
+}
+
+function columnReport(
+  headers: string[],
+  cols: AuditColumnMap,
+): Pick<AuditSummary, 'column_mapping' | 'column_notes'> {
+  const { mapping, notes } = describeColumns(headers, cols);
+  return { column_mapping: mapping, column_notes: notes };
 }
 
 export function tierFor(rows: number): (typeof AUDIT_TIERS)[number] {
@@ -1870,8 +1995,8 @@ export function tierFor(rows: number): (typeof AUDIT_TIERS)[number] {
 
 /** Full audit from a raw upload. */
 export function auditFile(buffer: Buffer, filename = ''): AuditResult {
-  const { headers, rows } = readTable(buffer, filename);
-  return auditTable(headers, rows);
+  const { headers, rows, sheet } = readTable(buffer, filename);
+  return auditTable(headers, rows, undefined, sheet);
 }
 
 // ---------------------------------------------------------------------------
@@ -2106,6 +2231,14 @@ export function buildWorkbook(
   const t = SUMMARY_LABELS[lang];
   const summaryRows: Array<[string, string | number]> = [
     [t.generated, generatedAt.toISOString().slice(0, 16).replace('T', ' ') + ' UTC'],
+    ...(s.sheet_audited !== undefined
+      ? ([
+          [t.sheet_audited, s.sheet_audited ?? t.sheet_csv],
+          ...(s.sheet_audited !== null && (s.sheets_in_file ?? 1) > 1
+            ? ([[t.sheet_note, (s.sheets_in_file ?? 1) - 1]] as Array<[string, string | number]>)
+            : []),
+        ] as Array<[string, string | number]>)
+      : []),
     [t.rows, s.rows],
     [t.ok, s.ok],
     [t.warning, s.warning],
@@ -2146,6 +2279,9 @@ const SUMMARY_LABELS: Record<AuditLang, Record<string, string>> = {
   en: {
     sheet: 'Summary',
     generated: 'Generated',
+    sheet_audited: 'Sheet audited',
+    sheet_note: 'Other sheets in the workbook, not audited (only the first sheet is read)',
+    sheet_csv: 'CSV file (no sheets)',
     rows: 'Rows audited',
     ok: 'OK',
     warning: 'To check',
@@ -2166,6 +2302,9 @@ const SUMMARY_LABELS: Record<AuditLang, Record<string, string>> = {
   fr: {
     sheet: 'Synthèse',
     generated: 'Généré le',
+    sheet_audited: 'Feuille auditée',
+    sheet_note: 'Autres feuilles du classeur, non auditées (seule la première feuille est lue)',
+    sheet_csv: 'Fichier CSV (pas de feuilles)',
     rows: 'Lignes contrôlées',
     ok: 'OK',
     warning: 'À vérifier',
@@ -2186,6 +2325,10 @@ const SUMMARY_LABELS: Record<AuditLang, Record<string, string>> = {
   de: {
     sheet: 'Zusammenfassung',
     generated: 'Erstellt am',
+    sheet_audited: 'Geprüftes Blatt',
+    sheet_note:
+      'Weitere Blätter der Arbeitsmappe, nicht geprüft (nur das erste Blatt wird gelesen)',
+    sheet_csv: 'CSV-Datei (keine Blätter)',
     rows: 'Geprüfte Zeilen',
     ok: 'OK',
     warning: 'Prüfen',
