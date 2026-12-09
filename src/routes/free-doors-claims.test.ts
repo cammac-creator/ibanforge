@@ -317,8 +317,11 @@ describe('the MCP server card says how to start for free', () => {
  * free beta without a key; assistants copy those sentences as if they were
  * today's terms. Two rules hold every post, in the three languages:
  *  - a sentence that gives the key's monthly ceiling (the free one) says in the
- *    same sentence that it is reached once the key is claimed with a code sent
- *    by e-mail;
+ *    same sentence the condition: it is reached once the key is claimed with a
+ *    code sent by e-mail, or once it is tied to an e-mail address you can read
+ *    (given when the key is created);
+ *  - no post and no documentation page promises "no rate limits": the API's
+ *    general request rate limit applies to every client address;
  *  - a post that still speaks of a free beta or a free launch mode carries a
  *    dated note at its head that sends the reader to the pricing page.
  * The figures themselves are read from the constants, never from this file.
@@ -328,8 +331,17 @@ const MONTH_WORD = /month|mois|Monat|\/mo\b/i;
 const FREE_WORD = /free|gratuit|kostenlos|gratis|tier|palier/i;
 // The two ways to the big ceiling: a claim by e-mailed code, or a key tied to an
 // address you can read (given at creation). "No e-mail needed" is neither.
-const CLAIM_CONDITION =
-  /claim|r[ée]clam|best(ä|ae)tigt|(tied|linked|attached) to an e-?mail address|rattach[ée]e? [àa] une adresse|an eine lesbare E-Mail-Adresse gebunden/i;
+const CLAIM_CONDITION = new RegExp(
+  [
+    // en: a real condition, never the bare word ("no claim needed")
+    String.raw`(once|when|after)\b[^.;]{0,40}\bclaimed|claimed (with|by)|(tied|linked|attached) to an e-?mail address`,
+    // fr
+    String.raw`(une fois|apr[èe]s)[^.;]{0,40}r[ée]clam[ée]e?s?\b|r[ée]clam[ée]e? par|rattach[ée]e? [àa] une adresse`,
+    // de
+    String.raw`sobald[^.;]{0,40}best(ä|ae)tigt|per E-Mail-Code best(ä|ae)tigt|an eine lesbare E-Mail-Adresse gebunden`,
+  ].join('|'),
+  'i',
+);
 
 /** Does this sentence give the free key's monthly ceiling with no claim condition? */
 function promisesUnclaimedCeiling(sentence: string): boolean {
@@ -384,6 +396,9 @@ describe('the blog never promises the free key’s ceiling without its condition
     `Bei uns: ein kostenloser Schlüssel mit ${CEILING} Anfragen im Monat, Prepaid-Pakete.`,
     `Free tier: ${CEILING} calls/month, no captcha, no signup form.`,
     `A free key with ${CEILING} requests a month, no e-mail needed.`,
+    `A free key with ${CEILING} requests a month, no claim needed.`,
+    `Une clé gratuite à ${CEILING} requêtes par mois, aucune réclamation nécessaire.`,
+    `Ein kostenloser Schlüssel mit ${CEILING} Anfragen im Monat, keine Bestätigung nötig.`,
   ])('catches the promise it exists for: %s', (sentence) => {
     expect(promisesUnclaimedCeiling(sentence)).toBe(true);
   });
@@ -399,6 +414,42 @@ describe('the blog never promises the free key’s ceiling without its condition
     'Free for the next 200 requests, the next 2,000: there is no quota on this one.',
   ])('lets a conditioned or unrelated sentence through: %s', (sentence) => {
     expect(promisesUnclaimedCeiling(sentence)).toBe(false);
+  });
+});
+
+const NO_RATE_LIMIT =
+  /no rate limits?|pas de limites? de (d[ée]bit|requ[êe]tes)|sans limites? de d[ée]bit|keine (Rate-?Limits|Ratenlimits)/i;
+
+const docsFiles = (lang: 'en' | 'fr' | 'de'): string[] =>
+  readdirSync(join(ROOT, 'frontend', 'content', lang, 'docs'))
+    .filter((f) => f.endsWith('.mdx'))
+    .map((f) => `frontend/content/${lang}/docs/${f}`);
+
+describe('no post and no documentation page promises "no rate limits"', () => {
+  it.each(['en', 'fr', 'de'] as const)('every post and page (%s)', (lang) => {
+    const found = [...blogFiles(lang), ...docsFiles(lang)].flatMap((rel) =>
+      sentences(read(rel))
+        .filter((s) => NO_RATE_LIMIT.test(s))
+        .map((s) => `${rel}: ${s.trim().slice(0, 160)}`),
+    );
+    expect(found, found.join('\n')).toEqual([]);
+  });
+
+  it.each([
+    'No signup, no credit card, no rate limits.',
+    'No signup. No API keys. No rate limits.',
+    "Pas d'inscription, pas de carte de credit, pas de limites de requetes.",
+    'Pas de cle API. Pas de limites de debit.',
+    'Keine Registrierung, keine Kreditkarte, keine Rate-Limits.',
+    'Keine API-Schlüssel. Keine Ratenlimits.',
+  ])('catches the promise it exists for: %s', (sentence) => {
+    expect(NO_RATE_LIMIT.test(sentence)).toBe(true);
+  });
+
+  it("lets the API's own wording through", () => {
+    expect(
+      NO_RATE_LIMIT.test('The API’s general request rate limit applies per client address.'),
+    ).toBe(false);
   });
 });
 
