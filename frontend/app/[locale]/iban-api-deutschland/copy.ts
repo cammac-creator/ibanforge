@@ -84,6 +84,7 @@ export interface GermanApiCopy {
     full: string;
     elsewhere: string;
     link: string;
+    swissLink: string;
   };
   next: {
     heading: string;

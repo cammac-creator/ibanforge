@@ -179,6 +179,11 @@ export default async function VendorsPage({
             );
           })}
         </div>
+        <p className="text-sm text-center mt-8">
+          <Link href={localePath(locale, "/iban-api-schweiz")} className="text-amber-500 hover:text-amber-400 underline underline-offset-4">
+            {t("args.swissLink")}
+          </Link>
+        </p>
       </section>
 
       {/* ── Structured-address deadline band ────────────────────────────── */}

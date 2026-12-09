@@ -143,6 +143,8 @@ const STATIC = [
     // articles of the same day quote the keyless trial and the key.
     `frontend/app/[locale]/alternatives/copy-${lang}.ts`,
     `frontend/app/[locale]/iban-welche-bank/copy-${lang}.ts`,
+    // The Swiss API page (09/12/2026) names the keyless trial and the free key in one sentence.
+    `frontend/app/[locale]/iban-api-schweiz/copy-${lang}.ts`,
     `frontend/content/${lang}/blog/2026-09-29-german-iban-bic-python-javascript.mdx`,
     `frontend/content/${lang}/blog/2026-09-29-check-iban-list-google-sheets.mdx`,
   ]),

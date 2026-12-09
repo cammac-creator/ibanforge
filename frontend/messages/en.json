@@ -2646,6 +2646,7 @@
     },
     "args": {
       "heading": "What your integration can use",
+      "swissLink": "For an ERP in Switzerland: what SIX does, what IBANforge adds",
       "items": [
         {
           "title": "Documented registers, country by country",
