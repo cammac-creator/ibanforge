@@ -3238,6 +3238,25 @@
       "byType": "Befunde nach Typ",
       "sheetNote": "Geprüftes Blatt: {sheet}. Nur das erste Blatt einer Arbeitsmappe wird gelesen; {others, plural, one {das andere Blatt wurde nicht geprüft} other {die # anderen Blätter wurden nicht geprüft}}.",
       "noAddress": "Keine Adressspalten gefunden: die ISO-20022-Adressprüfung wurde übersprungen.",
+      "columns": {
+        "title": "In Ihrer Datei gelesene Spalten",
+        "lead": "Das ist die Spalte Ihrer Datei, die die Prüfung für jede Angabe gewählt hat. Ist eine falsch, benennen Sie die Spaltenüberschrift um und laden Sie die Datei vor der Zahlung erneut hoch.",
+        "col": "Spalte {position}",
+        "empty": "(ohne Titel)",
+        "roles": {
+          "iban": "IBAN",
+          "name": "Name",
+          "bic": "BIC",
+          "street": "Strasse",
+          "building": "Hausnummer",
+          "postal": "Postleitzahl",
+          "city": "Ort",
+          "country": "Land"
+        },
+        "byContent": "Keine Überschrift nennt die IBAN: die Spalte wurde nach ihrem Inhalt gewählt. Prüfen Sie, ob es die richtige ist.",
+        "ambiguous": "Mehrere Spalten kämen für «{role}» in Frage: die erste wird gelesen, die anderen werden ignoriert. Weitere Kandidaten: {others}.",
+        "other": "Spalte {position} «{header}»"
+      },
       "clean": "Kein Befund in keiner Zeile.",
       "table": {
         "line": "Zeile",

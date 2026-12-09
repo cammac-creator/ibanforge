@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- **The free file-audit preview shows which column of the file was read for each item (9 December 2026).** After a creditor file is uploaded, the summary now lists, for the IBAN, the name, the BIC, the address lines, the postcode, the city and the country, the header of the column the audit kept and its position, and says where the choice was not obvious before anyone pays: several columns with a name that fits an item (the first is read, the others are listed), several columns that name an IBAN, or an IBAN column found from what its cells contain because no header named it. English, French and German. `POST /v1/audit/upload` and `GET /v1/audit/status/:job` gain `summary.column_mapping` and `summary.column_notes` (optional: a report stored before this date does not carry them). Only header labels, cut at 60 characters, travel in them, never a cell value. The way columns are detected, the checks, the report, the price and the quota do not change.
+
 ### Changed
 
 - **The creditor-file audit says which sheet of a workbook it reads (9 December 2026).** Only the first sheet of an XLSX workbook has always been audited. The upload page now says so, the free preview names the sheet that was read and the number of sheets left out, and the summary sheet of the paid report carries the same line, in English, French and German.

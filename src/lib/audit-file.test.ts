@@ -11,6 +11,8 @@ import {
   measureSheetPart,
   measureBinarySheetPart,
   detectColumns,
+  describeColumns,
+  COLUMN_LABEL_MAX,
   auditTable,
   auditFile,
   previewRows,
@@ -114,6 +116,66 @@ describe('detectColumns', () => {
 
   it('throws when nothing looks like an IBAN', () => {
     expect(() => detectColumns(['a', 'b'], [['x', 'y']])).toThrow(/No column holds IBANs/);
+  });
+});
+
+describe('describeColumns', () => {
+  it('names the retained column and its position for each role', () => {
+    const headers = ['Fournisseur', 'IBAN', 'BIC', 'NPA', 'Ville'];
+    const { mapping, notes } = describeColumns(headers, detectColumns(headers, []));
+    expect(mapping).toEqual([
+      { role: 'iban', header: 'IBAN', position: 2, found_by: 'header' },
+      { role: 'name', header: 'Fournisseur', position: 1, found_by: 'header' },
+      { role: 'bic', header: 'BIC', position: 3, found_by: 'header' },
+      { role: 'postal', header: 'NPA', position: 4, found_by: 'header' },
+      { role: 'city', header: 'Ville', position: 5, found_by: 'header' },
+    ]);
+    expect(notes).toEqual([]);
+  });
+
+  it('flags a role served by several columns and keeps the first', () => {
+    const headers = ['Name', 'Company', 'IBAN'];
+    const cols = detectColumns(headers, []);
+    const { mapping, notes } = describeColumns(headers, cols);
+    expect(mapping.find((m) => m.role === 'name')).toMatchObject({ header: 'Name', position: 1 });
+    expect(notes).toEqual([
+      { code: 'role_ambiguous', role: 'name', others: [{ position: 2, header: 'Company' }] },
+    ]);
+  });
+
+  it('flags several columns that name an IBAN', () => {
+    const headers = ['IBAN', 'IBAN débiteur'];
+    const { notes } = describeColumns(headers, detectColumns(headers, []));
+    expect(notes).toEqual([
+      { code: 'role_ambiguous', role: 'iban', others: [{ position: 2, header: 'IBAN débiteur' }] },
+    ]);
+  });
+
+  it('says when the IBAN column was found by its content, not by its header', () => {
+    const headers = ['a', 'b'];
+    const rows = [
+      ['x', 'DE89370400440532013000'],
+      ['y', 'CH9300762011623852957'],
+    ];
+    const { mapping, notes } = describeColumns(headers, detectColumns(headers, rows));
+    expect(mapping[0]).toEqual({ role: 'iban', header: 'b', position: 2, found_by: 'content' });
+    expect(notes).toEqual([{ code: 'iban_by_content', role: 'iban', others: [] }]);
+  });
+
+  it('cuts a long header and never carries a cell value', () => {
+    const long = 'IBAN ' + 'x'.repeat(200);
+    const headers = [long, 'Name'];
+    const rows = [['DE89370400440532013000', 'Société Alpha']];
+    const { mapping, notes } = describeColumns(headers, detectColumns(headers, rows));
+    expect(mapping[0]!.header.length).toBe(COLUMN_LABEL_MAX);
+    expect(JSON.stringify({ mapping, notes })).not.toContain('DE89370400440532013000');
+    expect(JSON.stringify({ mapping, notes })).not.toContain('Société Alpha');
+  });
+
+  it('travels in the audit summary', () => {
+    const result = auditTable(['Name', 'IBAN'], [['Société Alpha', 'DE89370400440532013000']]);
+    expect(result.summary.column_mapping?.map((m) => m.role)).toEqual(['iban', 'name']);
+    expect(result.summary.column_notes).toEqual([]);
   });
 });
 
@@ -1978,7 +2040,11 @@ describe('les fichiers d’exemple du site donnent le même rapport qu’avant',
   const same = (got: ReturnType<typeof auditFile>, want: ReturnType<typeof auditFile>) => {
     expect(got.rows).toEqual(want.rows);
     // The sheet fields differ on purpose: a CSV has no sheet, a workbook names its first.
-    expect(withoutSheet(got.summary)).toEqual(withoutSheet(want.summary));
+    // Le rapport renvoyé porte des colonnes d'audit « IBAN … » de plus : leurs notes
+    // d'ambiguïté sont attendues, le choix des colonnes source ne change pas.
+    const noNotes = (v: unknown) => ({ ...(withoutSheet(v) as object), column_notes: [] });
+    expect(noNotes(got.summary)).toEqual(noNotes(want.summary));
+    expect(got.summary.column_mapping).toEqual(want.summary.column_mapping);
     expect(got.columns).toEqual(want.columns);
   };
 
