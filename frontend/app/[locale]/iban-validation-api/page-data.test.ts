@@ -367,3 +367,36 @@ describe("les trois langues", () => {
     expect(formatDay("not a date", "fr")).toBe("not a date")
   })
 })
+
+describe("la question de celui qui ne peut pas envoyer de POST", () => {
+  const FORMAT = "https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000"
+  const DEMO = "https://api.ibanforge.com/v1/demo/DE"
+  const MESSAGES = { en, fr, de }
+  const Provider = NextIntlClientProvider as ComponentType<
+    Omit<ComponentProps<typeof NextIntlClientProvider>, "children"> & { children?: ReactNode }
+  >
+
+  it.each(LOCALES)("%s : les deux adresses GET sont écrites en entier, dans le même ordre", (locale) => {
+    expect(RAW[locale].tryNow.links.map((l) => l.href)).toEqual([FORMAT, DEMO])
+  })
+
+  it.each(LOCALES)("%s : aucun chiffre de quota, aucun mot qui promet l'illimité", (locale) => {
+    const text = strings(RAW[locale].tryNow).join("\n").replaceAll(/https:\/\/\S+/g, "").replaceAll(/mod-97/gi, "")
+    expect(text).not.toMatch(/\b\d+\b/)
+    expect(text).not.toMatch(/illimit|unlimited|unbegrenzt|sans quota|no quota|no limit|sans limite/i)
+  })
+
+  it.each(LOCALES)("%s : le contrôle de format ne nomme pas la banque, et le dit", (locale) => {
+    expect(RAW[locale].tryNow.links[0].body).toMatch(/ne nomme pas la banque|does not name the bank|nennt die Bank nicht/)
+  })
+
+  it.each(LOCALES)("%s : la section est dans le HTML servi, avec ses deux liens cliquables, avant « Ce que vérifie un appel »", async (locale) => {
+    const page = await IbanValidationApiPage({ params: Promise.resolve({ locale }) })
+    const out = renderToStaticMarkup(createElement(Provider, { locale, messages: MESSAGES[locale], timeZone: "UTC" }, page))
+    expect(out).toContain(`href="${FORMAT}"`)
+    expect(out).toContain(`href="${DEMO}"`)
+    const heading = RAW[locale].tryNow.heading.replaceAll("'", "&#x27;")
+    expect(out).toContain(heading)
+    expect(out.indexOf(heading)).toBeLessThan(out.indexOf('id="api-checks"'))
+  })
+})

@@ -81,7 +81,7 @@ describe('l’essentiel des fichiers destinés aux assistants', () => {
       expect(text.split('\n')[2]).toBe('## The essentials');
       const block = essentials(text);
       expect(block).toContain("## L'essentiel");
-      expect(block.split('\n').filter(Boolean)).toHaveLength(28);
+      expect(block.split('\n').filter(Boolean)).toHaveLength(30);
       return block;
     });
     expect(blocks[0]).toBe(blocks[1]);

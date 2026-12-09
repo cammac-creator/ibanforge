@@ -105,6 +105,9 @@ import {
   cannotCallJson,
   cannotCallLines,
   packSummary,
+  TRY_TITLE,
+  tryWithoutSigningUpLines,
+  tryWithoutSigningUpJson,
   bicDirectoryBreakdown,
   namesOf,
   HOSTING_LINE,
@@ -530,6 +533,10 @@ function buildLlmsTxt(): string {
   return `# IBANforge
 
 > ${positioningLong()}
+
+## ${TRY_TITLE}
+
+${tryWithoutSigningUpLines().join('\n')}
 
 ${NOT_WHAT_IT_IS}
 
@@ -1152,6 +1159,10 @@ export function buildApp(): Hono<HonoEnv> {
     c.json({
       name: 'IBANforge API v1',
       documentation: 'https://api.ibanforge.com/openapi.json',
+      // 09/12/2026 : les trois portes d'essai sans clé, adresses entières, AVANT
+      // le bloc `trial` (qui ne décrit que le POST). Un assistant qui ne fait que
+      // des GET y trouve ce qu'il peut ouvrir.
+      try_without_signing_up: tryWithoutSigningUpJson(),
       // Le bloc que le lot 4 ajoute ici : jusqu'au 15/09/2026, un agent qui
       // sondait /v1 en JSON n'apprenait rien de l'essai sans clé — la prose de
       // /llms.txt le disait, ce point de découverte non. Les chiffres viennent

@@ -22,6 +22,24 @@ export const COPY_FR: ApiPageCopy = {
     ctaSandbox: "Essayer dans le bac à sable",
     ctaDocs: "Lire la documentation",
   },
+  // The question as the reader asks it, answered in the first screens: the
+  // two addresses are written out in full because an assistant that can only
+  // send a GET opens an address it has read, never one it would have to build.
+  tryNow: {
+    heading: "Existe-t-il une API de validation d'IBAN gratuite, que je peux essayer sans inscription ?",
+    lead: "Oui. Il ne faut ni clé, ni compte, ni carte, et deux des trois façons d'essayer s'ouvrent par un simple GET dans votre navigateur.",
+    links: [
+      {
+        href: "https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000",
+        body: "Contrôle gratuit de la structure et du mod-97 de n'importe quel IBAN placé dans l'adresse. Il ne nomme pas la banque.",
+      },
+      {
+        href: "https://api.ibanforge.com/v1/demo/DE",
+        body: "Une vraie validation complète d'un IBAN d'exemple fixe : la banque, son BIC et la source, avec la date. Remplacez DE par un autre code pays à deux lettres.",
+      },
+    ],
+    post: "Pour valider l'IBAN de votre choix, banque et BIC compris, utilisez le POST montré en haut de cette page, sans clé : c'est l'essai sans clé, une allocation hebdomadaire comptée par adresse source.",
+  },
   checks: {
     heading: "Ce qu'un appel vérifie",
     intro:

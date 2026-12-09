@@ -8,6 +8,21 @@ order: 1
 
 Validez un IBAN unique avec verification complete du checksum, analyse de la structure BBAN specifique au pays, recherche automatique du BIC et de l'etablissement, donnees de conformite SEPA, classification de l'emetteur (banque vs. EMI/neobanque) et indicateurs de risque pour les agents de conformite. La longueur et le découpage de chaque pays, avec l'exemple officiel et le registre consulté, sont sur [IBAN par pays](/fr/iban).
 
+## Essayez dans votre navigateur, sans clé
+
+Ni clé ni compte ne sont nécessaires. Deux adresses s'ouvrent par un simple GET : collez-les dans un navigateur, ou laissez un assistant les lire.
+
+- [https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000](https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000) : contrôle gratuit de la structure et du mod-97 de n'importe quel IBAN placé dans l'adresse. Il ne nomme pas la banque.
+- [https://api.ibanforge.com/v1/demo/DE](https://api.ibanforge.com/v1/demo/DE) : une vraie validation complète d'un IBAN d'exemple fixe, avec la banque, son BIC, la source et la date. Remplacez `DE` par un autre code pays à deux lettres.
+
+Pour valider l'IBAN de votre choix avec la banque et son BIC, envoyez-le en POST sans clé (l'essai sans clé décrit plus bas) :
+
+```bash
+curl -X POST https://api.ibanforge.com/v1/iban/validate \
+  -H "Content-Type: application/json" \
+  -d '{"iban":"DE89370400440532013000"}'
+```
+
 ## Endpoint
 
 ```

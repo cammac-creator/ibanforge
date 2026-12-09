@@ -2,6 +2,8 @@
 
 Official TypeScript/JavaScript SDK for the [IBANforge API](https://ibanforge.com?src=sdk-ts) — IBAN validation, BIC/SWIFT lookup, Swiss BC-Nummer clearing, SEPA + VoP reachability and compliance risk scoring. Zero runtime dependencies (uses native `fetch`).
 
+**What works without a key:** `formatIban()` is a free structure and mod-97 check (it does not name the bank), `demo()` returns real full answers on fixed example IBANs, and `validateIban()` itself is served by the keyless trial of the REST API, bank and BIC included, within an allowance per source address (the figures in force are at [GET /v1](https://api.ibanforge.com/v1) and [rate-limits.yml](https://api.ibanforge.com/.well-known/rate-limits.yml), not in this file). `validateReference()` checks a structured payment reference (QR-bill QRR, ISO 11649 RF, Belgian OGM/VCS, Finnish viitenumero), not an IBAN.
+
 > The examples below use recorded API responses. CI executes the TypeScript blocks and checks the annotated output against those recordings. Bank records, source dates, coverage, quotas and prices can change: these assertions do not prove the current live answer. Use the response you receive, including its source and date, for your integration.
 
 ## Install

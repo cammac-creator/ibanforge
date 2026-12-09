@@ -509,6 +509,105 @@ export function cannotCallJson(): {
 }
 
 /**
+ * The three ways to try the API with no key and no account, written once.
+ *
+ * ## Why this block exists
+ *
+ * The assistants that read our pages recommend the services they can try by
+ * opening an address, and they present our trial as a POST. Their reading tools
+ * send a GET and nothing else, so the validation that names the bank was out of
+ * their reach, while two GET doors were already open and said nowhere near the
+ * top of a page: the free format check, and the real full validations of the
+ * public demo. The block puts all three, with their full addresses, in the first
+ * lines of the surfaces a reader opens first.
+ *
+ * ## Rules
+ *
+ *   - Full addresses, written out: some readers open only an address that
+ *     already appeared in what they read.
+ *   - Honest about each door. The format check never names the bank or the BIC,
+ *     and it is under the general rate limit: never "unlimited", "no quota" or
+ *     "no limit". The demo answers fixed example IBANs and never takes yours.
+ *     Only the POST validates the IBAN of your choice.
+ *   - The trial's figure comes from the constant and appears once, beside the
+ *     name of its door and its unit; the key's monthly figure is not repeated
+ *     here (src/routes/free-doors-claims.test.ts).
+ */
+export const TRY_EXAMPLE_IBAN = 'DE89370400440532013000';
+export const TRY_FORMAT_URL = `https://api.ibanforge.com/v1/iban/format?iban=${TRY_EXAMPLE_IBAN}`;
+export const TRY_DEMO_URL = 'https://api.ibanforge.com/v1/demo';
+export const TRY_DEMO_COUNTRY_URL = 'https://api.ibanforge.com/v1/demo/DE';
+export const TRY_VALIDATE_URL = 'https://api.ibanforge.com/v1/iban/validate';
+
+export const TRY_TITLE = 'Try it without signing up';
+
+export const TRY_INTRO =
+  'No key and no account are needed for any of these three. The first two open with a plain GET: paste the address in a browser, or let your tool fetch it.';
+
+export const TRY_FORMAT_LINE =
+  `Free format check, no key, no payment: ${TRY_FORMAT_URL} checks the structure and the mod-97 checksum of any IBAN you put in the address. ` +
+  'It does not name the bank and does not look up the BIC, and it stays under the general rate limit of the API.';
+
+export const TRY_DEMO_LINE =
+  `Real full validations on fixed example IBANs: ${TRY_DEMO_URL} (several examples) and ${TRY_DEMO_COUNTRY_URL} (replace DE by another two-letter country code). ` +
+  'Each answer names the bank and its BIC with the source, and carries its date; these addresses never take an IBAN of your own.';
+
+export const TRY_VALIDATE_LINE =
+  `The IBAN of your choice, in full, bank and BIC included: POST ${TRY_VALIDATE_URL} with {"iban":"${TRY_EXAMPLE_IBAN}"} and no key. ` +
+  `This keyless trial serves ${REST_TRIAL_WEEKLY_LIMIT} validations a week per source address and resets on ${TRIAL_RESET}; it covers this route only.`;
+
+/** The block as lines of text: llms.txt of the API. */
+export function tryWithoutSigningUpLines(): string[] {
+  return [TRY_INTRO, '', `- ${TRY_FORMAT_LINE}`, `- ${TRY_DEMO_LINE}`, `- ${TRY_VALIDATE_LINE}`];
+}
+
+/** The same block as one paragraph: the opening of the OpenAPI description. */
+export function tryWithoutSigningUpSentence(): string {
+  return (
+    `${TRY_TITLE}, with no key and no account: ` +
+    `GET ${TRY_FORMAT_URL} is a free check of the structure and mod-97 of any IBAN (it does not name the bank); ` +
+    `GET ${TRY_DEMO_URL} and GET ${TRY_DEMO_COUNTRY_URL} return real full validations, bank and BIC included, on fixed example IBANs; ` +
+    `POST ${TRY_VALIDATE_URL} with no key validates the IBAN of your choice in full, bank and BIC included, ` +
+    `${REST_TRIAL_WEEKLY_LIMIT} validations a week per source address (the keyless trial).`
+  );
+}
+
+/** The same block as a JSON field: GET /v1. */
+export function tryWithoutSigningUpJson(): {
+  title: string;
+  note: string;
+  doors: Array<{ method: 'GET' | 'POST'; url: string; gives: string; limit: string }>;
+} {
+  return {
+    title: TRY_TITLE,
+    note: TRY_INTRO,
+    doors: [
+      {
+        method: 'GET',
+        url: TRY_FORMAT_URL,
+        gives:
+          'Structure and mod-97 of any IBAN you put in the address. It does not name the bank and does not look up the BIC.',
+        limit: 'No key, no payment; the general rate limit of the API applies.',
+      },
+      {
+        method: 'GET',
+        url: TRY_DEMO_URL,
+        gives:
+          'Real full validations on fixed example IBANs, bank and BIC included, each with its source and its date. For one country: ' +
+          `${TRY_DEMO_COUNTRY_URL} (replace DE by another two-letter country code).`,
+        limit: 'Never takes an IBAN of your own.',
+      },
+      {
+        method: 'POST',
+        url: TRY_VALIDATE_URL,
+        gives: `The IBAN of your choice, in full, bank and BIC included: body {"iban":"${TRY_EXAMPLE_IBAN}"}, no key.`,
+        limit: `Keyless trial: ${REST_TRIAL_WEEKLY_LIMIT} validations a week per source address, reset on ${TRIAL_RESET}; this route only.`,
+      },
+    ],
+  };
+}
+
+/**
  * The scope of the sanctions check, in the words every compliance description uses.
  *
  * Two checks, said as two (review of 24/09/2026): the OFAC, EU and UN lists are
