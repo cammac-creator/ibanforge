@@ -3207,7 +3207,7 @@
     },
     "upload": {
       "label": "Déposez votre fichier de créanciers ici",
-      "hint": "CSV ou XLSX, jusqu'à 10 Mo et 20 000 lignes. Une colonne nommée IBAN suffit ; les colonnes nom, BIC et adresse sont utilisées si elles existent.",
+      "hint": "CSV ou XLSX, jusqu'à 10 Mo et 20 000 lignes. Une colonne nommée IBAN suffit ; les colonnes nom, BIC et adresse sont utilisées si elles existent. Seule la première feuille d'un classeur est auditée : placez les créanciers sur cette feuille ou exportez-la en CSV.",
       "formulasNote": "Excel : l'audit lit les valeurs enregistrées dans les cellules et ne recalcule pas les formules. Si un IBAN vient d'une formule, ouvrez le classeur, enregistrez-le, ou collez les valeurs avant de le déposer.",
       "button": "Analyser gratuitement",
       "analyzing": "Analyse en cours",
@@ -3236,6 +3236,7 @@
     "preview": {
       "rows": "Lignes",
       "byType": "Constats par type",
+      "sheetNote": "Feuille auditée : {sheet}. Seule la première feuille d'un classeur est lue ; {others, plural, one {l'autre feuille n'a pas été auditée} other {les # autres feuilles n'ont pas été auditées}}.",
       "noAddress": "Aucune colonne d'adresse trouvée : le contrôle d'adresse ISO 20022 n'a pas été fait.",
       "clean": "Aucun constat sur aucune ligne.",
       "table": {

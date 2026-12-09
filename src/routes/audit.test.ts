@@ -66,6 +66,9 @@ import {
 } from '../lib/audit-file.js';
 import { SAMPLE_CREDITOR_CSV } from '../lib/audit-sample.js';
 
+const withoutSheet = (v: unknown): unknown =>
+  JSON.parse(JSON.stringify(v), (k, x) => (k === 'sheet_audited' || k === 'sheets_in_file' ? undefined : x));
+
 const VALID_CH = 'CH1000230000000012345';
 const VALID_DE = 'DE89370400440532013000';
 const BAD_CHECK = 'CH1000230000000012346';
@@ -281,7 +284,8 @@ describe('POST /v1/audit/upload', () => {
     const r = await upload(book, 'exemple.xlsx');
     expect(r.status).toBe(200);
     const asBook = (await r.json()) as { summary: unknown; preview: unknown };
-    expect(asBook.summary).toEqual(asText.summary);
+    // The sheet fields differ on purpose: a CSV has no sheet, a workbook names its first.
+    expect(withoutSheet(asBook.summary)).toEqual(withoutSheet(asText.summary));
     expect(asBook.preview).toEqual(asText.preview);
   });
 

@@ -3207,7 +3207,7 @@
     },
     "upload": {
       "label": "Legen Sie Ihre Kreditorendatei hier ab",
-      "hint": "CSV oder XLSX, bis 10 MB und 20 000 Zeilen. Eine Spalte namens IBAN genügt; Spalten für Name, BIC und Adresse werden genutzt, wenn vorhanden.",
+      "hint": "CSV oder XLSX, bis 10 MB und 20 000 Zeilen. Eine Spalte namens IBAN genügt; Spalten für Name, BIC und Adresse werden genutzt, wenn vorhanden. Nur das erste Blatt einer Arbeitsmappe wird geprüft; legen Sie die Kreditoren auf dieses Blatt oder exportieren Sie es als CSV.",
       "formulasNote": "Excel: Die Prüfung liest die in den Zellen gespeicherten Werte und berechnet keine Formeln neu. Stammt eine IBAN aus einer Formel, öffnen und speichern Sie die Arbeitsmappe oder fügen Sie die Werte ein, bevor Sie hochladen.",
       "button": "Kostenlos analysieren",
       "analyzing": "Analyse läuft",
@@ -3236,6 +3236,7 @@
     "preview": {
       "rows": "Zeilen",
       "byType": "Befunde nach Typ",
+      "sheetNote": "Geprüftes Blatt: {sheet}. Nur das erste Blatt einer Arbeitsmappe wird gelesen; {others, plural, one {das andere Blatt wurde nicht geprüft} other {die # anderen Blätter wurden nicht geprüft}}.",
       "noAddress": "Keine Adressspalten gefunden: die ISO-20022-Adressprüfung wurde übersprungen.",
       "clean": "Kein Befund in keiner Zeile.",
       "table": {
