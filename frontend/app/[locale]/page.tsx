@@ -48,7 +48,7 @@ import catalogue from "@/data/onboarding.json"
  *   03 a real check, no sign-up (revue-essai.tsx, the tester's real call)
  *   04 three ways to use it, in one scene with three switches (revue-voies.tsx)
  *   05 coverage and trust: the figures, the sources, the integrations
- *   06 prices, the x402 line, the Swiss deadline of mid-November
+ *   06 prices, the x402 line, the Swiss date of 14 November 2026
  *   07 questions, with their structured data
  *
  * What it keeps from the audits of September: the figures read live, the

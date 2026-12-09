@@ -252,7 +252,7 @@
       "q2": "Can I try it without signing up?",
       "a2": "Yes. Without any key, POST /v1/iban/validate answers up to {trialWeekly} validations a week from each address, in full.",
       "q3": "What does a free key give me?",
-      "a3": "Every endpoint, with {claimed} requests a month once you claim the key with an e-mail address. Creating it needs no card and no e-mail.",
+      "a3": "Every endpoint. Creating the key needs no card and no e-mail; claiming it later with an e-mail address raises it to {claimed} requests a month.",
       "q4": "Are the IBANs I send stored?",
       "a4": "Not by the validation: each IBAN is checked in memory and never written to storage. The file audit keeps its report, which carries your columns, 2 hours unpaid or 24 hours after payment, then deletes it. The privacy policy details the request metadata kept for up to 12 months."
     },
@@ -305,14 +305,14 @@
     "deadline": {
       "cta": "Read the rules, rail by rail",
       "check": "POST /v1/address/check says for free whether an address passes.",
-      "window": "mid-November 2026",
+      "window": "since 14 November 2026",
       "windowLabel": "structured addresses · Swiss timetable"
     }
   },
   "pricing": {
     "metadata": {
       "title": "IBAN API pricing: free, Pro $29, packs, OEM",
-      "description": "25 free requests a month with no e-mail, 200 a month once claimed, Pro at $29 a month for 10,000 requests, credit packs from $4 that never expire, vendor licence from $149 a month, file audit $149."
+      "description": "A key with no e-mail: 25 free requests a month, 200 a month once claimed. Pro at $29 a month for 10,000 requests, credit packs from $4 that never expire, vendor licence from $149 a month, file audit from $149."
     },
     "badge": "Transparent pricing",
     "hero": {
@@ -328,7 +328,7 @@
     },
     "table": {
       "heading": "Endpoint pricing",
-      "subtitle": "Start free with 25 requests a month and no e-mail. Claim the same key for 200 a month. Pay as you grow — by card, or per request in USDC via x402 on Base L2. The prices below are the x402 ones; on a key or a credit pack, each call and each IBAN of a batch uses one request or credit."
+      "subtitle": "Start free with a key that needs no e-mail: 25 requests a month. Claim the same key for 200 a month. Pay as you grow — by card, or per request in USDC via x402 on Base L2. The prices below are the x402 ones; on a key or a credit pack, each call and each IBAN of a batch uses one request or credit."
     },
     "endpoints": {
       "0": {
@@ -453,7 +453,7 @@
       "key": {
         "tag": "Free tier",
         "title": "Free API key",
-        "body": "25 requests a month, no e-mail and no card. One empty POST and you hold an ifk_ key; claim it for 200 a month.",
+        "body": "A free key: 25 requests a month, no e-mail and no card. One empty POST and you hold an ifk_ key; claim it for 200 a month.",
         "cta": "Get a free key"
       },
       "packs": {
@@ -2245,7 +2245,7 @@
     },
     "apiKey": {
       "eyebrow": "Path 2 · Free key",
-      "heading": "25 free calls a month — no e-mail, no signup",
+      "heading": "A free key, 25 calls a month — no e-mail, no signup",
       "description": "POST an empty body and receive a key. The key is shown once. Add it as Authorization: Bearer ifk_… on every call. To reach 200 a month, call /v1/keys/claim with an address you can read.",
       "fallbackNote": "When a key's monthly allowance is used up, the REST API answers 402 with x402 payment requirements: an agent whose client implements x402, with a funded USDC wallet on Base, can keep calling at each endpoint's per-call price listed below. MCP and ordinary SDK clients do not automatically sign payments, and an agent connected to the hosted MCP server (/mcp) receives a refusal, not a payment request. In Claude, a connector's calls leave from Anthropic's cloud, not from your device: without a key, the hosted server's allowance is therefore shared with other users and may already be spent when you start. With your own key, the connector is counted on that key instead."
     },
@@ -2698,12 +2698,12 @@
   "compare": {
     "meta": {
       "title": "IBANforge vs AbstractAPI vs iban.com vs IBANAPI vs open-source libraries: an honest comparison",
-      "description": "IBAN validation API prices and capabilities, prices and quotas re-read on 24 September 2026: pricing periods, bank-data quotas, SDK availability and the limits of each option. IBANforge, AbstractAPI, iban.com, IBANAPI and open-source libraries."
+      "description": "IBAN validation API prices and capabilities, prices and quotas checked again on 9 December 2026: pricing periods, bank-data quotas, SDK availability and the limits of each option. IBANforge, AbstractAPI, iban.com, IBANAPI and open-source libraries."
     },
     "eyebrow": "Comparison",
     "hero": {
       "title": "Choosing an IBAN validation API",
-      "description": "Compare paid APIs and open-source libraries by the data returned, the number of bank lookups included and the billing period. Prices and quotas re-read on public pages on 24 September 2026; these are not interchangeable services."
+      "description": "Compare paid APIs and open-source libraries by the data returned, the number of bank lookups included and the billing period. Prices and quotas checked again on public pages on 9 December 2026; these are not interchangeable services."
     },
     "disclosure": "We sell one of the products in this table — read it with that in mind. Every number is dated and comes from a public page; if we got something wrong or a price changed, tell us at support@ibanforge.com and we will fix it.",
     "table": {
@@ -2824,7 +2824,7 @@
       "getKey": "Get a free key",
       "playground": "Open the playground"
     },
-    "footnote": "IBANforge access paths and check scope reviewed on 4 November 2026. For competitors, prices, quotas, free tiers and the capabilities cited in the table were re-read on public pages on 24 September 2026. AbstractAPI’s prices, quotas and request rates were re-read on 9 November 2026, as its page shows them once loaded in a browser. The openiban row was re-read on 3 December 2026, and its own page gives the details. The sign-up and legal-page cells for IBANAPI and AbstractAPI date from the first reading, on 10 September 2026. A silent page proves nothing: where we did not check a capability, the table says so. Billing periods and bank-data quotas are stated separately. VAT, licence conditions and current checkout terms remain those of each provider.",
+    "footnote": "IBANforge access paths and check scope reviewed on 4 November 2026. For competitors, prices, quotas, free tiers and the capabilities cited in the table were re-read on public pages on 24 September 2026. The prices, quotas and free tiers in both tables were checked again on those pages on 9 December 2026: none had changed. AbstractAPI’s prices, quotas and request rates were re-read on 9 November 2026, as its page shows them once loaded in a browser. The openiban row was re-read on 3 December 2026, and its own page gives the details. The sign-up and legal-page cells for IBANAPI and AbstractAPI date from the first reading, on 10 September 2026. A silent page proves nothing: where we did not check a capability, the table says so. Billing periods and bank-data quotas are stated separately. VAT, licence conditions and current checkout terms remain those of each provider.",
     "honest": {
       "heading": "Where we lose, said plainly",
       "items": [
@@ -2837,7 +2837,7 @@
       "cols": {
         "vendor": "Vendor",
         "sells": "What it sells",
-        "price": "Price checked on 24 September 2026",
+        "price": "Price, checked again on 9 December 2026",
         "free": "Free tier"
       },
       "rows": [
@@ -2873,7 +2873,7 @@
         }
       ]
     },
-    "footnoteExtra": "Public sources checked on 24 September 2026:",
+    "footnoteExtra": "Public sources checked on 24 September 2026, prices again on 9 December 2026:",
     "uses": {
       "heading": "Start with your use case",
       "body": "A well-formed IBAN, an identified bank and a verified account holder are different results. IBANforge confirms neither the account nor its holder.",
@@ -3339,7 +3339,7 @@
       "s2t": "See what to fix, free",
       "s2": "Counts, findings by type, twenty masked rows.",
       "s3t": "Pay, download",
-      "s3": "$149 by card, the annotated workbook right away, plus the link by e-mail."
+      "s3": "$149 by card up to 5,000 rows, $349 up to 20,000; the annotated workbook right away, plus the link by e-mail."
     },
     "workbook": {
       "title": "What you download",

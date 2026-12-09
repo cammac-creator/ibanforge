@@ -252,7 +252,7 @@
       "q2": "Puis-je essayer sans m’inscrire ?",
       "a2": "Oui. Sans aucune clé, POST /v1/iban/validate répond jusqu’à {trialWeekly} validations par semaine depuis chaque adresse, en entier.",
       "q3": "Que donne une clé gratuite ?",
-      "a3": "Tous les endpoints, avec {claimed} requêtes par mois une fois la clé réclamée avec une adresse e-mail. La créer ne demande ni carte ni e-mail.",
+      "a3": "Tous les endpoints. Créer la clé ne demande ni carte ni e-mail ; la réclamer ensuite avec une adresse e-mail la porte à {claimed} requêtes par mois.",
       "q4": "Les IBAN envoyés sont-ils stockés ?",
       "a4": "Pas par la validation : chaque IBAN est contrôlé en mémoire et jamais écrit. L’audit de fichier garde son rapport, qui reprend vos colonnes, 2 heures sans paiement ou 24 heures après paiement, puis l’efface. La politique de confidentialité détaille les métadonnées de requête gardées au plus 12 mois."
     },
@@ -305,14 +305,14 @@
     "deadline": {
       "cta": "Lire les règles, rail par rail",
       "check": "POST /v1/address/check dit gratuitement si une adresse passe.",
-      "window": "mi-novembre 2026",
+      "window": "depuis le 14 novembre 2026",
       "windowLabel": "adresses structurées · calendrier suisse"
     }
   },
   "pricing": {
     "metadata": {
       "title": "Tarifs de l'API IBAN : gratuit, Pro 29 $, OEM",
-      "description": "25 requêtes gratuites par mois sans e-mail, 200 par mois une fois réclamée, Pro à 29 $ par mois pour 10 000 requêtes, packs de crédits dès 4 $ sans expiration, licence éditeur dès 149 $ par mois, audit de fichier 149 $."
+      "description": "Une clé sans e-mail : 25 requêtes gratuites par mois, 200 par mois une fois réclamée. Pro à 29 $ par mois pour 10 000 requêtes, packs de crédits dès 4 $ sans expiration, licence éditeur dès 149 $ par mois, audit de fichier dès 149 $."
     },
     "badge": "Tarification transparente",
     "hero": {
@@ -328,7 +328,7 @@
     },
     "table": {
       "heading": "Tarifs par endpoint",
-      "subtitle": "Commencez gratuitement avec 25 requêtes par mois, sans e-mail. Réclamez la même clé pour 200 par mois. Payez à mesure que vous grandissez — par carte, ou à la requête en USDC via x402 sur Base L2. Les prix ci-dessous sont ceux de x402 ; avec une clé ou un pack de crédits, chaque appel et chaque IBAN d’un lot compte pour une requête ou un crédit."
+      "subtitle": "Commencez gratuitement avec une clé sans e-mail : 25 requêtes par mois. Réclamez la même clé pour 200 par mois. Payez à mesure que vous grandissez — par carte, ou à la requête en USDC via x402 sur Base L2. Les prix ci-dessous sont ceux de x402 ; avec une clé ou un pack de crédits, chaque appel et chaque IBAN d’un lot compte pour une requête ou un crédit."
     },
     "endpoints": {
       "0": {
@@ -453,7 +453,7 @@
       "key": {
         "tag": "Offre gratuite",
         "title": "Clé API gratuite",
-        "body": "25 requêtes par mois, sans e-mail et sans carte. Un POST au corps vide et vous avez une clé ifk_ ; réclamez-la pour 200 par mois.",
+        "body": "Une clé gratuite : 25 requêtes par mois, sans e-mail et sans carte. Un POST au corps vide et vous avez une clé ifk_ ; réclamez-la pour 200 par mois.",
         "cta": "Obtenir une clé gratuite"
       },
       "packs": {
@@ -2245,7 +2245,7 @@
     },
     "apiKey": {
       "eyebrow": "Voie 2 · Clé gratuite",
-      "heading": "25 appels gratuits par mois — sans e-mail, sans inscription",
+      "heading": "Une clé gratuite, 25 appels par mois — sans e-mail, sans inscription",
       "description": "POSTez un corps vide, recevez la clé. Elle n'est affichée qu'une fois. Ajoutez-la dans Authorization: Bearer ifk_… à chaque appel. Pour atteindre 200 par mois, appelez /v1/keys/claim avec une adresse que vous pouvez lire.",
       "fallbackNote": "Quand l'allocation mensuelle d'une clé est épuisée, l'API REST répond 402 avec les conditions de paiement x402 : un agent dont le client gère x402, avec un portefeuille USDC approvisionné sur Base, peut continuer à appeler au prix par appel de chaque endpoint indiqué plus bas. MCP et les SDK ordinaires ne signent pas de paiement automatiquement, et un agent branché sur le serveur MCP hébergé (/mcp) reçoit un refus, pas une demande de paiement. Dans Claude, les appels d'un connecteur partent du cloud d'Anthropic, pas de votre appareil : sans clé, l'allocation du serveur hébergé est donc partagée avec d'autres utilisateurs et peut être déjà épuisée quand vous commencez. Avec votre propre clé, le connecteur se compte sur cette clé."
     },
@@ -2698,12 +2698,12 @@
   "compare": {
     "meta": {
       "title": "IBANforge contre AbstractAPI, iban.com, IBANAPI et les bibliothèques open source : une comparaison honnête",
-      "description": "Prix et capacités des API de validation IBAN, prix et quotas relus le 24 septembre 2026 : périodes de facturation, quotas avec données bancaires, SDK disponibles et limites de chaque option. IBANforge, AbstractAPI, iban.com, IBANAPI et bibliothèques open source."
+      "description": "Prix et capacités des API de validation IBAN, prix et quotas revérifiés le 9 décembre 2026 : périodes de facturation, quotas avec données bancaires, SDK disponibles et limites de chaque option. IBANforge, AbstractAPI, iban.com, IBANAPI et bibliothèques open source."
     },
     "eyebrow": "Comparatif",
     "hero": {
       "title": "Choisir une API de validation d'IBAN",
-      "description": "Comparez API payantes et bibliothèques open source selon les données renvoyées, le nombre de recherches bancaires incluses et la période facturée. Prix et quotas relus sur les pages publiques le 24 septembre 2026 ; ces services ne sont pas interchangeables."
+      "description": "Comparez API payantes et bibliothèques open source selon les données renvoyées, le nombre de recherches bancaires incluses et la période facturée. Prix et quotas revérifiés sur les pages publiques le 9 décembre 2026 ; ces services ne sont pas interchangeables."
     },
     "disclosure": "Nous vendons l'un des produits de ce tableau : lisez-le en le sachant. Chaque chiffre est daté et vient d'une page publique ; si un prix a changé ou qu'une erreur s'est glissée, écrivez à support@ibanforge.com et nous corrigerons.",
     "table": {
@@ -2824,7 +2824,7 @@
       "getKey": "Obtenir une clé gratuite",
       "playground": "Ouvrir le playground"
     },
-    "footnote": "Parcours et portée des contrôles IBANforge relus le 4 novembre 2026. Pour les concurrents, prix, quotas, offres gratuites et capacités citées dans le tableau relus sur les pages publiques le 24 septembre 2026. Les prix, quotas et débits d’AbstractAPI ont été relus le 9 novembre 2026, tels que sa page les affiche une fois chargée dans un navigateur. La ligne openiban a été relue le 3 décembre 2026, et sa propre page en donne le détail. Les cellules d'inscription et de documents légaux d'IBANAPI et d'AbstractAPI datent de la première lecture, le 10 septembre 2026. Une page muette ne prouve rien : là où nous n'avons pas vérifié une capacité, le tableau le dit. Les périodes facturées et les quotas avec données bancaires sont distingués. TVA, licences et conditions au paiement restent celles de chaque fournisseur.",
+    "footnote": "Parcours et portée des contrôles IBANforge relus le 4 novembre 2026. Pour les concurrents, prix, quotas, offres gratuites et capacités citées dans le tableau relus sur les pages publiques le 24 septembre 2026. Les prix, quotas et offres gratuites des deux tableaux ont été revérifiés sur ces pages le 9 décembre 2026 : aucun n’avait changé. Les prix, quotas et débits d’AbstractAPI ont été relus le 9 novembre 2026, tels que sa page les affiche une fois chargée dans un navigateur. La ligne openiban a été relue le 3 décembre 2026, et sa propre page en donne le détail. Les cellules d'inscription et de documents légaux d'IBANAPI et d'AbstractAPI datent de la première lecture, le 10 septembre 2026. Une page muette ne prouve rien : là où nous n'avons pas vérifié une capacité, le tableau le dit. Les périodes facturées et les quotas avec données bancaires sont distingués. TVA, licences et conditions au paiement restent celles de chaque fournisseur.",
     "honest": {
       "heading": "Là où nous perdons, dit simplement",
       "items": [
@@ -2837,7 +2837,7 @@
       "cols": {
         "vendor": "Acteur",
         "sells": "Ce qu'il vend",
-        "price": "Prix vérifié le 24 septembre 2026",
+        "price": "Prix, revérifié le 9 décembre 2026",
         "free": "Palier gratuit"
       },
       "rows": [
@@ -2873,7 +2873,7 @@
         }
       ]
     },
-    "footnoteExtra": "Sources publiques vérifiées le 24 septembre 2026 :",
+    "footnoteExtra": "Sources publiques vérifiées le 24 septembre 2026, prix revérifiés le 9 décembre 2026 :",
     "uses": {
       "heading": "Commencer par votre usage",
       "body": "Un IBAN bien formé, une banque identifiée et un titulaire vérifié sont trois résultats différents. IBANforge ne confirme ni le compte ni son titulaire.",
@@ -3339,7 +3339,7 @@
       "s2t": "Voyez quoi corriger, gratuitement",
       "s2": "Compteurs, constats par type, vingt lignes masquées.",
       "s3t": "Payez, téléchargez",
-      "s3": "149 $ par carte, le classeur annoté tout de suite, plus le lien par mail."
+      "s3": "149 $ par carte jusqu’à 5 000 lignes, 349 $ jusqu’à 20 000 ; le classeur annoté tout de suite, plus le lien par mail."
     },
     "workbook": {
       "title": "Ce que vous téléchargez",
