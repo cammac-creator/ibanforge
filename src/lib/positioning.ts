@@ -550,7 +550,7 @@ export const TRY_FORMAT_LINE =
 
 export const TRY_DEMO_LINE =
   `Real full validations on fixed example IBANs: ${TRY_DEMO_URL} (several examples) and ${TRY_DEMO_COUNTRY_URL} (replace DE by another two-letter country code). ` +
-  'Each answer carries its date and names the bank and its BIC with the source, except where the official example IBAN of a country carries a bank code that the national register allocates to nobody (Austria and Belgium): the answer then says so (not_allocated) instead of naming a bank. ' +
+  'Each answer carries its date. It names the bank and its BIC, with the source, when the bank code of the example resolves; some official example IBANs carry a bank code that the national register allocates to nobody, and the answer then says so (not_allocated) instead of naming a bank. ' +
   'These addresses never take an IBAN of your own.';
 
 export const TRY_VALIDATE_LINE =
@@ -567,7 +567,7 @@ export function tryWithoutSigningUpSentence(): string {
   return (
     `${TRY_TITLE}, with no key and no account: ` +
     `GET ${TRY_FORMAT_URL} is a free check of the structure and mod-97 of any IBAN (it does not name the bank); ` +
-    `GET ${TRY_DEMO_URL} and GET ${TRY_DEMO_COUNTRY_URL} return real full validations, bank and BIC included, on fixed example IBANs; ` +
+    `GET ${TRY_DEMO_URL} and GET ${TRY_DEMO_COUNTRY_URL} return real full validations on fixed example IBANs: the bank and its BIC when the bank code of the example resolves, not_allocated when the national register allocates it to nobody; ` +
     `POST ${TRY_VALIDATE_URL} with no key validates the IBAN of your choice in full, bank and BIC included, ` +
     `${REST_TRIAL_WEEKLY_LIMIT} validations a week per source address (the keyless trial).`
   );
@@ -594,9 +594,9 @@ export function tryWithoutSigningUpJson(): {
         method: 'GET',
         url: TRY_DEMO_URL,
         gives:
-          'Real full validations on fixed example IBANs, bank and BIC included, each with its source and its date. For one country: ' +
+          'Real full validations on fixed example IBANs, each with its date. The answer names the bank and its BIC, with the source, when the bank code of the example resolves. For one country: ' +
           `${TRY_DEMO_COUNTRY_URL} (replace DE by another two-letter country code). ` +
-          'Where the official example IBAN of a country carries a bank code that the national register allocates to nobody (Austria and Belgium), the answer says not_allocated instead of naming a bank.',
+          'Some official example IBANs carry a bank code that the national register allocates to nobody: the answer then says not_allocated instead of naming a bank.',
         limit: 'Never takes an IBAN of your own.',
       },
       {

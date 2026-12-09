@@ -13,7 +13,7 @@ Validate a single IBAN with full checksum verification, country-specific BBAN st
 No key and no account are needed. Two addresses open with a plain GET, so you can paste them in a browser or let an assistant fetch them:
 
 - [https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000](https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000): free check of the structure and the mod-97 checksum of any IBAN you put in the address. It does not name the bank.
-- [https://api.ibanforge.com/v1/demo/DE](https://api.ibanforge.com/v1/demo/DE): a real full validation of a fixed example IBAN, with the bank, its BIC, the source and the date. Replace `DE` by another two-letter country code. Where the official example IBAN of a country carries a bank code that the national register allocates to nobody (Austria and Belgium), the answer says so (not_allocated) instead of naming a bank.
+- [https://api.ibanforge.com/v1/demo/DE](https://api.ibanforge.com/v1/demo/DE): A real full validation of a fixed example IBAN, with its date. The answer names the bank and its BIC, with the source, when the bank code of the example resolves. Replace `DE` by another two-letter country code: some official example IBANs carry a bank code that the national register allocates to nobody, and the answer then says so (not_allocated) instead of naming a bank.
 
 To validate the IBAN of your choice with the bank and its BIC, send it in a POST with no key (the keyless trial described below):
 

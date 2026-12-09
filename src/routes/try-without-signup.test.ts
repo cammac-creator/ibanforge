@@ -155,10 +155,10 @@ describe('the static surfaces', () => {
 describe('the per-country demo does not always name a bank', () => {
   const NUANCE = /not_allocated/;
 
-  it('the block says that Austria and Belgium answer not_allocated', () => {
+  it('the block says that some example IBANs answer not_allocated, with no list of countries', () => {
     const text = tryWithoutSigningUpLines().join('\n');
     expect(text).toMatch(NUANCE);
-    expect(text).toContain('Austria and Belgium');
+    expect(text).not.toMatch(/Austria|Belgium|Autriche|Belgique|Österreich|Belgien/);
     expect(JSON.stringify(tryWithoutSigningUpJson())).toMatch(NUANCE);
   });
 
@@ -173,5 +173,65 @@ describe('the per-country demo does not always name a bank', () => {
     const text = read('mcp/README.md').slice(0, 3500);
     expect(text).toContain('format check only');
     expect(text).toContain('_scope: format_only');
+  });
+});
+
+/**
+ * The list of demo examples (GET /v1/demo) does not name a bank everywhere:
+ * some official example IBANs carry a bank code the national register
+ * allocates to nobody. No surface may promise the bank and its BIC in the same
+ * clause as that address, unless the clause also says not_allocated. No list
+ * of countries either: it drifts (Austria, Belgium and Italy answered
+ * differently on the day it was measured).
+ */
+describe('no unconditional promise of a bank for /v1/demo', () => {
+  const PROMISE =
+    /bank and BIC included|banque et BIC compris|banque, son BIC|Bank, BIC|Bank und BIC|names the bank and its BIC/i;
+  const LIST_ADDRESS = /v1\/demo(?![/\w])/;
+  const COUNTRIES = /Austria and Belgium|l'Autriche et la Belgique|Österreich und Belgien/;
+
+  const clauses = (text: string): string[] => text.split(/[;\n]|\.\s/);
+
+  function offenders(name: string, text: string): string[] {
+    return clauses(text)
+      .filter((c) => LIST_ADDRESS.test(c) && PROMISE.test(c) && !/not_allocated/.test(c))
+      .map((c) => `${name}: ${c.trim().slice(0, 140)}`);
+  }
+
+  const SURFACES = [
+    'README.md',
+    'mcp/README.md',
+    'frontend/public/llms.txt',
+    'frontend/public/llms-full.txt',
+    ...PAGES,
+  ];
+
+  it.each(SURFACES)('%s', (rel) => {
+    const text = read(rel);
+    expect(offenders(rel, text)).toEqual([]);
+    expect(text).not.toMatch(COUNTRIES);
+  });
+
+  it('the served texts of the API', async () => {
+    const texts: Record<string, string> = {};
+    for (const path of ['/llms.txt', '/v1', '/openapi.json']) {
+      texts[path] = await (await app.request(`https://api.ibanforge.com${path}`)).text();
+    }
+    for (const [path, text] of Object.entries(texts)) {
+      expect(offenders(path, text.replaceAll('\\n', '\n'))).toEqual([]);
+      expect(text).not.toMatch(COUNTRIES);
+    }
+  });
+
+  it('the guard itself catches the promise it exists for', () => {
+    expect(
+      offenders(
+        'x',
+        'GET https://api.ibanforge.com/v1/demo returns answers, bank and BIC included',
+      ),
+    ).toHaveLength(1);
+    expect(
+      offenders('x', 'https://api.ibanforge.com/v1/demo: bank and BIC included, or not_allocated'),
+    ).toEqual([]);
   });
 });

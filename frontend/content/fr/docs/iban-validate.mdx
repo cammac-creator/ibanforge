@@ -13,7 +13,7 @@ Validez un IBAN unique avec verification complete du checksum, analyse de la str
 Ni clé ni compte ne sont nécessaires. Deux adresses s'ouvrent par un simple GET : collez-les dans un navigateur, ou laissez un assistant les lire.
 
 - [https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000](https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000) : contrôle gratuit de la structure et du mod-97 de n'importe quel IBAN placé dans l'adresse. Il ne nomme pas la banque.
-- [https://api.ibanforge.com/v1/demo/DE](https://api.ibanforge.com/v1/demo/DE) : une vraie validation complète d'un IBAN d'exemple fixe, avec la banque, son BIC, la source et la date. Remplacez `DE` par un autre code pays à deux lettres. Quand l'IBAN d'exemple officiel d'un pays porte un code bancaire que le registre national n'attribue à personne (l'Autriche et la Belgique), la réponse le dit (not_allocated) au lieu de nommer une banque.
+- [https://api.ibanforge.com/v1/demo/DE](https://api.ibanforge.com/v1/demo/DE) : Une vraie validation complète d'un IBAN d'exemple fixe, avec sa date. La réponse nomme la banque et son BIC, avec la source, quand le code bancaire de l'exemple se résout. Remplacez `DE` par un autre code pays à deux lettres : certains IBAN d'exemple officiels portent un code bancaire que le registre national n'attribue à personne, et la réponse le dit alors (not_allocated) au lieu de nommer une banque.
 
 Pour valider l'IBAN de votre choix avec la banque et son BIC, envoyez-le en POST sans clé (l'essai sans clé décrit plus bas) :
 
