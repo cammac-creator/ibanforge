@@ -386,6 +386,7 @@
         "compliance": "Compliance-Prüfung"
       },
       "summary": {
+        "announce": "Aktualisierte Schätzung: {total} pro Monat bei Zahlung pro Aufruf, für {units} Einheiten.",
         "total": "Summe bei Zahlung pro Aufruf (x402)",
         "payg": "Agenten, die jeden Aufruf in USDC zahlen, ohne Schlüssel",
         "note": "Ein Credit-Paket oder Pro kostet für dasselbe Volumen meist weniger: siehe unten",

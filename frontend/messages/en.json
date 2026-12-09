@@ -386,6 +386,7 @@
         "compliance": "Compliance Check"
       },
       "summary": {
+        "announce": "Updated estimate: {total} per month, paying each call, for {units} units.",
         "total": "Pay-per-call total (x402)",
         "payg": "agents paying each call in USDC, no key",
         "note": "A credit pack or Pro usually costs less for the same volume: see below",
