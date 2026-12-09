@@ -602,17 +602,6 @@ const KNOWN_LAGS: ReadonlyArray<{
   why: string;
 }> = [
   {
-    copy: 'A',
-    tool: 'check_swiss_qr_bill',
-    what: "sans avertissement, la paire code postal et localité n'est pas vérifiée pour autant",
-    says: null,
-    since: '2026-11-19',
-    why:
-      'Le paragraphe du répertoire des localités de swisstopo est entré dans B, C et D, pas dans la ' +
-      'description du paquet, qui relaie pourtant POST /v1/ch/qr-bill/check et donc le bloc ' +
-      'postcode_locality. Paquet figé jusqu’à sa prochaine version.',
-  },
-  {
     copy: 'B',
     tool: 'batch_validate_iban',
     what: "le rabais par IBAN n'existe qu'en USDC par x402",

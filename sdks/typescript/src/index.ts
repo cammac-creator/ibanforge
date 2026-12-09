@@ -26,7 +26,7 @@
  * Use a register-allocated code, or GET /v1/test-iban, which mints one.
  */
 
-const VERSION = '1.11.0';
+const VERSION = '1.12.0';
 const DEFAULT_BASE_URL = 'https://api.ibanforge.com';
 
 /**
@@ -809,7 +809,7 @@ export class IBANforge {
     return new IBANforge({ ...clientConfig, apiKey: '' }).post('/v1/keys/generate', body);
   }
 
-  /** Current month's quota usage for the configured API key. */
+  /** Quota usage of the current period for the configured API key. */
   usage(): Promise<APIKeyUsage> {
     if (!this.apiKey) throw new AuthError("usage() requires an API key — pass { apiKey: 'ifk_...' } to the constructor");
     return this.get('/v1/keys/usage');

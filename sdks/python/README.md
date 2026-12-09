@@ -157,7 +157,7 @@ The amounts below are per-call x402 prices in USDC, not charges added to an API-
 | `test_iban(country=...)` | **free** | Synthetic test IBANs with the bank-code proof available at generation |
 | `credit_bundles()` | **free** | Prepaid packs and their per-call price |
 | `demo()` | **free** | Worked examples of every endpoint |
-| `usage()` | **free** | This key's quota for the current month |
+| `usage()` | **free** | This key's quota for the current period |
 | `health()` | **free** | API version, database size |
 | `IBANforge.generate_api_key(email=None)` | **free** | Reusable key without e-mail; read its returned quota |
 
