@@ -354,6 +354,7 @@ export function readTable(buffer: Buffer, filename = ''): { headers: string[]; r
     } else {
       const decoded = textOf(buffer, filename);
       if (!decoded) throw notAcceptedFormat('not a spreadsheet or delimited text');
+      refuseGarbledText(decoded.text);
       // Un fichier de balisage est refusé avant d'être compté : découper en
       // morceaux un fichier qui serait refusé ensuite ne servirait à rien.
       refuseMarkup(decoded.text);
@@ -575,6 +576,24 @@ function textOf(buffer: Buffer, filename: string): { text: string; utf16: boolea
     return { text: buffer.toString('utf8'), utf16: false };
   }
   return null;
+}
+
+/**
+ * Refuse un texte dont le décodage a laissé des caractères de remplacement
+ * (U+FFFD) : octets qui ne sont pas de l'UTF-8 valide (export Excel ou
+ * Windows en ANSI, par exemple), ou fichier déjà abîmé avant l'envoi.
+ *
+ * Décodé tel quel, un tel fichier passait l'audit et les noms, adresses et
+ * libellés ressortaient altérés dans le rapport, sans que rien ne le dise. Le
+ * refus arrive avant tout calcul et dit quoi faire.
+ */
+export function refuseGarbledText(text: string): void {
+  if (!text.includes('\uFFFD')) return;
+  throw new AuditFileError(
+    'unreadable',
+    'The file could not be read as CSV or XLSX (text is not valid UTF-8: some characters would be altered). ' +
+      'Save the file again as CSV UTF-8 (or as XLSX) and upload it again.',
+  );
 }
 
 /**
