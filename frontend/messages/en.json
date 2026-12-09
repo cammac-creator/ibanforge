@@ -3207,6 +3207,7 @@
     "upload": {
       "label": "Drop your creditor file here",
       "hint": "CSV or XLSX, up to 10 MB and 20,000 rows. A column named IBAN is enough; name, BIC and address columns are used when present.",
+      "formulasNote": "Excel: the audit reads the values saved in the cells and does not recalculate formulas. If an IBAN comes from a formula, open the workbook and save it, or paste the values, before uploading.",
       "button": "Analyse for free",
       "analyzing": "Analysing",
       "error": {

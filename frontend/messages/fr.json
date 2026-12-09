@@ -3207,6 +3207,7 @@
     "upload": {
       "label": "Déposez votre fichier de créanciers ici",
       "hint": "CSV ou XLSX, jusqu'à 10 Mo et 20 000 lignes. Une colonne nommée IBAN suffit ; les colonnes nom, BIC et adresse sont utilisées si elles existent.",
+      "formulasNote": "Excel : l'audit lit les valeurs enregistrées dans les cellules et ne recalcule pas les formules. Si un IBAN vient d'une formule, ouvrez le classeur, enregistrez-le, ou collez les valeurs avant de le déposer.",
       "button": "Analyser gratuitement",
       "analyzing": "Analyse en cours",
       "error": {
