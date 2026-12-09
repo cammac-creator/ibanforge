@@ -36,7 +36,15 @@ import { RATE_LIMIT } from '../middleware/rate-limit.js';
 import type { IBANValidationResult } from '../types.js';
 import { isFcaRegisterConfigured } from '../lib/fca-register.js';
 // The first paragraph and the prices it quotes: read, never retyped (24/09/2026).
-import { NOT_WHAT_IT_IS, frozenBicShare, packSummary, positioningLong } from '../lib/positioning.js';
+import {
+  NOT_WHAT_IT_IS,
+  TRY_DEMO_URL,
+  TRY_FORMAT_URL,
+  frozenBicShare,
+  packSummary,
+  positioningLong,
+  tryWithoutSigningUpSentence,
+} from '../lib/positioning.js';
 import { nationalRegisterBicNames, partialRegisterBicNames } from '../lib/register-lists.js';
 import { BUNDLES } from '../lib/bundles.js';
 import { PRO_PRICE_USD } from '../lib/payment-links.js';
@@ -226,6 +234,11 @@ const buildRawSpec = () => ({
     description:
       positioningLong() +
       ' ' +
+      // 09/12/2026: the three keyless doors, full addresses, before the long
+      // list of limits: assistants that can only send a GET recommended the
+      // services they could open and presented our trial as a POST.
+      tryWithoutSigningUpSentence() +
+      ' ' +
       NOT_WHAT_IT_IS +
       ' Also: Swiss clearing with payment-rail participation (SIX BankMaster), the UK modulus check, and the official identity of the bank from central-bank lists (France, Spain). ' +
       'Ways to pay, none a dead-end: prepaid credit packs by card or USDC, no expiry, ' +
@@ -266,11 +279,15 @@ const buildRawSpec = () => ({
         operationId: 'validateIBAN',
         summary: 'Validate a single IBAN',
         description:
-          'Validates an IBAN and returns parsed components including country, check digits, BBAN, and optional BIC lookup. Costs 0.005 USDC via x402. **Keyless trial: the first ' +
+          'Validates an IBAN and returns the bank and its BIC with the source of that answer, the bank-code verdict, SEPA and VoP readiness, and the parsed components (country, check digits, BBAN). **You can try it with no key and no account: the first ' +
           REST_TRIAL_WEEKLY_LIMIT +
-          ' calls a week from one source address are served with no key and no payment** (IPv6 counted per /64; the week is the ISO week in UTC and resets on ' +
+          ' calls a week from one source address are served in full, bank and BIC included, with no key and no payment** (IPv6 counted per /64; the week is the ISO week in UTC and resets on ' +
           TRIAL_RESET +
-          '): send a real `iban` and the response carries a `trial` block with the count left this week, the reset instant, and how to take a key that needs no email at all. The trial covers this route only. The key that needs no email is another door: every endpoint, and ' +
+          '): send a real `iban` and the response carries a `trial` block with the count left this week, the reset instant, and how to take a key that needs no email at all. The trial covers this route only; the same validation costs 0.005 USDC via x402 (or a key or credit) beyond it. If you can only send a GET, the free structure check is GET ' +
+          TRY_FORMAT_URL +
+          ' (it does not name the bank), and real full answers on fixed example IBANs open at ' +
+          TRY_DEMO_URL +
+          '. The key that needs no email is another door: every endpoint, and ' +
           FREE_TIER_MONTHLY_LIMIT +
           ' requests a month once claimed (POST /v1/keys/claim with a 6-digit code mailed to an address you read); taken with an empty body it starts at ' +
           ANONYMOUS_MONTHLY_LIMIT +
@@ -624,7 +641,9 @@ const buildRawSpec = () => ({
         operationId: 'formatCheckIBAN',
         summary: 'Free IBAN format check (mod-97 + structure)',
         description:
-          'FREE pure-format IBAN check: ISO 13616 mod-97 checksum, country-specific length, and BBAN parsing. No payment, no API key, no quota (global rate limit only). `valid: true` here means well formed and nothing more: this route does NOT touch the BIC, SEPA, VoP or Swiss clearing data, and does not say whether the bank code is allocated. Use POST /v1/iban/validate ($0.005) for that. Spaces and hyphens are removed before the length is measured, so an IBAN written in groups of four is accepted as printed. Also answers POST with the JSON body `{"iban": "..."}`. Ideal for pre-filtering malformed IBANs before paying for validation.',
+          'FREE pure-format IBAN check: ISO 13616 mod-97 checksum, country-specific length, and BBAN parsing. No payment and no API key, so you can open it as a plain GET, for example ' +
+          TRY_FORMAT_URL +
+          '; only the general rate limit of the API applies. `valid: true` here means well formed and nothing more: this route does NOT name the bank, does NOT touch the BIC, SEPA, VoP or Swiss clearing data, and does not say whether the bank code is allocated. For the bank and its BIC, use POST /v1/iban/validate: it is served with no key as a keyless trial, and costs $0.005 beyond it. Real full answers, readable with a plain GET: https://api.ibanforge.com/v1/demo. Spaces and hyphens are removed before the length is measured, so an IBAN written in groups of four is accepted as printed. Also answers POST with the JSON body `{"iban": "..."}`. Ideal for pre-filtering malformed IBANs before paying for validation.',
         tags: ['Free'],
         // Explicitly no authentication, which is a different statement from
         // omitting the field: an agent reading the contract can tell 'free' from

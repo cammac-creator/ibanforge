@@ -8,6 +8,21 @@ order: 1
 
 Validieren Sie eine einzelne IBAN mit vollständiger Prüfsummenverifizierung, länderspezifischer BBAN-Strukturanalyse, automatischer BIC/Instituts-Abfrage, SEPA-Konformitätsdaten, Emittentenklassifizierung (Bank vs. E-Geld-Institut/Neobank) und Risikoindikatoren für Compliance-Agenten. Länge und Aufbau jedes Landes, mit dem offiziellen Beispiel und dem geprüften Register, stehen unter [IBAN nach Land](/de/iban).
 
+## Im Browser ausprobieren, ohne Schlüssel
+
+Weder Schlüssel noch Konto sind nötig. Zwei Adressen öffnen Sie mit einem einfachen GET: im Browser einfügen oder von einem Assistenten abrufen lassen.
+
+- [https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000](https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000): kostenlose Prüfung von Aufbau und Mod-97-Prüfsumme jeder IBAN, die Sie in die Adresse setzen. Sie nennt die Bank nicht.
+- [https://api.ibanforge.com/v1/demo/DE](https://api.ibanforge.com/v1/demo/DE): Eine echte vollständige Validierung einer festen Beispiel-IBAN, mit Datum. Die Antwort nennt die Bank und ihren BIC samt Quelle, wenn sich der Bankcode des Beispiels auflösen lässt. Ersetzen Sie `DE` durch einen anderen zweibuchstabigen Ländercode: Manche offiziellen Beispiel-IBAN tragen einen Bankcode, den das nationale Register niemandem zuweist, und die Antwort sagt das dann (not_allocated), statt eine Bank zu nennen.
+
+Um die IBAN Ihrer Wahl mit Bank und BIC zu prüfen, senden Sie sie ohne Schlüssel per POST (die unten beschriebene Kostprobe ohne Schlüssel):
+
+```bash
+curl -X POST https://api.ibanforge.com/v1/iban/validate \
+  -H "Content-Type: application/json" \
+  -d '{"iban":"DE89370400440532013000"}'
+```
+
 ## Endpunkt
 
 ```

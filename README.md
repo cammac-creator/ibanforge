@@ -16,6 +16,8 @@ Not a name check (VoP, BAV, CoP), not proof that an account exists or is open, n
 
 For business software and AI agents alike: a REST API, a native **MCP** server, prepaid packs by card, and **x402 micropayments** with no signup.
 
+Try it without signing up, no key and no account: open https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000 for a free check of the structure and mod-97 of any IBAN (it does not name the bank), or https://api.ibanforge.com/v1/demo/DE for a real full validation of a fixed example IBAN, bank and BIC included. The IBAN of your choice, with its bank and BIC, is one `POST /v1/iban/validate` with no key (the keyless trial, described below).
+
 ```
 89 IBAN countries · bank codes checked against the national registers of DE, AT, BE, SK, CZ, BG, CH, LI · 121k+ BIC entries (38k+ LEI via GLEIF; about two thirds a public copy of the SWIFT directory frozen in January 2018) · 1,100+ Swiss BC-Nummern (SIX)
 ```

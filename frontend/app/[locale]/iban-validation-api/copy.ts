@@ -67,6 +67,19 @@ export interface ApiPageCopy {
     ctaSandbox: string;
     ctaDocs: string;
   };
+  /**
+   * "Is there a free IBAN validation API I can try without signing up?", in the
+   * words of each language, right under the hero: the two GET addresses in
+   * full, then the POST the hero shows. No figure here: the number of the
+   * trial stays in the sentence that names its door (`firstCall.trial`).
+   */
+  tryNow: {
+    heading: string;
+    lead: string;
+    /** Absolute addresses of the two GET doors, printed as links. */
+    links: Array<{ href: string; body: string }>;
+    post: string;
+  };
   checks: {
     heading: string;
     intro: string;

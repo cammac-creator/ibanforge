@@ -142,6 +142,30 @@ export default async function IbanValidationApiPage({ params }: { params: Promis
         </div>
       </section>
 
+      {/* ── The question of the reader who cannot send a POST ───────────────── */}
+      <section aria-labelledby="api-try" className="px-4 pb-14 max-w-3xl mx-auto w-full">
+        <h2 id="api-try" className="text-2xl font-semibold tracking-tight mb-3 text-balance">
+          {copy.tryNow.heading}
+        </h2>
+        <p className="text-sm sm:text-base text-foreground leading-relaxed mb-4 text-pretty">{copy.tryNow.lead}</p>
+        <ul className="flex flex-col gap-3 mb-4">
+          {copy.tryNow.links.map((link) => (
+            <li key={link.href} className="rounded-xl border border-border p-4 flex flex-col gap-1.5">
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-xs sm:text-sm text-amber-500 hover:text-amber-400 underline underline-offset-4 break-all"
+              >
+                {link.href}
+              </a>
+              <span className="text-sm text-muted-foreground leading-relaxed">{link.body}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="text-sm sm:text-base text-muted-foreground leading-relaxed text-pretty">{copy.tryNow.post}</p>
+      </section>
+
       {/* ── What one call checks ─────────────────────────────────────────── */}
       <section aria-labelledby="api-checks" className="px-4 pb-14 max-w-5xl mx-auto w-full">
         <h2 id="api-checks" className="text-2xl font-semibold tracking-tight mb-2">
