@@ -36,6 +36,9 @@
  *    période de `currentPeriodFor`, les mêmes que la page du compte. Laquelle :
  *    un abonnement vivant d'abord, puis la plus grande allocation, puis le plus
  *    petit préfixe. `null` quand aucune clé active n'a d'allocation (pack seul).
+ *    🚨 `quota.used` compte des UNITÉS facturées (un lot de 100 IBAN en vaut 100)
+ *    sur le mois civil UTC ou la période ancrée ; `calls_this_month` compte des
+ *    REQUÊTES sur le mois de Zurich. Les deux ne se comparent pas.
  *  - `plan` : la formule (`planOf`, `account.ts`) de chaque clé ACTIVE, la plus
  *    haute dans l'ordre editor, pro, pack, custom, free ; `none` sans clé active.
  *  - `paying_since` : le premier achat payé des lignées de l'adresse
@@ -164,7 +167,7 @@ interface KeyRow {
   tier: KeyTier;
   stripe_subscription_id: string | null;
   subscription_ended_at: string | null;
-  lineage: string;
+  issued_by_us: number;
   subscription_key: number;
 }
 
@@ -176,6 +179,8 @@ interface LogCounts {
   p7: number | null;
   refusals7: number | null;
   errors7: number | null;
+  last_refused: string | null;
+  last_served: string | null;
 }
 
 /** Un instant au format que SQLite écrit avec datetime('now') : `request_log.created_at` se compare en texte. */
@@ -206,7 +211,7 @@ function keysOf(address: string): KeyRow[] {
     .prepare(
       `SELECT key_hash, key_prefix, created_at, active, monthly_limit, credits_total, credits_remaining,
               no_recredit, tier, stripe_subscription_id, subscription_ended_at,
-              COALESCE(lineage_hash, key_hash) AS lineage,
+              issued_by_us,
               CASE WHEN ${SUBSCRIPTION_KEY_SQL} THEN 1 ELSE 0 END AS subscription_key
          FROM api_keys
         WHERE lower(email) = ? AND tier != 'anonymous'`,
@@ -218,6 +223,27 @@ const allowanceOf = (k: KeyRow) => k.monthly_limit ?? ownAllowanceDefault(k.tier
 const liveSubscription = (k: KeyRow) =>
   k.active === 1 && k.subscription_key === 1 && k.subscription_ended_at === null;
 
+/**
+ * Le texte de la lecture du journal, pour `prefixCount` préfixes. Une seule
+ * lecture indexée sur `key_prefix` (l'essai tient son plan) : les clés d'UNE
+ * adresse, bornées à cinq semaines au plus, jamais le journal de tous.
+ */
+export function logCountsSql(prefixCount: number): string {
+  return `SELECT
+         SUM(CASE WHEN created_at >= @week THEN 1 ELSE 0 END) AS this_week,
+         SUM(CASE WHEN created_at >= @lastWeek AND created_at < @week THEN 1 ELSE 0 END) AS last_week,
+         SUM(CASE WHEN created_at >= @month THEN 1 ELSE 0 END) AS this_month,
+         SUM(CASE WHEN created_at >= @d7 THEN 1 ELSE 0 END) AS c7,
+         SUM(CASE WHEN created_at >= @d14 AND created_at < @d7 THEN 1 ELSE 0 END) AS p7,
+         SUM(CASE WHEN created_at >= @d7 AND status IN (402, 429) THEN 1 ELSE 0 END) AS refusals7,
+         SUM(CASE WHEN created_at >= @d7 AND status >= 400 AND status NOT IN (402, 429) THEN 1 ELSE 0 END) AS errors7,
+         MAX(CASE WHEN created_at >= @d7 AND status IN (402, 429) THEN created_at END) AS last_refused,
+         MAX(CASE WHEN created_at >= @d7 AND status NOT IN (402, 429) THEN created_at END) AS last_served
+       FROM request_log
+      WHERE key_prefix IN (${Array.from({ length: prefixCount }, () => '?').join(',')})
+        AND created_at >= @lowest AND created_at <= @now`;
+}
+
 function logCounts(prefixes: string[], now: Date): LogCounts {
   const empty: LogCounts = {
     this_week: 0,
@@ -227,6 +253,8 @@ function logCounts(prefixes: string[], now: Date): LogCounts {
     p7: 0,
     refusals7: 0,
     errors7: 0,
+    last_refused: null,
+    last_served: null,
   };
   if (prefixes.length === 0) return empty;
   const nowMs = now.getTime();
@@ -235,19 +263,7 @@ function logCounts(prefixes: string[], now: Date): LogCounts {
   const d14 = nowMs - 14 * DAY_MS;
   const lowest = Math.min(z.lastWeekStart, z.monthStart, d14);
   return getStatsDB()
-    .prepare(
-      `SELECT
-         SUM(CASE WHEN created_at >= @week THEN 1 ELSE 0 END) AS this_week,
-         SUM(CASE WHEN created_at >= @lastWeek AND created_at < @week THEN 1 ELSE 0 END) AS last_week,
-         SUM(CASE WHEN created_at >= @month THEN 1 ELSE 0 END) AS this_month,
-         SUM(CASE WHEN created_at >= @d7 THEN 1 ELSE 0 END) AS c7,
-         SUM(CASE WHEN created_at >= @d14 AND created_at < @d7 THEN 1 ELSE 0 END) AS p7,
-         SUM(CASE WHEN created_at >= @d7 AND status IN (402, 429) THEN 1 ELSE 0 END) AS refusals7,
-         SUM(CASE WHEN created_at >= @d7 AND status >= 400 AND status NOT IN (402, 429) THEN 1 ELSE 0 END) AS errors7
-       FROM request_log
-      WHERE key_prefix IN (${prefixes.map(() => '?').join(',')})
-        AND created_at >= @lowest AND created_at <= @now`,
-    )
+    .prepare(logCountsSql(prefixes.length))
     .get(
       {
         week: sqlUtc(z.weekStart),
@@ -269,7 +285,13 @@ function addressPlan(keys: KeyRow[]): ClientPlan {
   const parts = new Set<string>();
   for (const k of keys) {
     if (k.active !== 1) continue;
-    const plan: AccountPlan = planOf(k);
+    // Une clé d'abonnement reconnue à sa seule session Stripe (sans identifiant
+    // d'abonnement) se lit comme l'abonné que `subscriber` dit, jamais « custom ».
+    const plan: AccountPlan = planOf({
+      ...k,
+      stripe_subscription_id:
+        k.stripe_subscription_id ?? (k.subscription_key === 1 ? 'subscription' : null),
+    });
     for (const part of plan.split('+')) parts.add(part);
   }
   return PLAN_RANK.find((p) => parts.has(p)) ?? 'none';
@@ -344,19 +366,26 @@ function quotaOf(keys: KeyRow[], now: Date): ClientQuota | null {
   };
 }
 
+/**
+ * Le premier paiement de l'adresse. Un achat est à l'adresse de la clé SERVIE à
+ * l'achat (`key_purchases.key_hash`), jamais à une autre clé de sa lignée : après
+ * une rotation puis le réétiquetage de la clé active vers une autre adresse,
+ * l'ancienne adresse lirait sinon les achats de la nouvelle (défaut M1 corrigé
+ * dans `account.ts`). Un pack offert par nous (`issued_by_us`) n'est pas un paiement.
+ */
 function payingSince(keys: KeyRow[]): string | null {
-  const lineages = [...new Set(keys.map((k) => k.lineage))];
+  const hashes = keys.map((k) => k.key_hash);
   const bought = (
     getStatsDB()
       .prepare(
         `SELECT MIN(created_at) AS at FROM key_purchases
-          WHERE lineage_hash IN (${lineages.map(() => '?').join(',')})
-            AND outcome IN ${PAID_OUTCOMES_SQL}`,
+          WHERE key_hash IN (${hashes.map(() => '?').join(',')})
+            AND outcome IN ${PAID_OUTCOMES_SQL} AND issued_by_us = 0`,
       )
-      .get(...lineages) as { at: string | null }
+      .get(...hashes) as { at: string | null }
   ).at;
   const paidKeys = keys
-    .filter((k) => k.credits_total !== null || k.subscription_key === 1)
+    .filter((k) => k.issued_by_us !== 1 && (k.credits_total !== null || k.subscription_key === 1))
     .map((k) => k.created_at)
     .sort()[0];
   const dates = [dayOf(bought), dayOf(paidKeys)].filter((d): d is string => d !== null).sort();
@@ -384,7 +413,19 @@ function renewalOf(
           .get(key.stripe_subscription_id) as { at: string | null }
       ).at
     : null;
-  const startIso = isoSecond(started) ?? isoSecond(key.created_at);
+  // Sans achat inscrit : la plus ancienne clé de l'adresse qui porte cet
+  // abonnement (une rotation recopie l'identifiant sur la nouvelle clé).
+  const firstKey =
+    keys
+      .filter(
+        (k) =>
+          k.key_hash === key.key_hash ||
+          (key.stripe_subscription_id !== null &&
+            k.stripe_subscription_id === key.stripe_subscription_id),
+      )
+      .map((k) => k.created_at)
+      .sort()[0] ?? key.created_at;
+  const startIso = isoSecond(started) ?? isoSecond(firstKey);
   const estimated = startIso ? anchoredPeriodAt(startIso, now) : null;
   return estimated
     ? { next_renewal_on: resetsOnOf(estimated), next_renewal_basis: 'estimated_from_start' }
@@ -422,8 +463,10 @@ export function trendOf(c7: number, p7: number, everCalled: boolean): ClientTren
 
 /**
  * Ce qu'on lit d'un regard, le premier qui s'applique :
- *  - `bloque` : un refus de paiement ou de plafond (402, 429) sur 7 jours, ou
- *    l'allocation atteinte sans crédit pour prendre le relais ;
+ *  - `bloque` : le DERNIER appel des 7 jours a été refusé (402, 429), ou
+ *    l'allocation est atteinte sans crédit pour prendre le relais. Un refus
+ *    suivi d'appels servis (une rafale ponctuelle) ne bloque pas : il se lit
+ *    dans `refusals_7d` ;
  *  - `plafond_proche` : l'allocation proche, qui sera dépassée à ce rythme, ou
  *    atteinte avec des crédits qui prennent le relais ; ou moins de 10 % des
  *    crédits achetés restants ;
@@ -433,7 +476,7 @@ export function trendOf(c7: number, p7: number, everCalled: boolean): ClientTren
  *  - `va_bien` sinon.
  */
 export function signalOf(input: {
-  refusals7: number;
+  lastCallRefused: boolean;
   quota: ClientQuota | null;
   credits_remaining: number;
   credits_total: number;
@@ -442,7 +485,7 @@ export function signalOf(input: {
   now: Date;
 }): ClientSignal {
   const { quota, credits_remaining: left, credits_total: total } = input;
-  if (input.refusals7 > 0 || (quota?.outlook === 'atteint' && left <= 0)) return 'bloque';
+  if (input.lastCallRefused || (quota?.outlook === 'atteint' && left <= 0)) return 'bloque';
   if (
     quota?.outlook === 'proche' ||
     quota?.outlook === 'depassera' ||
@@ -489,7 +532,10 @@ function clientV2(client: CorrespondentClient, address: string, now: Date): Corr
     subscription_ended_on: ended,
     trend,
     signal: signalOf({
-      refusals7: n(counts.refusals7),
+      // Les deux instants ont le même format texte : ils se comparent tels quels.
+      lastCallRefused:
+        counts.last_refused !== null &&
+        (counts.last_served === null || counts.last_refused > counts.last_served),
       quota,
       credits_remaining: client.credits_remaining,
       credits_total: client.credits_total,

@@ -95,7 +95,12 @@ describe('the version of the card', () => {
   });
 
   it('without the header, or with another value, version 1 exactly as before', async () => {
-    for (const extra of [{}, { 'X-Card-Version': '3' }, { 'X-Card-Version': '1' }]) {
+    const variants: Array<Record<string, string>> = [
+      {},
+      { 'X-Card-Version': '3' },
+      { 'X-Card-Version': '1' },
+    ];
+    for (const extra of variants) {
       const res = await ask(email(CLIENT), extra);
       expect(res.status).toBe(200);
       const card = (await res.json()) as Record<string, unknown>;

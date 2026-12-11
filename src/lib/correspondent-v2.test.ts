@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   CLIENT_V2_EXTRA_KEYS,
   correspondentV2Of,
+  logCountsSql,
   outlookOf,
   projectedPct,
   QUOTA_KEYS,
@@ -27,6 +28,12 @@ const PACK = 'pack@beta.example.net';
 const ENDED = 'ended@beta.example.net';
 const FRESH = 'fresh@beta.example.net';
 const UNKNOWN = 'nobody@beta.example.net';
+const BLOCKED = 'blocked@beta.example.net';
+/** A a tourné sa clé, puis la clé active a été réétiquetée vers B, qui a payé : A ne paie pas. */
+const RELABEL_A = 'relabel-a@beta.example.net';
+const RELABEL_B = 'relabel-b@beta.example.net';
+/** Un pack que nous avons offert : rien de payé. */
+const GIFT = 'gift@beta.example.net';
 
 /** Vendredi 11.12.2026, 13 h 00 à Zurich. */
 const NOW = new Date('2026-12-11T12:00:00Z');
@@ -115,7 +122,7 @@ describe('signalOf', () => {
     outlook,
   });
   const base = {
-    refusals7: 0,
+    lastCallRefused: false,
     quota: null,
     credits_remaining: 0,
     credits_total: 0,
@@ -124,8 +131,8 @@ describe('signalOf', () => {
     now: NOW,
   };
 
-  it('blocked first: a refusal, or the ceiling reached with no credit left', () => {
-    expect(signalOf({ ...base, refusals7: 1 })).toBe('bloque');
+  it('blocked first: the last call refused, or the ceiling reached with no credit left', () => {
+    expect(signalOf({ ...base, lastCallRefused: true })).toBe('bloque');
     expect(signalOf({ ...base, quota: quota('atteint') })).toBe('bloque');
   });
 
@@ -159,9 +166,9 @@ describe('correspondentV2Of, on invented data at a fixed instant', () => {
     const insKey = db.prepare(
       `INSERT INTO api_keys (key_hash, key_prefix, email, created_at, active, monthly_limit, credits_total,
                              credits_remaining, source, tier, stripe_session_id, stripe_subscription_id,
-                             subscription_ended_at, no_recredit, lineage_hash)
+                             subscription_ended_at, no_recredit, lineage_hash, issued_by_us)
        VALUES (@hash, @hash, @email, @created, @active, @limit, @total, @left, NULL, @tier, @session, @sub,
-               @ended, @noRecredit, @lineage)`,
+               @ended, @noRecredit, @lineage, @gift)`,
     );
     const key = (o: Record<string, unknown>) =>
       insKey.run({
@@ -175,6 +182,7 @@ describe('correspondentV2Of, on invented data at a fixed instant', () => {
         ended: null,
         noRecredit: 0,
         lineage: null,
+        gift: 0,
         ...o,
       });
     // Un abonné Pro : sa clé vivante, et la copie tournée, inactive, de la même lignée.
@@ -224,6 +232,59 @@ describe('correspondentV2Of, on invented data at a fixed instant', () => {
     // Un inscrit qui n'a jamais appelé.
     key({ hash: `${PFX}_new`, email: FRESH, created: '2026-12-10 08:00:00', limit: 200 });
 
+    // Un refus en dernier : bloqué.
+    key({ hash: `${PFX}_blk`, email: BLOCKED, created: '2026-11-01 08:00:00', limit: 200 });
+    // La lignée partagée après réétiquetage, et l'achat fait sur la clé de B.
+    key({
+      hash: `${PFX}_ra`,
+      email: RELABEL_A,
+      created: '2026-10-01 08:00:00',
+      active: 0,
+      limit: 200,
+      lineage: `${PFX}_shared`,
+    });
+    key({
+      hash: `${PFX}_rb`,
+      email: RELABEL_B,
+      created: '2026-10-05 08:00:00',
+      limit: 200,
+      total: 1000,
+      left: 900,
+      lineage: `${PFX}_shared`,
+    });
+    const insPurchase = db.prepare(
+      `INSERT INTO key_purchases (payment_ref, rail, kind, outcome, lineage_hash, key_hash, key_prefix,
+                                  created_at, issued_by_us)
+       VALUES (?, 'card', 'pack', 'credited', ?, ?, ?, ?, ?)`,
+    );
+    insPurchase.run(
+      `stripe:${PFX}_rb`,
+      `${PFX}_shared`,
+      `${PFX}_rb`,
+      `${PFX}_rb`,
+      '2026-10-06 08:00:00',
+      0,
+    );
+    // Un pack offert : sa clé et sa ligne portent issued_by_us.
+    key({
+      hash: `${PFX}_gift`,
+      email: GIFT,
+      created: '2026-11-03 08:00:00',
+      limit: 0,
+      total: 1000,
+      left: 1000,
+      tier: 'paid',
+      gift: 1,
+    });
+    insPurchase.run(
+      `gift:${PFX}_gift`,
+      `${PFX}_gift`,
+      `${PFX}_gift`,
+      `${PFX}_gift`,
+      '2026-11-03 08:00:00',
+      1,
+    );
+
     const insUsage = db.prepare('INSERT INTO api_usage (key_hash, month, count) VALUES (?, ?, ?)');
     insUsage.run(`${PFX}_end`, '2026-10', 30);
     insUsage.run(`${PFX}_end`, '2026-11', 20);
@@ -244,6 +305,8 @@ describe('correspondentV2Of, on invented data at a fixed instant', () => {
     log.run(200, '2026-12-11 13:00:00', pro); // après l'instant de lecture : hors des fenêtres
     log.run(200, '2026-12-10 07:00:00', `${PFX}_pack`);
     log.run(200, '2026-11-10 07:00:00', `${PFX}_end`);
+    log.run(200, '2026-12-09 07:00:00', `${PFX}_blk`);
+    log.run(429, '2026-12-10 07:00:00', `${PFX}_blk`);
   });
 
   afterAll(() => {
@@ -288,8 +351,54 @@ describe('correspondentV2Of, on invented data at a fixed instant', () => {
       next_renewal_basis: 'estimated_from_start',
       subscription_ended_on: null,
       trend: 'stable',
-      signal: 'bloque',
+      // Un 429 la veille, puis des appels servis : une rafale, pas un blocage.
+      signal: 'va_bien',
     });
+  });
+
+  it('blocked when the last call of the 7 days was refused', () => {
+    const c = correspondentV2Of(BLOCKED, NOW).client!;
+    expect(c).toMatchObject({ refusals_7d: 1, trend: 'hausse', signal: 'bloque' });
+  });
+
+  it("a shared lineage after a relabel: never the other address's purchase", () => {
+    expect(correspondentV2Of(RELABEL_A, NOW).client!.paying_since).toBeNull();
+    expect(correspondentV2Of(RELABEL_B, NOW).client!.paying_since).toBe('2026-10-05');
+  });
+
+  it('a pack we gave: a pack, but nothing paid', () => {
+    const c = correspondentV2Of(GIFT, NOW).client!;
+    expect(c.plan).toBe('pack');
+    expect(c.paying_since).toBeNull();
+  });
+
+  it('says no address, no key prefix and no Stripe identifier', () => {
+    for (const address of [PRO, PACK, ENDED, FRESH, BLOCKED, RELABEL_A, RELABEL_B, GIFT]) {
+      const text = JSON.stringify(correspondentV2Of(address, NOW)).toLowerCase();
+      expect(text).not.toContain('@');
+      expect(text).not.toContain('ifk_');
+      expect(text).not.toContain('sub_');
+      expect(text).not.toContain('cs_');
+      expect(text).not.toContain('beta.example');
+    }
+  });
+
+  it('reads the log through the key prefix index, never the whole log by date', () => {
+    const params = {
+      week: '2026-12-06 23:00:00',
+      lastWeek: '2026-11-29 23:00:00',
+      month: '2026-11-30 23:00:00',
+      d7: '2026-12-04 12:00:00',
+      d14: '2026-11-27 12:00:00',
+      lowest: '2026-11-27 12:00:00',
+      now: '2026-12-11 12:00:00',
+    };
+    const plan = getStatsDB()
+      .prepare(`EXPLAIN QUERY PLAN ${logCountsSql(2)}`)
+      .all(params, 'ifk_a', 'ifk_b') as Array<{ detail: string }>;
+    const details = plan.map((r) => r.detail).join(' | ');
+    expect(details).toContain('idx_request_log_key_prefix');
+    expect(details).not.toContain('idx_request_log_date');
   });
 
   it('a nearly empty pack: no allowance, near the ceiling, rising', () => {
