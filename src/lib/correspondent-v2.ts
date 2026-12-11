@@ -41,9 +41,11 @@
  *    REQUÊTES sur le mois de Zurich. Les deux ne se comparent pas.
  *  - `plan` : la formule (`planOf`, `account.ts`) de chaque clé ACTIVE, la plus
  *    haute dans l'ordre editor, pro, pack, custom, free ; `none` sans clé active.
- *  - `paying_since` : le premier achat payé des lignées de l'adresse
- *    (`key_purchases`), ou à défaut la plus ancienne clé à crédits ou
- *    d'abonnement, comme `purchaseAt` de l'activation.
+ *  - `paying_since` : le premier achat payé inscrit sur une clé de l'adresse
+ *    (`key_purchases`, la clé servie à l'achat, hors cadeau), ou à défaut
+ *    seulement la plus ancienne clé à crédits ou d'abonnement. Un pack offert
+ *    compte dans `packs` et `paid` (v1, comptage de l'activation) mais ne donne
+ *    aucune date ici.
  *  - `next_renewal_on` : pour un abonnement vivant seulement, sans appel à
  *    Stripe. `subscription_anchor` : la fin de la période de facturation ancrée
  *    (lot 2 du compte, à partir du 28.12.2026). `estimated_from_start` : le même
@@ -388,8 +390,10 @@ function payingSince(keys: KeyRow[]): string | null {
     .filter((k) => k.issued_by_us !== 1 && (k.credits_total !== null || k.subscription_key === 1))
     .map((k) => k.created_at)
     .sort()[0];
-  const dates = [dayOf(bought), dayOf(paidKeys)].filter((d): d is string => d !== null).sort();
-  return dates[0] ?? null;
+  // L'achat inscrit d'abord : une recharge ou un abonnement posé sur une clé
+  // gratuite ancienne garde la date de création de la clé, qui n'est pas celle
+  // du paiement. La date de la clé ne sert qu'à défaut (achats d'avant le registre).
+  return dayOf(bought) ?? dayOf(paidKeys);
 }
 
 function renewalOf(
@@ -408,9 +412,12 @@ function renewalOf(
           .prepare(
             `SELECT MIN(created_at) AS at FROM key_purchases
               WHERE stripe_subscription_id = ? AND kind = 'subscription'
-                AND outcome IN ${PAID_OUTCOMES_SQL}`,
+                AND key_hash IN (${keys.map(() => '?').join(',')})
+                AND outcome IN ${PAID_OUTCOMES_SQL} AND issued_by_us = 0`,
           )
-          .get(key.stripe_subscription_id) as { at: string | null }
+          .get(key.stripe_subscription_id, ...keys.map((k) => k.key_hash)) as {
+          at: string | null;
+        }
       ).at
     : null;
   // Sans achat inscrit : la plus ancienne clé de l'adresse qui porte cet

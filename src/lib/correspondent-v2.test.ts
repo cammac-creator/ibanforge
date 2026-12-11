@@ -34,6 +34,14 @@ const RELABEL_A = 'relabel-a@beta.example.net';
 const RELABEL_B = 'relabel-b@beta.example.net';
 /** Un pack que nous avons offert : rien de payé. */
 const GIFT = 'gift@beta.example.net';
+/** Une clé gratuite de mars, rechargée en novembre : paie depuis novembre. */
+const TOPPED = 'topped@beta.example.net';
+/** Un abonnement ancré sur sa facturation (lot 2 du compte). */
+const ANCHORED = 'anchored@beta.example.net';
+/** Une clé d'abonnement connue par sa seule session Stripe. */
+const SESSION_ONLY = 'session-only@beta.example.net';
+/** Une allocation mesurée sur la vie de la clé, presque épuisée. */
+const NEAR = 'near@beta.example.net';
 
 /** Vendredi 11.12.2026, 13 h 00 à Zurich. */
 const NOW = new Date('2026-12-11T12:00:00Z');
@@ -285,9 +293,55 @@ describe('correspondentV2Of, on invented data at a fixed instant', () => {
       1,
     );
 
+    key({
+      hash: `${PFX}_top`,
+      email: TOPPED,
+      created: '2026-03-01 08:00:00',
+      limit: 200,
+      total: 1000,
+      left: 800,
+    });
+    insPurchase.run(
+      `stripe:${PFX}_top`,
+      `${PFX}_top`,
+      `${PFX}_top`,
+      `${PFX}_top`,
+      '2026-11-20 08:00:00',
+      0,
+    );
+    key({
+      hash: `${PFX}_anc`,
+      email: ANCHORED,
+      created: '2026-06-01 08:00:00',
+      limit: 10000,
+      tier: 'paid',
+      session: 'cs_test_anchored',
+      sub: 'sub_test_anchored',
+    });
+    db.prepare(
+      `INSERT INTO subscription_periods (key_hash, subscription_id, anchor_start, last_period_start)
+       VALUES (?, 'sub_test_anchored', '2026-11-10T09:00:00.000Z', '2026-11-10T09:00:00.000Z')`,
+    ).run(`${PFX}_anc`);
+    key({
+      hash: `${PFX}_ses`,
+      email: SESSION_ONLY,
+      created: '2026-11-25 08:00:00',
+      limit: 10000,
+      tier: 'paid',
+      session: 'cs_test_session',
+    });
+    key({
+      hash: `${PFX}_near`,
+      email: NEAR,
+      created: '2026-08-01 08:00:00',
+      limit: 200,
+      noRecredit: 1,
+    });
+
     const insUsage = db.prepare('INSERT INTO api_usage (key_hash, month, count) VALUES (?, ?, ?)');
     insUsage.run(`${PFX}_end`, '2026-10', 30);
     insUsage.run(`${PFX}_end`, '2026-11', 20);
+    insUsage.run(`${PFX}_near`, '2026-11', 190);
 
     const log = db.prepare(
       `INSERT INTO request_log (method, path, status, response_ms, created_at, key_prefix)
@@ -313,6 +367,7 @@ describe('correspondentV2Of, on invented data at a fixed instant', () => {
     const db = getStatsDB();
     db.prepare(`DELETE FROM request_log WHERE key_prefix LIKE '${PFX}%'`).run();
     db.prepare(`DELETE FROM api_usage WHERE key_hash LIKE '${PFX}%'`).run();
+    db.prepare(`DELETE FROM subscription_periods WHERE key_hash LIKE '${PFX}%'`).run();
     db.prepare(`DELETE FROM key_purchases WHERE key_hash LIKE '${PFX}%'`).run();
     db.prepare(`DELETE FROM api_keys WHERE key_prefix LIKE '${PFX}%'`).run();
     closeAll();
@@ -363,7 +418,46 @@ describe('correspondentV2Of, on invented data at a fixed instant', () => {
 
   it("a shared lineage after a relabel: never the other address's purchase", () => {
     expect(correspondentV2Of(RELABEL_A, NOW).client!.paying_since).toBeNull();
-    expect(correspondentV2Of(RELABEL_B, NOW).client!.paying_since).toBe('2026-10-05');
+    expect(correspondentV2Of(RELABEL_B, NOW).client!.paying_since).toBe('2026-10-06');
+  });
+
+  it('a free key topped up later pays since the purchase, not since the sign-up', () => {
+    expect(correspondentV2Of(TOPPED, NOW).client!.paying_since).toBe('2026-11-20');
+  });
+
+  it('an anchored subscription: the renewal is the end of its billing period', () => {
+    const c = correspondentV2Of(ANCHORED, NOW).client!;
+    expect(c).toMatchObject({
+      plan: 'pro',
+      next_renewal_on: '2027-01-10',
+      next_renewal_basis: 'subscription_anchor',
+      quota: { basis: 'monthly', resets_on: '2027-01-10' },
+    });
+  });
+
+  it('a subscription key known by its Checkout session only reads as Pro, renewal estimated', () => {
+    const c = correspondentV2Of(SESSION_ONLY, NOW).client!;
+    expect(c).toMatchObject({
+      subscriber: true,
+      plan: 'pro',
+      paying_since: '2026-11-25',
+      next_renewal_on: '2026-12-25',
+      next_renewal_basis: 'estimated_from_start',
+    });
+  });
+
+  it('a lifetime allowance nearly spent: near the ceiling, end to end', () => {
+    const c = correspondentV2Of(NEAR, NOW).client!;
+    expect(c.quota).toEqual({
+      basis: 'lifetime',
+      used: 190,
+      limit: 200,
+      used_pct: 95,
+      resets_on: null,
+      projected_pct: null,
+      outlook: 'proche',
+    });
+    expect(c.signal).toBe('plafond_proche');
   });
 
   it('a pack we gave: a pack, but nothing paid', () => {
@@ -373,7 +467,20 @@ describe('correspondentV2Of, on invented data at a fixed instant', () => {
   });
 
   it('says no address, no key prefix and no Stripe identifier', () => {
-    for (const address of [PRO, PACK, ENDED, FRESH, BLOCKED, RELABEL_A, RELABEL_B, GIFT]) {
+    for (const address of [
+      PRO,
+      PACK,
+      ENDED,
+      FRESH,
+      BLOCKED,
+      RELABEL_A,
+      RELABEL_B,
+      GIFT,
+      TOPPED,
+      ANCHORED,
+      SESSION_ONLY,
+      NEAR,
+    ]) {
       const text = JSON.stringify(correspondentV2Of(address, NOW)).toLowerCase();
       expect(text).not.toContain('@');
       expect(text).not.toContain('ifk_');
