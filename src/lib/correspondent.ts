@@ -279,8 +279,27 @@ function scrubber(addresses: string[]): (value: string | null | undefined) => st
  * 'unknown'`, même forme. L'appelant a déjà vérifié que c'est une chaîne.
  */
 export function correspondentOf(rawEmail: string): CorrespondentCard {
+  return correspondentOfAddress(resolveAddress(rawEmail));
+}
+
+/**
+ * L'adresse demandée et son canonique, comme la fiche les lit : la version 2
+ * (`correspondent-v2.ts`) part de la MÊME adresse, jamais d'une seconde lecture
+ * de l'alias.
+ */
+export function resolveAddress(rawEmail: string): { asked: string; address: string } {
   const asked = rawEmail.trim().toLowerCase();
-  const address = canonicalOf(asked);
+  return { asked, address: canonicalOf(asked) };
+}
+
+/** La fiche (version 1) d'une adresse déjà résolue par `resolveAddress`. */
+export function correspondentOfAddress({
+  asked,
+  address,
+}: {
+  asked: string;
+  address: string;
+}): CorrespondentCard {
   const scrub = scrubber([asked, address, ...siblingAliasesOf(address)]);
   const internal = isInternalEmail(address);
 

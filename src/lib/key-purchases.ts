@@ -75,7 +75,8 @@ export type PurchaseOutcome =
 export const SALE_OUTCOMES_SQL = "('credited', 'minted', 'minted_fallback', 'reinstated')";
 
 /** Les issues qui disent qu'une lignée a payé au moins une fois. */
-const PAID_OUTCOMES_SQL = "('credited', 'minted', 'minted_fallback', 'reinstated', 'attached')";
+export const PAID_OUTCOMES_SQL =
+  "('credited', 'minted', 'minted_fallback', 'reinstated', 'attached')";
 
 export interface PurchaseRow {
   id: number;

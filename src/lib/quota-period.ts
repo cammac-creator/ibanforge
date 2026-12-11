@@ -205,6 +205,31 @@ function matchesAnchor(anchorMs: number, startMs: number): boolean {
   return false;
 }
 
+/**
+ * Les débuts de la semaine en cours (lundi 00:00), de la semaine passée et du
+ * mois en cours, à l'heure de Zurich, en ms UTC (fiche du correspondant,
+ * version 2, 11.12.2026). Ici parce que ce fichier est le seul endroit qui
+ * décide d'un jour de Zurich : la fiche ne recopie pas la règle.
+ */
+export function zurichCalendarStarts(now: Date): {
+  weekStart: number;
+  lastWeekStart: number;
+  monthStart: number;
+} {
+  const p = zurichParts(now.getTime());
+  // Le jour de la semaine du jour de Zurich (lundi = 0), lu sur sa date civile.
+  const shift = (new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay() + 6) % 7;
+  const monday = new Date(Date.UTC(p.y, p.m - 1, p.d - shift));
+  const previous = new Date(Date.UTC(p.y, p.m - 1, p.d - shift - 7));
+  const startOf = (d: Date) =>
+    zurichStartOfDay(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+  return {
+    weekStart: startOf(monday),
+    lastWeekStart: startOf(previous),
+    monthStart: zurichStartOfDay(p.y, p.m, 1),
+  };
+}
+
 /** Le jour (« AAAA-MM-JJ », à Zurich) du début d'une période ancrée : son étiquette. */
 function zurichDayLabel(startIso: string): string {
   const p = zurichParts(Date.parse(startIso));
