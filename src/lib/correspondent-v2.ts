@@ -376,7 +376,10 @@ function quotaOf(keys: KeyRow[], now: Date): ClientQuota | null {
  * dans `account.ts`). Un pack offert par nous (`issued_by_us`) n'est pas un paiement.
  */
 function payingSince(keys: KeyRow[]): string | null {
-  const hashes = keys.map((k) => k.key_hash);
+  // Le drapeau du cadeau se lit des deux côtés, comme ailleurs dans le dépôt
+  // (MAX de la ligne et de la clé) : une clé marquée interne n'a rien payé.
+  const hashes = keys.filter((k) => k.issued_by_us !== 1).map((k) => k.key_hash);
+  if (hashes.length === 0) return null;
   const bought = (
     getStatsDB()
       .prepare(
@@ -406,16 +409,17 @@ function renewalOf(
   if (period.anchored && !period.degraded) {
     return { next_renewal_on: resetsOnOf(period), next_renewal_basis: 'subscription_anchor' };
   }
+  const ownKeys = keys.filter((k) => k.issued_by_us !== 1 || k.key_hash === key.key_hash);
   const started = key.stripe_subscription_id
     ? (
         getStatsDB()
           .prepare(
             `SELECT MIN(created_at) AS at FROM key_purchases
               WHERE stripe_subscription_id = ? AND kind = 'subscription'
-                AND key_hash IN (${keys.map(() => '?').join(',')})
+                AND key_hash IN (${ownKeys.map(() => '?').join(',')})
                 AND outcome IN ${PAID_OUTCOMES_SQL} AND issued_by_us = 0`,
           )
-          .get(key.stripe_subscription_id, ...keys.map((k) => k.key_hash)) as {
+          .get(key.stripe_subscription_id, ...ownKeys.map((k) => k.key_hash)) as {
           at: string | null;
         }
       ).at
