@@ -11,6 +11,12 @@
  * (`src/lib/admin-auth.ts`), bornée à 120 passages acceptés par heure pour cette
  * famille (429 au-delà, par la porte).
  *
+ * La version de la fiche (11.12.2026) : l'en-tête `X-Card-Version: 2` demande la
+ * version 2 (`src/lib/correspondent-v2.ts`) ; sans lui, ou avec toute autre
+ * valeur, la version 1 est servie à l'identique, avec les mêmes erreurs. Un
+ * en-tête et non une clé du corps : le corps reste `{ "email" }` seul, et un
+ * corps qui porte autre chose reste refusé comme avant.
+ *
  * Rien n'est journalisé de la requête : ni le corps, ni l'adresse, ni la sorte
  * trouvée. La seule trace est la ligne du journal des entrées d'administration
  * (route sous sa forme de gabarit, nom de la clé, statut). Le corps est lu en
@@ -21,6 +27,7 @@
 import { Hono, type Context } from 'hono';
 import { authorizeAdmin } from '../lib/admin-auth.js';
 import { correspondentOf } from '../lib/correspondent.js';
+import { correspondentV2Of } from '../lib/correspondent-v2.js';
 
 export const adminCorrespondent = new Hono();
 
@@ -63,5 +70,8 @@ adminCorrespondent.post('/v1/admin/correspondent', async (c) => {
   if (trimmed.length === 0 || trimmed.length > MAX_EMAIL_LENGTH) return invalid(c);
   const at = trimmed.lastIndexOf('@');
   if (at <= 0 || at === trimmed.length - 1 || /\s/.test(trimmed)) return invalid(c);
+  if (c.req.header('X-Card-Version')?.trim() === '2') {
+    return c.json(correspondentV2Of(trimmed));
+  }
   return c.json(correspondentOf(trimmed));
 });
