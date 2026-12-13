@@ -34,6 +34,7 @@ const BUREAU = 'bureau-context-token-for-the-tests-0123456789';
 const ADMIN = 'full-admin-secret-for-the-correspondent-tests-0123456789';
 const READ = 'read-only-token-for-the-correspondent-tests-0123456789';
 const SITE = 'site-token-for-the-correspondent-tests-0123456789';
+const SENDER_KIND = 'sender-kind-token-for-the-tests-0123456789';
 
 const ENV_NAMES = ['ADMIN_SECRET', ...Object.keys(SCOPED_ADMIN_KEYS)];
 const before: Record<string, string | undefined> = {};
@@ -81,6 +82,7 @@ beforeAll(() => {
   }
   process.env.ADMIN_SECRET = ADMIN;
   process.env.BUREAU_CONTEXT_TOKEN = BUREAU;
+  process.env.SENDER_KIND_TOKEN = SENDER_KIND;
   process.env.ADMIN_READ_TOKEN = READ;
   process.env.SITE_ADMIN_TOKEN = SITE;
   app = buildApp();
@@ -404,6 +406,40 @@ describe('the door', () => {
       const res = await ask(UNKNOWN, token);
       expect(res.status).toBe(403);
       expect(res.headers.get('cache-control')).toBe('private, no-store');
+    }
+  });
+
+  it('the sender-kind key gets version and kind, nothing else, whatever version it asks', async () => {
+    const cases = [
+      [CLIENT, 'client'],
+      [PROSPECT, 'prospect'],
+      [INSTITUTION, 'institution'],
+      [UNKNOWN, 'unknown'],
+    ] as const;
+    for (const [email, kind] of cases) {
+      const res = await ask(email, SENDER_KIND);
+      expect(res.status).toBe(200);
+      expect(await res.json(), email).toEqual({ version: 1, kind });
+    }
+    const v2 = await app.request('/v1/admin/correspondent', {
+      method: 'POST',
+      headers: {
+        'X-Admin-Secret': SENDER_KIND,
+        'X-Card-Version': '2',
+        'content-type': 'application/json',
+        'x-forwarded-for': nextIp(),
+      },
+      body: JSON.stringify({ email: CLIENT }),
+    });
+    expect(await v2.json()).toEqual({ version: 1, kind: 'client' });
+  });
+
+  it('the sender-kind key opens nothing else, not even the two aggregates', async () => {
+    for (const path of ['/v1/admin/business-pulse', '/v1/admin/stripe-revenue', '/v1/admin/keys']) {
+      const res = await app.request(path, {
+        headers: { 'X-Admin-Secret': SENDER_KIND, 'x-forwarded-for': nextIp() },
+      });
+      expect(res.status, path).toBe(403);
     }
   });
 
