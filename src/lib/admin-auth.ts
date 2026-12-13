@@ -27,6 +27,9 @@
  *      - `BUREAU_CONTEXT_TOKEN` (boîte générale du bureau, lot 3I, 11.11.2026) :
  *        la fiche d'UN correspondant et les deux agrégats du projet, bornée à
  *        120 appels par heure (`SCOPED_KEY_HOURLY_CEILINGS`) ;
+ *      - `SENDER_KIND_TOKEN` (13.12.2026) : « cet expéditeur est-il connu ? » pour
+ *        le tri du courrier sur le serveur ; la même route de fiche, qui ne rend à
+ *        cette clé que `version` et `kind`, bornée à 120 appels par heure ;
  *  - `STATS_TOKEN` (en-tête `Authorization: Bearer`) ouvre `/stats/*`.
  *
  * Une clé à portée posée à la même valeur que `ADMIN_SECRET` ou qu'une autre clé
@@ -177,6 +180,13 @@ export const SCOPED_ADMIN_KEYS = {
     'POST /v1/admin/correspondent',
   ],
   /**
+   * Le tri du courrier de la boîte d'IBANforge (13.12.2026) : il ne doit savoir
+   * qu'une chose d'un expéditeur, sa sorte. La route de la fiche ne rend donc à
+   * cette clé que `{ version, kind }` (`src/routes/admin-correspondent.ts`) : si
+   * elle fuit, ni plan, ni appels, ni achats ne sortent. Bornée à 120 par heure.
+   */
+  SENDER_KIND_TOKEN: ['POST /v1/admin/correspondent'],
+  /**
    * Exactement les routes que le site appelle, tirées de son code et tenues par
    * `src/lib/admin-auth.site.test.ts`, qui échoue si le site appelle une route
    * absente d'ici, ou si une route d'ici n'est plus appelée par le site. Le site
@@ -279,6 +289,7 @@ const SCOPED_KEY_NAMES = Object.keys(SCOPED_ADMIN_KEYS) as ScopedAdminKey[];
  */
 export const SCOPED_KEY_HOURLY_CEILINGS: Partial<Record<ScopedAdminKey, number>> = {
   BUREAU_CONTEXT_TOKEN: 120,
+  SENDER_KIND_TOKEN: 120,
 };
 
 const HOUR_MS = 3_600_000;

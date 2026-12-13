@@ -11,6 +11,10 @@
  * (`src/lib/admin-auth.ts`), bornée à 120 passages acceptés par heure pour cette
  * famille (429 au-delà, par la porte).
  *
+ * La famille `SENDER_KIND_TOKEN` (13.12.2026, 120 par heure aussi) ouvre la même
+ * route et n'en reçoit que `{ version: 1, kind }`, quel que soit l'en-tête de
+ * version : le tri du courrier n'a besoin de rien d'autre.
+ *
  * La version de la fiche (11.12.2026) : l'en-tête `X-Card-Version: 2` demande la
  * version 2 (`src/lib/correspondent-v2.ts`) ; sans lui, ou avec toute autre
  * valeur, la version 1 est servie à l'identique, avec les mêmes erreurs. Un
@@ -25,7 +29,7 @@
  * reçu, jusqu'au gestionnaire d'erreurs.
  */
 import { Hono, type Context } from 'hono';
-import { authorizeAdmin } from '../lib/admin-auth.js';
+import { adminKeyOf, authorizeAdmin } from '../lib/admin-auth.js';
 import { correspondentOf } from '../lib/correspondent.js';
 import { correspondentV2Of } from '../lib/correspondent-v2.js';
 
@@ -70,6 +74,10 @@ adminCorrespondent.post('/v1/admin/correspondent', async (c) => {
   if (trimmed.length === 0 || trimmed.length > MAX_EMAIL_LENGTH) return invalid(c);
   const at = trimmed.lastIndexOf('@');
   if (at <= 0 || at === trimmed.length - 1 || /\s/.test(trimmed)) return invalid(c);
+  if (adminKeyOf(c) === 'SENDER_KIND_TOKEN') {
+    const { version, kind } = correspondentOf(trimmed);
+    return c.json({ version, kind });
+  }
   if (c.req.header('X-Card-Version')?.trim() === '2') {
     return c.json(correspondentV2Of(trimmed));
   }
