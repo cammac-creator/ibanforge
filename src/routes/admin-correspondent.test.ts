@@ -545,6 +545,25 @@ describe('the hourly ceiling of the office family', () => {
   );
 
   it(
+    'the sender-kind family has its own 120, and spends nothing of the office budget',
+    async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      try {
+        // Un jour à part : les fenêtres des passages précédents sont sorties.
+        vi.setSystemTime(new Date(Date.now() + 2 * 86_400_000));
+        for (let i = 0; i < 120; i++) {
+          expect((await ask(UNKNOWN, SENDER_KIND)).status, `passage ${i + 1}`).toBe(200);
+        }
+        expect((await ask(UNKNOWN, SENDER_KIND)).status).toBe(429);
+        expect((await ask(UNKNOWN, BUREAU)).status).toBe(200);
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+    LOOP_TIMEOUT_MS,
+  );
+
+  it(
     'the window slides: an hour later the family is open again',
     async () => {
       vi.useFakeTimers({ toFake: ['Date'] });

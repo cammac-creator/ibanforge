@@ -257,8 +257,8 @@ npm run mcp          # Start MCP server for AI agents
   (`src/lib/admin-alerts.ts`). `BUREAU_CONTEXT_TOKEN` (le bureau de Claude-Alain, lot 3I,
   11.11.2026) ouvre la fiche d'UN correspondant (`POST /v1/admin/correspondent`, l'adresse dans
   le corps seulement, jamais redite) et les deux agrégats, JAMAIS `GET /v1/admin/keys` ; une
-  famille peut être bornée à l'heure (`SCOPED_KEY_HOURLY_CEILINGS`, 120 pour elle, 429 au-delà). `SENDER_KIND_TOKEN` (13.12.2026, le tri du courrier sur le
-  serveur) n'ouvre que cette route et n'y reçoit que `{ version, kind }`, même plafond.
+  famille peut être bornée à l'heure (`SCOPED_KEY_HOURLY_CEILINGS`, 120 pour elle, 429 au-delà).
+  `SENDER_KIND_TOKEN` (13.12.2026, le tri du courrier sur le serveur) n'ouvre que cette route et n'y reçoit que `{ version, kind }`, même plafond.
 - **Des programmes planifiés hors du dépôt** appellent des routes `/v1/admin/…` avec la clé
   limitée de leur famille. Une PR qui change le chemin, la méthode, le code de retour ou la
   forme du corps d'une route d'administration peut les casser sans qu'aucun test rougisse ;
