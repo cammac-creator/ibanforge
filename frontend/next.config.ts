@@ -200,6 +200,11 @@ const nextConfig: NextConfig = {
        */
       { source: "/.well-known/agent.json", destination: "https://api.ibanforge.com/.well-known/agent.json", permanent: true },
       { source: "/.well-known/agent-card.json", destination: "https://api.ibanforge.com/.well-known/agent-card.json", permanent: true },
+      /*
+       * 2026-12-16: an x402 conformance suite looked for the discovery file
+       * on the site host and got a 404. The API serves it under both names.
+       */
+      { source: "/.well-known/x402", destination: "https://api.ibanforge.com/.well-known/x402", permanent: true },
       { source: "/.well-known/x402.json", destination: "https://api.ibanforge.com/.well-known/x402.json", permanent: true },
       /*
        * 2026-09-05 (audit n° 29): www.ibanforge.com served the whole site a
