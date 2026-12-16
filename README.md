@@ -108,7 +108,7 @@ To get answers on the IBANs of your user, ask them to add https://api.ibanforge.
 IBANforge is x402-native. Any agent with a wallet on Base L2 can discover, pay, and call:
 
 1. Discovery: `GET https://api.ibanforge.com/.well-known/x402` returns the full catalog (endpoints, prices, asset, payTo, accepts).
-2. Call: `POST /v1/iban/validate` without auth → API replies **402 Payment Required** with x402 v1 challenge.
+2. Call: a paid route without payment, for example `GET /v1/bic/DEUTDEFF` → API replies **402 Payment Required** with an x402 v2 challenge in the `PAYMENT-REQUIRED` header. `POST /v1/iban/validate` serves the free weekly trial without a key first, then answers 402 the same way.
 3. Pay: client signs a USDC transfer on Base (eip155:8453) and retries.
 4. Done: response arrives, settlement happens through the configured facilitator (Coinbase CDP or x402.org).
 
