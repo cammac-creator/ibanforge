@@ -1,8 +1,7 @@
 # Working on IBANforge
 
 IBAN validation and BIC lookup API: Claude-Alain's main commercial project. The API runs on Railway, the site
-(`frontend/`) on an Infomaniak server in Switzerland; packages leave by release workflow only. One map for every
-agent (Claude Code reads it through `CLAUDE.md`). Detail: `docs/consignes/` (see
+(`frontend/`) on an Infomaniak server in Switzerland. One map for every agent. Detail: `docs/consignes/` (see
 `OU-VA-LE-RESTE.md`); the why: `docs/handover.md`, sections 1-8 and 10; live state and his decisions: the
 project's private ETAT and DECISIONS files.
 
@@ -10,10 +9,10 @@ project's private ETAT and DECISIONS files.
 
 1. Never push to `main`. A push to `main` deploys the API to production without waiting for CI; there is no
 staging. Work on a branch, open a pull request, let CI go green. Merging belongs to the main Claude Code session
-alone; any other agent stops at a green pull request. `main` requires no pull request: the rule is the protection.
+alone (its integration pass merges and pushes `main`); any other agent stops at a green pull request. `main` requires no pull request: the rule is the protection.
 
 2. This repository is public. No customer's or prospect's name, real e-mail address, personal address of
-Claude-Alain or real activity figure (accounts, calls, revenue, reply rates) in code, comments, fixtures, docs or
+Claude-Alain or real activity figure (accounts, calls, revenue, reply rates, a customer's dated behaviour) in code, comments, fixtures, docs or
 commit messages, which cannot be rewritten once pushed. Fixtures: `acme@example.com`, `Société Alpha`,
 `alpha.example.net`. The reasoning stays, the quantity goes. The git hooks know few patterns: never bypass them
 (`--no-verify`), never declare a scan complete. `docs/internal/` is never published nor quoted.
@@ -32,7 +31,7 @@ failure.
 
 7. Never deploy, publish, or touch infrastructure. No `railway`, `npm publish`, `gh release` or DNS; never
 start "Deploy site (VPS)" yourself, least of all from a branch. Sole exception: the main Claude Code session, for
-the Railway step below; it publishes no package either (`RELEASING.md`, run by a human). Never print a secret. No
+the Railway step below; it publishes no package either (`RELEASING.md`, run by a human). Never print or commit a secret. No
 preview deployment: check the site locally. No site built before the data withdrawal (merge `75bba7df`,
 26.09.2026), nor any older stored image, may ever be served again.
 
