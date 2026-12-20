@@ -14,7 +14,7 @@ async function loadConfig(output: string | undefined) {
   if (output === undefined) vi.stubEnv('NEXT_OUTPUT', '');
   else vi.stubEnv('NEXT_OUTPUT', output);
   const mod = await import('../next.config');
-  return mod.default as { output?: string; experimental?: { isrFlushToDisk?: boolean } };
+  return mod.default as { output?: string; experimental?: { isrFlushToDisk?: boolean }; images?: { unoptimized?: boolean } };
 }
 
 describe('page cache of the self-hosted image', () => {
@@ -55,5 +55,25 @@ describe('page cache of the self-hosted image', () => {
     const source = readFileSync(resolve(__dirname, '../app/[locale]/status/page.tsx'), 'utf8');
     expect(source).toMatch(/createHealthProbe\(`\$\{API_URL\}\/health`\)/);
     expect(source).not.toMatch(/fetch\(`\$\{API_URL\}\/health`/);
+  });
+
+  /*
+   * /_next/image is public and computes outside Node's heap (sharp/libvips):
+   * no heap limit bounds it. Off in every build, so a page never points at it.
+   */
+  it('serves images as they are, without the public image optimizer', async () => {
+    for (const output of ['standalone', undefined]) {
+      const config = await loadConfig(output);
+      expect(config.images?.unoptimized).toBe(true);
+    }
+  });
+
+  it('bounds the heap and the malloc arenas, and checks health without a second Node', () => {
+    const dockerfile = readFileSync(resolve(__dirname, '../Dockerfile'), 'utf8');
+    expect(dockerfile).toMatch(/MALLOC_ARENA_MAX=2\b/);
+    expect(dockerfile).toMatch(/NODE_OPTIONS=--max-old-space-size=\d+$/m);
+    const check = dockerfile.slice(dockerfile.indexOf('HEALTHCHECK'), dockerfile.lastIndexOf('CMD ["node"'));
+    expect(check).toContain('/robots.txt');
+    expect(check).not.toMatch(/\bnode\b/);
   });
 });

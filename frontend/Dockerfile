@@ -61,6 +61,15 @@ ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     GIT_SHA=$GIT_SHA \
     NEXT_TELEMETRY_DISABLED=1
+# Memory, tied to the container's cap (768 MB, no swap: deploy.sh on the server).
+# If that cap changes, these two change with it.
+# - MALLOC_ARENA_MAX: glibc gives each thread its own arena and hands little of
+#   it back; two are enough for one core.
+# - --max-old-space-size: a guard, not a target. Node alone would allow itself
+#   432 MB under that cap; the heap stays near 200 MB once every register page
+#   has been read. Too low and the process dies, so keep a wide margin.
+ENV MALLOC_ARENA_MAX=2 \
+    NODE_OPTIONS=--max-old-space-size=320
 COPY --from=build --chown=node:node /app/frontend/.next/standalone ./
 COPY --from=build --chown=node:node /app/frontend/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/frontend/public ./public
@@ -72,6 +81,8 @@ COPY --from=build --chown=node:node /app/frontend/assets ./assets
 COPY --from=build --chown=node:node /app/CHANGELOG.md /app/CHANGELOG.md
 USER node
 EXPOSE 3000
+# bash and its /dev/tcp, not a second Node: the check runs every 30 seconds for
+# the life of the container, inside its memory cap and on its single core.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:3000/robots.txt').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3000 && printf 'GET /robots.txt HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && read -r status <&3 && [[ $status == *' 200 '* ]]"]
 CMD ["node", "server.js"]
