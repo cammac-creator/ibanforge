@@ -139,13 +139,21 @@ const nextConfig: NextConfig = {
    * page evicted from memory is simply rendered again. Side effects, accepted:
    * the data cache (fetch with `revalidate`) shares that memory and has no disk
    * copy either, so a cached API answer is asked again after a restart or once
-   * it has left memory; optimized images (next/image) lose their disk cache too
-   * and are recomputed when the browser does not already hold them.
+   * it has left memory.
    *
    * CI's `next build` and `next dev` do not set NEXT_OUTPUT and are
    * unchanged.
    */
   ...(process.env.NEXT_OUTPUT === "standalone" ? { experimental: { isrFlushToDisk: false } } : {}),
+  /*
+   * No image optimizer (2026-12-20). One picture of the whole site used it (the
+   * workbook preview of /audit, a small PNG), recomputed on each call since the
+   * page cache left the disk. Its native library (sharp/libvips) allocates
+   * outside Node's heap and glibc keeps that memory: no heap limit can bound
+   * it. Images are served as they are in public/, sized and compressed
+   * beforehand.
+   */
+  images: { unoptimized: true },
   turbopack: {
     root: path.resolve(__dirname),
   },

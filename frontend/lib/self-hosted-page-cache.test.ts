@@ -14,7 +14,7 @@ async function loadConfig(output: string | undefined) {
   if (output === undefined) vi.stubEnv('NEXT_OUTPUT', '');
   else vi.stubEnv('NEXT_OUTPUT', output);
   const mod = await import('../next.config');
-  return mod.default as { output?: string; experimental?: { isrFlushToDisk?: boolean } };
+  return mod.default as { output?: string; experimental?: { isrFlushToDisk?: boolean }; images?: { unoptimized?: boolean } };
 }
 
 describe('page cache of the self-hosted image', () => {
@@ -55,5 +55,38 @@ describe('page cache of the self-hosted image', () => {
     const source = readFileSync(resolve(__dirname, '../app/[locale]/status/page.tsx'), 'utf8');
     expect(source).toMatch(/createHealthProbe\(`\$\{API_URL\}\/health`\)/);
     expect(source).not.toMatch(/fetch\(`\$\{API_URL\}\/health`/);
+  });
+
+  /*
+   * /_next/image is public and computes outside Node's heap (sharp/libvips):
+   * no heap limit bounds it. Off in every build, so a page never points at it.
+   */
+  it('serves images as they are, without the public image optimizer', async () => {
+    for (const output of ['standalone', undefined]) {
+      const config = await loadConfig(output);
+      expect(config.images?.unoptimized).toBe(true);
+    }
+  });
+
+  it('bounds the heap and the malloc arenas of the server, not of the build', () => {
+    const dockerfile = readFileSync(resolve(__dirname, '../Dockerfile'), 'utf8');
+    const [build, runner] = dockerfile.split(/^FROM .* AS runner$/m);
+    expect(build).not.toMatch(/MALLOC_ARENA_MAX|NODE_OPTIONS/);
+    expect(runner).toMatch(/\bMALLOC_ARENA_MAX=2\b/);
+    const heap = Number(/NODE_OPTIONS=--max-old-space-size=(\d+)$/m.exec(runner)?.[1]);
+    // Above what the site needs (a lower ceiling kills the process), under
+    // what Node would take alone in a 768 MB container.
+    expect(heap).toBeGreaterThanOrEqual(300);
+    expect(heap).toBeLessThan(384);
+  });
+
+  // That the check really answers "healthy" is proved by the site-image job
+  // of ci.yml, on the built image.
+  it('checks health with a valid exec form, without starting a second Node', () => {
+    const dockerfile = readFileSync(resolve(__dirname, '../Dockerfile'), 'utf8');
+    const exec = JSON.parse(/^HEALTHCHECK .*\\\n\s+CMD (\[.*\])$/m.exec(dockerfile)?.[1] ?? '[]') as string[];
+    expect(exec.slice(0, 2)).toEqual(['bash', '-c']);
+    expect(exec[2]).toContain("printf 'GET /robots.txt HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n'");
+    expect(exec.join(' ')).not.toMatch(/\bnode\b/);
   });
 });
