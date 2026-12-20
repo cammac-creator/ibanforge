@@ -65,9 +65,11 @@ ENV NODE_ENV=production \
 # If that cap changes, these two change with it.
 # - MALLOC_ARENA_MAX: glibc gives each thread its own arena and hands little of
 #   it back; two are enough for one core.
-# - --max-old-space-size: a guard, not a target. Node alone would allow itself
-#   432 MB under that cap; the heap stays near 200 MB once every register page
-#   has been read. Too low and the process dies, so keep a wide margin.
+# - --max-old-space-size: a guard, not a target. Left alone, Node sets the old
+#   space to 384 MB under that cap (432 MB with the young space); 320 makes it
+#   368 in all. The whole heap stays near 220 MB once every register page has
+#   been read, and near 300 MB with many dashboard pages opened at once. Too low
+#   and the process dies, so keep a wide margin.
 ENV MALLOC_ARENA_MAX=2 \
     NODE_OPTIONS=--max-old-space-size=320
 COPY --from=build --chown=node:node /app/frontend/.next/standalone ./

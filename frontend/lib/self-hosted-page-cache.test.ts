@@ -68,12 +68,25 @@ describe('page cache of the self-hosted image', () => {
     }
   });
 
-  it('bounds the heap and the malloc arenas, and checks health without a second Node', () => {
+  it('bounds the heap and the malloc arenas of the server, not of the build', () => {
     const dockerfile = readFileSync(resolve(__dirname, '../Dockerfile'), 'utf8');
-    expect(dockerfile).toMatch(/MALLOC_ARENA_MAX=2\b/);
-    expect(dockerfile).toMatch(/NODE_OPTIONS=--max-old-space-size=\d+$/m);
-    const check = dockerfile.slice(dockerfile.indexOf('HEALTHCHECK'), dockerfile.lastIndexOf('CMD ["node"'));
-    expect(check).toContain('/robots.txt');
-    expect(check).not.toMatch(/\bnode\b/);
+    const [build, runner] = dockerfile.split(/^FROM .* AS runner$/m);
+    expect(build).not.toMatch(/MALLOC_ARENA_MAX|NODE_OPTIONS/);
+    expect(runner).toMatch(/\bMALLOC_ARENA_MAX=2\b/);
+    const heap = Number(/NODE_OPTIONS=--max-old-space-size=(\d+)$/m.exec(runner)?.[1]);
+    // Above what the site needs (a lower ceiling kills the process), under
+    // what Node would take alone in a 768 MB container.
+    expect(heap).toBeGreaterThanOrEqual(300);
+    expect(heap).toBeLessThan(384);
+  });
+
+  // That the check really answers "healthy" is proved by the site-image job
+  // of ci.yml, on the built image.
+  it('checks health with a valid exec form, without starting a second Node', () => {
+    const dockerfile = readFileSync(resolve(__dirname, '../Dockerfile'), 'utf8');
+    const exec = JSON.parse(/^HEALTHCHECK .*\\\n\s+CMD (\[.*\])$/m.exec(dockerfile)?.[1] ?? '[]') as string[];
+    expect(exec.slice(0, 2)).toEqual(['bash', '-c']);
+    expect(exec[2]).toContain("printf 'GET /robots.txt HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n'");
+    expect(exec.join(' ')).not.toMatch(/\bnode\b/);
   });
 });
