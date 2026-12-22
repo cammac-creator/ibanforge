@@ -53,6 +53,22 @@ function monthKeys(now: Date, count: number): string[] {
   return out;
 }
 
+/*
+ * Les deux comptes par groupe sur request_log, exportés pour que l'essai lise le
+ * plan de ces requêtes-là. Le `+` devant la colonne regroupée retire à SQLite
+ * l'envie de prendre l'index de cette colonne, qui lui fait relire TOUT le journal
+ * au lieu de la seule fenêtre demandée (même piège que getStatusByPath).
+ */
+export const PATH_COUNTS_SQL = `SELECT path, COUNT(*) AS count
+   FROM request_log
+  WHERE created_at >= datetime('now', ?)
+  GROUP BY +path`;
+
+export const CLIENT_CALLS_SQL = `SELECT key_prefix, COUNT(*) AS calls, COUNT(DISTINCT date(created_at)) AS active_days
+   FROM request_log
+  WHERE key_prefix IS NOT NULL AND created_at >= datetime('now', ?)
+  GROUP BY +key_prefix`;
+
 adminBusiness.get('/admin/business-summary', (c) => {
   if (!checkAuth(c.req.header('Authorization'))) {
     return c.json(
@@ -180,14 +196,7 @@ adminBusiness.get('/admin/business-summary', (c) => {
     )
     .get(since) as TrafficTotals;
 
-  const paths = db
-    .prepare(
-      `SELECT path, COUNT(*) AS count
-         FROM request_log
-        WHERE created_at >= datetime('now', ?)
-        GROUP BY path`,
-    )
-    .all(since) as PathCount[];
+  const paths = db.prepare(PATH_COUNTS_SQL).all(since) as PathCount[];
 
   // Authenticated callers only, and operator keys dropped: a weekly total is
   // meant to answer "how many customers", and our own playground would answer
@@ -195,16 +204,9 @@ adminBusiness.get('/admin/business-summary', (c) => {
   const internalPrefixes = new Set(
     rows.filter((r) => isInternal(r.email)).map((r) => r.key_prefix),
   );
-  const clients = (
-    db
-      .prepare(
-        `SELECT key_prefix, COUNT(*) AS calls, COUNT(DISTINCT date(created_at)) AS active_days
-           FROM request_log
-          WHERE key_prefix IS NOT NULL AND created_at >= datetime('now', ?)
-          GROUP BY key_prefix`,
-      )
-      .all(since) as ClientCall[]
-  ).filter((r) => !internalPrefixes.has(r.key_prefix));
+  const clients = (db.prepare(CLIENT_CALLS_SQL).all(since) as ClientCall[]).filter(
+    (r) => !internalPrefixes.has(r.key_prefix),
+  );
 
   // Watchdog for the daily lifecycle radar (quota reached, pack left idle).
   // That alert already exists, but a scheduler that quietly stops firing looks
