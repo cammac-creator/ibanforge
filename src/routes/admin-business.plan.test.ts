@@ -10,7 +10,7 @@ vi.hoisted(() => {
 });
 
 import { getStatsDB } from '../lib/db.js';
-import { CLIENT_CALLS_SQL, PATH_COUNTS_SQL } from './admin-business.js';
+import { CLIENT_CALLS_SQL, MONTHLY_CALLS_SQL, PATH_COUNTS_SQL } from './admin-business.js';
 
 const plan = (sql: string, arg: string): string =>
   (getStatsDB().prepare(`EXPLAIN QUERY PLAN ${sql}`).all(arg) as Array<{ detail: string }>)
@@ -41,6 +41,12 @@ describe('les plans des comptes de business-summary', () => {
   ])('le compte %s lit la seule fenêtre de dates', (_name, sql) => {
     expect(plan(sql, '-7 days')).toContain(
       'SEARCH request_log USING INDEX idx_request_log_date (created_at>?)',
+    );
+  });
+
+  it('le compte par mois se lit sur l’index (clé, date), sans toucher la table', () => {
+    expect(plan(MONTHLY_CALLS_SQL, '2026-01-01')).toContain(
+      'USING COVERING INDEX idx_request_log_key_date',
     );
   });
 

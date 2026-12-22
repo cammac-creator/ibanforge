@@ -14,6 +14,7 @@ import { getComplianceDB } from './lib/compliance-db.js';
 import { buildApp } from './app.js';
 import { ensureWalletConfigured } from './middleware/x402.js';
 import { purgeOldRequestLog, purgeTerminatedKeyTelemetry } from './lib/stats.js';
+import { prepareRequestDays } from './lib/request-days.js';
 import { purgeExpiredVerifications } from './lib/key-creation-guard.js';
 import { purgeAccountTables } from './lib/account.js';
 import { purgeExpiredDeviceCodes } from './lib/device-grant.js';
@@ -132,6 +133,12 @@ const server: ServerType = serve({ fetch: app.fetch, port }, () => {
 // `loop:blocked` au-delà d'une seconde pendant cinq minutes (src/lib/loop-lag.ts). Les
 // migrations et la fusion de démarrage, faites avant le port, restent hors de la mesure.
 startLoopLagMonitor();
+// Les jours clos du journal pas encore comptés (première mise en ligne, base
+// vidée) : un par tour de boucle, pour qu'aucune lecture de statistiques n'ait à
+// le faire d'un bloc.
+setTimeout(() => {
+  prepareRequestDays().catch((err) => console.error('Request day totals failed:', err));
+}, 5_000).unref();
 
 // L'index des traces courantes (src/lib/bic-trace.ts) est chauffé juste après
 // l'ouverture du port, pour que le premier appel payant ne porte pas son calcul.

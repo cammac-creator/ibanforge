@@ -248,6 +248,14 @@ if (!execute) {
 }
 
 const run = db.transaction(() => {
+  // Les totaux par jour du journal (src/lib/request-days.ts) se recomptent pour
+  // les jours qui perdent des lignes : à retirer AVANT la suppression.
+  if (prefixes.length && hasTable('request_log_days')) {
+    db.prepare(
+      `DELETE FROM request_log_days WHERE day IN
+         (SELECT date(created_at) FROM request_log WHERE key_prefix IN (${inList(prefixes.length)}))`,
+    ).run(...prefixes);
+  }
   for (const [label, where, params] of targets) {
     const res = db.prepare(`DELETE ${where}`).run(...params);
     console.log(`deleted ${String(res.changes).padStart(5)}  ${label}`);
