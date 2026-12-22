@@ -209,7 +209,7 @@
       "registerCodes": "DE, AT, BE, SK, CZ, BG, CH, LI",
       "figKeys": "countries whose national check key is verified, plus the UK modulus check",
       "keyCodes": "FR, MC, BE, IT, SM, ES, DE",
-      "latency": "Every answer of the REST validation route (POST /v1/iban/validate) states its processing time (processing_ms).",
+      "latency": "Every validation result returned by POST /v1/iban/validate states its processing time (processing_ms).",
       "fact0Title": "Operated from Switzerland, API hosted in the EU",
       "sources": "Sources: the national registers, SIX BankMaster, GLEIF, EBA STEP2, NBP and Bank of England (List of Banks, 2026-11), re-read at least every month, plus a public copy of the SWIFT directory frozen in January 2018 that still makes up about two thirds of the BIC directory.",
       "sourcesDated": "Last refresh {date}.",
