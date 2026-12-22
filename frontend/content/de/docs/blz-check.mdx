@@ -6,7 +6,7 @@ order: 8
 
 # BLZ-Prüfung — eine Bankleitzahl gegen das Bundesbank-Register
 
-Jede deutsche IBAN trägt ihre **Bankleitzahl** offen: die acht Ziffern an den Stellen 5–12, direkt nach `DE` und den beiden Prüfziffern. Sie zu lesen ist Rechnen. Zu wissen, ob diese acht Ziffern einem Institut gehören — und welchem —, verlangt ein Register, und Deutschland veröffentlicht ein ausgesprochen gutes: die **Bankleitzahlendatei der Deutschen Bundesbank**, monatlich neu erscheinend, dieselbe Datei, nach der der deutsche Zahlungsverkehr leitet.
+Jede deutsche IBAN trägt ihre **Bankleitzahl** offen: die acht Ziffern an den Stellen 5–12, direkt nach `DE` und den beiden Prüfziffern. Sie zu lesen ist Rechnen. Zu wissen, ob diese acht Ziffern einem Institut gehören — und welchem —, verlangt ein Register, und Deutschland veröffentlicht ein ausgesprochen gutes: die **Bankleitzahlendatei der Deutschen Bundesbank**, vierteljährlich aktualisiert, dieselbe Datei, nach der der deutsche Zahlungsverkehr leitet.
 
 Genau darin liegt der Unterschied zwischen einer Formatprüfung und einer BLZ-Prüfung. Die Prüfziffer nach mod-97 fängt Tippfehler; über die Vergabe eines Bankcodes weiß sie nichts.
 
@@ -37,7 +37,7 @@ curl -X POST https://api.ibanforge.com/v1/iban/validate \
 }
 ```
 
-Die BLZ `37040044` wurde aus der IBAN extrahiert, gegen die Datei der Bundesbank selbst geprüft und zur Commerzbank aufgelöst. `authoritative: true` sagt, dass die Antwort von der Vergabestelle selbst kommt — nicht aus einem BIC-Verzeichnis, das nebenbei deutsche Banken führt. `as_of` sagt, welche Monatsausgabe geantwortet hat.
+Die BLZ `37040044` wurde aus der IBAN extrahiert, gegen die Datei der Bundesbank selbst geprüft und zur Commerzbank aufgelöst. `authoritative: true` sagt, dass die Antwort von der Vergabestelle selbst kommt — nicht aus einem BIC-Verzeichnis, das nebenbei deutsche Banken führt. `as_of` sagt, in welchem Monat wir die Datei zuletzt gelesen haben.
 
 ## Was die Bankleitzahlendatei veröffentlicht
 
@@ -72,7 +72,7 @@ Weil die Bundesbank die Vergabestelle für deutsche Bankcodes **ist**, ist ein F
 
 - **Wir prüfen den Bankcode, nie das Konto und nie den Inhaber.** Eine `verified` BLZ sagt, dass es das Institut gibt, und benennt es; über die zehn Ziffern, die in der IBAN folgen, sagt sie nichts.
 - **Institut, nicht Filiale.** Die BLZ identifiziert das Institut. Filialtiefe ist aus einer deutschen IBAN nicht ableitbar — von uns so wenig wie von anderen.
-- **Monatliche Frische.** Die Bundesbank veröffentlicht monatlich neu, und wir folgen diesem Takt: Ein mitten im Monat vergebener Code erscheint in der nächsten Ausgabe. Jede Antwort stempelt die gelesene Ausgabe in `as_of`.
+- **Aktualität.** Die Bundesbank aktualisiert ihre Datei vierteljährlich, und wir lesen sie jeden Monat neu: Eine Änderung erscheint nach unserer nächsten Lesung. Jede Antwort nennt in `as_of` den Monat dieser Lesung.
 - **Keine Straße, konstruktionsbedingt.** Siehe Tabelle oben: Das Register veröffentlicht keine.
 
 Siehe auch: [Was „verified" bedeutet](/docs/iban-validate) · [Datenquellen & Provenienz](/docs/data-sources) · [IBAN zu BIC](/docs/iban-to-bic) · [Österreichische Bankleitzahlen](/docs/at-bank-codes)

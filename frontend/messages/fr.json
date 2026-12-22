@@ -77,7 +77,7 @@
         "java": "SDK Java 17+ · Maven Central",
         "dotnet": "SDK .NET 8 · disponible sur NuGet",
         "mcp": "Serveur MCP · Claude, Cursor, Cline",
-        "n8n": "Nœud n8n 0.1.1 · auto-hébergé",
+        "n8n": "Nœud n8n · auto-hébergé",
         "odoo": "Module Odoo 18 · modules personnalisés requis",
         "sheets": "Complément Google Sheets · installation manuelle",
         "postman": "Collection Postman"
@@ -87,7 +87,7 @@
       "demo": {
         "calling": "appel en cours…",
         "live": "{server} ms serveur · {rtt} ms aller-retour, mesurés sur cet appel",
-        "captured": "moins d'une milliseconde côté serveur · réponse capturée le {date}",
+        "captured": "réponse capturée le {date}",
         "replay": "rejouer",
         "replayAria": "Rejouer la requête",
         "inputAria": "IBAN envoyé",
@@ -209,7 +209,7 @@
       "registerCodes": "DE, AT, BE, SK, CZ, BG, CH, LI",
       "figKeys": "pays dont la clé nationale est contrôlée, plus le contrôle modulus britannique",
       "keyCodes": "FR, MC, BE, IT, SM, ES, DE",
-      "figLatency": "traitement médian côté serveur",
+      "latency": "Chaque résultat de validation rendu par POST /v1/iban/validate indique son temps de traitement (processing_ms).",
       "fact0Title": "Exploité depuis la Suisse, API hébergée dans l’UE",
       "sources": "Sources : les registres nationaux, SIX BankMaster, GLEIF, EBA STEP2, NBP et Bank of England (List of Banks, 2026-11), relus au moins chaque mois, plus une copie publique de l’annuaire SWIFT figée en janvier 2018, qui fait encore environ deux tiers de l’annuaire BIC.",
       "sourcesDated": "Dernière mise à jour le {date}.",
@@ -2626,7 +2626,7 @@
     },
     "vop": {
       "title": "Et la Verification of Payee",
-      "body": "Depuis le 9 octobre 2025, les prestataires de services de paiement de la zone euro doivent vérifier les données du bénéficiaire avant un virement. La version 1.1 du rulebook EPC entre en vigueur le 20 septembre 2026 ; c'est un jalon technique, pas une obligation nouvelle. IBANforge n'est pas un service VoP (le schéma EPC est réservé aux PSP régulés) : un pré-contrôle à la saisie retire ce que la VoP rejetterait plus tard, et sepa.vop_participant vous dit si l'établissement résolu est listé comme prêt."
+      "body": "Depuis le 9 octobre 2025, les prestataires de services de paiement de la zone euro doivent vérifier les données du bénéficiaire avant un virement. La version 1.1 du rulebook EPC est entrée en vigueur le 20 septembre 2026 ; c'était un jalon technique, pas une obligation nouvelle. IBANforge n'est pas un service VoP (le schéma EPC est réservé aux PSP régulés) : un pré-contrôle à la saisie retire ce que la VoP rejetterait plus tard, et sepa.vop_participant vous dit si l'établissement résolu est listé comme prêt."
     },
     "flow": {
       "heading": "Où il se place dans votre produit",
@@ -2661,7 +2661,7 @@
         },
         {
           "title": "Un dossier de confiance à transmettre aux achats",
-          "body": "DPA signable, conditions et politique de confidentialité publiées, page de statut en direct, changelog versionné. La validation ne stocke aucun IBAN : elle tourne en mémoire et seules les métadonnées pays + préfixe bancaire sont journalisées. L'audit de fichier, lui, est une prestation à part : il conserve son rapport — qui reprend les colonnes déposées — 2 heures sans paiement, 24 heures après, puis l'efface (voir la page Audit). Et quand un client part, sa télémétrie s'efface d'elle-même : supprimée par défaut 30 jours après la fin de la relation client, contractuellement (clause 4.7 du DPA).",
+          "body": "DPA signable, conditions et politique de confidentialité publiées, page de statut en direct, changelog versionné. À la validation, l'IBAN est traité en mémoire et n'est pas conservé. Le pays est enregistré avec la demande. D'un IBAN invalide, au plus les 4 premiers caractères (code pays et chiffres de contrôle) sont conservés, 12 mois au plus. L'audit de fichier, lui, est une prestation à part : il conserve son rapport (qui reprend les colonnes déposées) 2 heures sans paiement, 24 heures après, puis l'efface (voir la page Audit). Et quand un client part, sa télémétrie s'efface d'elle-même : supprimée par défaut 30 jours après la fin de la relation client, contractuellement (clause 4.7 du DPA).",
           "link": "Juridique et DPA"
         }
       ]
@@ -3773,7 +3773,7 @@
       },
       "structure": "Un IBAN allemand, c'est DE, deux chiffres de contrôle, la Bankleitzahl à huit chiffres, puis le numéro de compte à dix chiffres. La BLZ est ce que le registre peut garantir ; le numéro de compte, seule la banque le connaît.",
       "indexTitle": "Codes bancaires allemands (Bankleitzahlen)",
-      "indexIntro": "Chaque BLZ du registre de la Deutsche Bundesbank, avec l'établissement qu'elle nomme, le BIC apparié, son statut et la réponse exacte de l'API IBANforge. Rafraîchi chaque mois avec le registre.",
+      "indexIntro": "Chaque BLZ du registre de la Deutsche Bundesbank, avec l'établissement qu'elle nomme, le BIC apparié, son statut et la réponse exacte de l'API IBANforge. Nous relisons le fichier de la Bundesbank chaque mois.",
       "integrateLink": "Contrôler les BLZ dans votre logiciel",
       "germanApiLink": "Quelle API pour les IBAN allemands ? La réponse, avec un comparatif",
       "countryLink": "Le format de l'IBAN allemand, avec l'exemple officiel"

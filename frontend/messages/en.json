@@ -77,7 +77,7 @@
         "java": "Java 17+ SDK · Maven Central",
         "dotnet": ".NET 8 SDK · available on NuGet",
         "mcp": "MCP server · Claude, Cursor, Cline",
-        "n8n": "n8n node 0.1.1 · self-hosted",
+        "n8n": "n8n node · self-hosted",
         "odoo": "Odoo 18 module · custom modules required",
         "sheets": "Google Sheets add-on · manual install",
         "postman": "Postman collection"
@@ -87,7 +87,7 @@
       "demo": {
         "calling": "calling…",
         "live": "{server} ms server · {rtt} ms round trip, measured on this call",
-        "captured": "under a millisecond server-side · response captured on {date}",
+        "captured": "response captured on {date}",
         "replay": "replay",
         "replayAria": "Replay the request",
         "inputAria": "IBAN sent",
@@ -209,7 +209,7 @@
       "registerCodes": "DE, AT, BE, SK, CZ, BG, CH, LI",
       "figKeys": "countries whose national check key is verified, plus the UK modulus check",
       "keyCodes": "FR, MC, BE, IT, SM, ES, DE",
-      "figLatency": "median server processing",
+      "latency": "Every validation result returned by POST /v1/iban/validate states its processing time (processing_ms).",
       "fact0Title": "Operated from Switzerland, API hosted in the EU",
       "sources": "Sources: the national registers, SIX BankMaster, GLEIF, EBA STEP2, NBP and Bank of England (List of Banks, 2026-11), re-read at least every month, plus a public copy of the SWIFT directory frozen in January 2018 that still makes up about two thirds of the BIC directory.",
       "sourcesDated": "Last refresh {date}.",
@@ -2626,7 +2626,7 @@
     },
     "vop": {
       "title": "And Verification of Payee",
-      "body": "Since 9 October 2025, euro-area payment service providers must verify payee details before a credit transfer. Version 1.1 of the EPC rulebook takes effect on 20 September 2026; it is a technical milestone, not a new obligation. IBANforge is not a VoP service (the EPC scheme is reserved to regulated PSPs): a pre-check at input time removes what VoP would reject later, and sepa.vop_participant tells you whether the resolved institution is listed as ready."
+      "body": "Since 9 October 2025, euro-area payment service providers must verify payee details before a credit transfer. Version 1.1 of the EPC rulebook took effect on 20 September 2026; it was a technical milestone, not a new obligation. IBANforge is not a VoP service (the EPC scheme is reserved to regulated PSPs): a pre-check at input time removes what VoP would reject later, and sepa.vop_participant tells you whether the resolved institution is listed as ready."
     },
     "flow": {
       "heading": "Where it sits in your product",
@@ -2661,7 +2661,7 @@
         },
         {
           "title": "A trust pack you can send to procurement",
-          "body": "Signable DPA, published terms and privacy policy, live status page, versioned changelog. Validation stores no IBAN: it runs in memory and only country + bank-prefix metadata is logged. The file audit is a separate deliverable: it keeps its report — which reproduces the columns you upload — for 2 hours unpaid, 24 hours after payment, then deletes it (see the Audit page). And when a customer leaves, their telemetry deletes itself: erased by default 30 days after termination, contractually (DPA clause 4.7).",
+          "body": "Signable DPA, published terms and privacy policy, live status page, versioned changelog. Validation: the IBAN is processed in memory and is not stored. The country is recorded with the request. Of an invalid IBAN, at most the first 4 characters (country code and check digits) are kept, up to 12 months. The file audit is a separate deliverable: it keeps its report — which reproduces the columns you upload — for 2 hours unpaid, 24 hours after payment, then deletes it (see the Audit page). And when a customer leaves, their telemetry deletes itself: erased by default 30 days after termination, contractually (DPA clause 4.7).",
           "link": "Legal & DPA"
         }
       ]
@@ -3773,7 +3773,7 @@
       },
       "structure": "A German IBAN is DE, two check digits, the eight-digit Bankleitzahl, then the ten-digit account number. The BLZ is what the register can vouch for; the account number is known only to the bank.",
       "indexTitle": "German bank codes (Bankleitzahlen)",
-      "indexIntro": "Every BLZ of the Deutsche Bundesbank register, with the institution it names, the BIC it pairs with it, its status and the exact answer of the IBANforge API. Refreshed monthly with the register.",
+      "indexIntro": "Every BLZ of the Deutsche Bundesbank register, with the institution it names, the BIC it pairs with it, its status and the exact answer of the IBANforge API. We re-read the Bundesbank file every month.",
       "integrateLink": "Check bank codes in your software",
       "germanApiLink": "Which API for German IBANs? The answer, with a comparison",
       "countryLink": "The German IBAN format, with the official example"

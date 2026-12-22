@@ -29,7 +29,7 @@ export const COPY_EN: AlternativesCopy = {
   ours: {
     heading: 'What IBANforge does differently',
     items: [
-      'The bank code is checked against a complete national register in Germany (Deutsche Bundesbank, edition of {deAsOf}), Switzerland and Liechtenstein (SIX BankMaster, valid from {chAsOf}), Austria, Belgium, Slovakia, the Czech Republic and Bulgaria. When the register is available, an absent code returns not_allocated with authoritative: true. An unavailable source stays inconclusive.',
+      'The bank code is checked against a complete national register in Germany (Deutsche Bundesbank, file read in {deAsOf}), Switzerland and Liechtenstein (SIX BankMaster, valid from {chAsOf}), Austria, Belgium, Slovakia, the Czech Republic and Bulgaria. When the register is available, an absent code returns not_allocated with authoritative: true. An unavailable source stays inconclusive.',
       'When a register entry or BIC is resolved, the response reports the available provenance and dates. Read the status, source and authoritative: an absence in a composite map or partial list does not establish that a code does not exist.',
       'National checks complement the IBAN checksum according to the country and available method. An unsupported check does not validate the account number; the response distinguishes these states.',
       'A hosted MCP transport and the ibanforge-mcp package for integration. x402 can pay for a call in USDC on Base if the client configures it; SDKs do not buy credits automatically.',

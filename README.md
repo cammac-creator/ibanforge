@@ -79,11 +79,10 @@ Standard JSON-RPC `initialize` + `tools/list` + `tools/call` flow. Use this when
 | `poll_api_key`        | Collect that key once it is approved, handed over exactly once                             | free     |
 
 The free tools need no key, no wallet and no signup: they are the ones to try first. On the
-hosted endpoint with no key, a call to one of the three free data tools
-(`validate_payment_reference`, `check_postal_address`, `check_swiss_qr_bill`) still draws one
-unit of the keyless allowance; `send_feedback`, `request_api_key` and `poll_api_key` never do. The last two are
-the way out of the free allowance without anyone typing an address — they keep answering
-after the allowance is spent.
+hosted endpoint with no key, the three free data tools (`validate_payment_reference`,
+`check_postal_address`, `check_swiss_qr_bill`) are not counted in the keyless allowance and keep
+answering once it is spent; `send_feedback`, `request_api_key` and `poll_api_key` are not counted
+either. The last two are the way out of the free allowance without anyone typing an address.
 
 Full descriptions of the read-only data tools, with WHEN-to-use triggers, are served live at [`/.well-known/mcp/server-card.json`](https://api.ibanforge.com/.well-known/mcp/server-card.json).
 
@@ -129,7 +128,7 @@ Pick your language:
 | **MCP server** | [`ibanforge-mcp`](https://www.npmjs.com/package/ibanforge-mcp) | `npx -y ibanforge-mcp` | [`mcp/`](mcp/) |
 | Curl / any HTTP client | — | — | [OpenAPI spec](https://api.ibanforge.com/openapi.json) |
 
-The Python SDK ships with sync + async clients, typed exception classes, and a free-tier quota fallback to x402 baked in:
+The Python SDK ships with sync + async clients and typed exception classes. It does not buy credits or sign x402 payments by itself: a spent allowance raises an error your code handles.
 
 ```python
 from ibanforge import IBANforge

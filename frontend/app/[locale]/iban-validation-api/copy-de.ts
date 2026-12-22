@@ -93,11 +93,11 @@ export const COPY_DE: ApiPageCopy = {
     trial:
       "Die Kostprobe ohne Schlüssel beantwortet 25 Prüfungen pro Woche auf POST /v1/iban/validate, gezählt für die Adresse, von der der Aufruf kommt, ISO-Woche in UTC, Neustart am Montag um 00:00 UTC.",
     tabsLabel: "Derselbe Aufruf in drei Sprachen",
-    startLabel: "Der Anfang der API-Antwort vom {date}. Quelle: Deutsche Bundesbank, Bankleitzahlendatei, Stand {asOf}.",
+    startLabel: "Der Anfang der API-Antwort vom {date}. Quelle: Deutsche Bundesbank, Bankleitzahlendatei, gelesen im Monat {asOf}.",
     startLink: "Die vollständige Antwort ansehen",
     answerHeading: "Die Antwort, wie die API sie gegeben hat",
     answerCaption:
-      "Auszug aus der Antwort der API auf diese IBAN vom {date}: die Felder, die sagen, was geprüft wurde und in welchem Register. Quelle: Deutsche Bundesbank, Bankleitzahlendatei, Stand {asOf}. Die vollständige Antwort enthält außerdem den Herausgeber, die nationale Prüfziffer des Kontos, Risikoindikatoren und den empfohlenen nächsten Schritt. Ohne Schlüssel aufgerufen, enthält sie zusätzlich einen trial-Block, der sagt, wie viele Aufrufe in dieser Woche bleiben und wann der Zähler neu beginnt.",
+      "Auszug aus der Antwort der API auf diese IBAN vom {date}: die Felder, die sagen, was geprüft wurde und in welchem Register. Quelle: Deutsche Bundesbank, Bankleitzahlendatei, gelesen im Monat {asOf}. Die vollständige Antwort enthält außerdem den Herausgeber, die nationale Prüfziffer des Kontos, Risikoindikatoren und den empfohlenen nächsten Schritt. Ohne Schlüssel aufgerufen, enthält sie zusätzlich einen trial-Block, der sagt, wie viele Aufrufe in dieser Woche bleiben und wann der Zähler neu beginnt.",
     withKey:
       "Nach der Kostprobe ohne Schlüssel senden Sie dieselbe Anfrage mit dem Header Authorization: Bearer ifk_… und Ihrem Schlüssel.",
   },

@@ -1,10 +1,10 @@
 ---
 title: "Deutsche IBAN-Validierung gegen das Bundesbank-Register: was die BLZ verrät"
-description: "Jede deutsche IBAN trägt eine achtstellige Bankleitzahl. Die Deutsche Bundesbank veröffentlicht monatlich das Register, das sie zuteilt, mit dem Institut und dessen BIC, und es ist das einzige nationale Register, das auch das Ende eines Codes veröffentlicht. Was jede Antwort bei der Auszahlung bedeutet, und was sie nicht sagen kann."
+description: "Jede deutsche IBAN trägt eine achtstellige Bankleitzahl. Die Deutsche Bundesbank veröffentlicht vierteljährlich das Register, das sie zuteilt, mit dem Institut und dessen BIC, und es ist das einzige nationale Register, das auch das Ende eines Codes veröffentlicht. Was jede Antwort bei der Auszahlung bedeutet, und was sie nicht sagen kann."
 date: "2026-09-02"
 ---
 
-Eine deutsche IBAN hat zweiundzwanzig Zeichen, acht davon sind die Bankleitzahl, der Bankcode, der sagt, welches Institut das Konto führt. Anders als die meisten Länder veröffentlicht Deutschland das Register, das diese Codes zuteilt: die Bankleitzahlendatei der Deutschen Bundesbank, monatlich aktualisiert, mit dem Institut hinter jedem Code und dem dazugehörigen BIC.
+Eine deutsche IBAN hat zweiundzwanzig Zeichen, acht davon sind die Bankleitzahl, der Bankcode, der sagt, welches Institut das Konto führt. Anders als die meisten Länder veröffentlicht Deutschland das Register, das diese Codes zuteilt: die Bankleitzahlendatei der Deutschen Bundesbank, vierteljährlich aktualisiert, mit dem Institut hinter jedem Code und dem dazugehörigen BIC.
 
 Dieses Register ist es, das eine deutsche IBAN-Prüfung von einer blossen Prüfziffer unterscheidet. Dieser Beitrag geht Feld für Feld durch, was es beantwortet, in der Form, in der unsere API die Antworten ausliefert.
 
@@ -33,7 +33,7 @@ Vier Dinge, die in diesem Block stehen.
 - `status: "verified"` mit `match: "register"`: Die acht Ziffern wurden in der Bundesbank-Datei selbst gefunden.
 - `authoritative: true`: Die Antwort stammt von der Zuteilungsstelle selbst, nicht von einem BIC-Verzeichnis, das zufällig deutsche Banken erwähnt. Hat ein Land kein solches Register, steht dasselbe Feld auf `false`, und ein Fehltreffer beweist dort nichts.
 - `institution`: Name, Postleitzahl und Ort genau so, wie die Bundesbank sie führt. Keine Strasse, weil das Register keine Strassenspalte hat; wir liefern `null`, statt sie aus einer anderen Quelle zu füllen.
-- `as_of`: welche monatliche Ausgabe geantwortet hat. Ein Code, der mitten im Monat zugeteilt wird, erscheint erst in der nächsten.
+- `as_of`: der Monat, in dem wir die Datei zuletzt gelesen haben. Die Bundesbank aktualisiert sie vierteljährlich; eine Änderung erscheint nach unserer nächsten Lesung.
 
 ## Der BIC stammt aus derselben Datei
 
@@ -74,7 +74,7 @@ Die Antwort zieht für Sie den Schluss in `next_steps`, mit denselben einfachen 
 
 - Wir prüfen die Bankleitzahl, nie das Konto oder dessen Inhaber. Eine verifizierte BLZ sagt, dass das Institut existiert, und nennt es; sie sagt nichts über die zehn Ziffern, die folgen.
 - Institut, nicht Filiale. Eine deutsche IBAN identifiziert das Institut. Details auf Filialebene lassen sich daraus nicht ableiten, weder von uns noch von sonst jemandem.
-- Monatliche Aktualität, und die Ausgabe ist auf jeder Antwort vermerkt.
+- Die Datei wird monatlich neu gelesen, und der Monat steht auf jeder Antwort.
 - Der Namensabgleich ist ein eigener Mechanismus. Im Euroraum ist das die Verification of Payee (VoP), von den Banken zum Zahlungszeitpunkt durchgeführt; `sepa.vop_required` sagt Ihnen, wann er vorgeschrieben ist.
 
 ## Ein Aufruf zum Ausprobieren

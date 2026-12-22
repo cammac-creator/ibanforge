@@ -153,7 +153,7 @@ Adds bank and country indicators to the validation result. Read consultation sta
 
 ### validate_payment_reference
 
-On hosted `/mcp` without a key, this tool still consumes the free allowance.
+On hosted `/mcp` without a key, this tool is not counted against the free allowance and keeps answering once it is spent.
 
 Checks an RF/SCOR, QRR, OGM/VCS or viitenumero reference. **Without an IBAN, this call is free on both transports.** First-check example:
 

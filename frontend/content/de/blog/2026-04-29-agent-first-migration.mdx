@@ -1,8 +1,10 @@
 ---
 title: "Agent-first Migration: eine Site, drei Integrationswege, keine Sackgassen"
-description: "ibanforge.com läuft jetzt auf einer einzigen Next.js-Codebasis, gebaut für KI-Agenten (70%) und Entwickler (30%). Neue /agents-Seite, interaktive OpenAPI-Referenz und ein kritischer Fix, der Agenten automatisch auf x402 umschalten lässt, wenn ihr kostenloses Kontingent erschöpft ist."
+description: "ibanforge.com läuft jetzt auf einer einzigen Next.js-Codebasis, gebaut für KI-Agenten (70%) und Entwickler (30%). Neue /agents-Seite, interaktive OpenAPI-Referenz und eine Änderung, die mit den x402-Zahlungsbedingungen antwortet, wenn das kostenlose Kontingent eines Schlüssels erschöpft ist."
 date: "2026-04-29"
 ---
+
+> **Ankündigung vom April 2026.** Die hier beschriebenen Bedingungen galten in diesem Monat und haben sich geändert. Die aktuellen Bedingungen stehen auf der [Preisseite](/de/pricing) und in der [Dokumentation](/de/docs/api-keys).
 
 Die heutige Veröffentlichung richtet IBANforge an seinem tatsächlichen Hauptnutzer aus: **autonome KI-Agenten**. Drei Dinge wurden ausgeliefert — eine neue Website, ein neuer Agenten-Leitfaden und ein leise wichtiger Fix für den Free-Tier-Funnel.
 
@@ -34,11 +36,11 @@ Jeder kostenpflichtige Endpunkt wirbt seinen Preis via `/.well-known/x402`, agen
 
 Bis heute bekam ein Agent, der mit einem API-Schlüssel das Kontingent von 200/Monat erreichte, ein hartes `HTTP 429 quota_exceeded`. Sackgasse. Der Agent musste entweder bis zum 1. des nächsten Monats warten oder den Support kontaktieren. Für ein agent-first Produkt ist das eine selbst zugefügte Wunde.
 
-**Ab dieser Veröffentlichung** fällt die API durch zum x402-Middleware, anstatt 429 zurückzugeben, wenn das Kontingent eines authentifizierten Agenten erschöpft ist. Die 402-Antwort wirbt Zahlungsanforderungen aus, der Agent signiert eine Autorisierung über $0.005 USDC, die Anfrage wird abgeschlossen. Gleiches Wallet, gleicher Code-Pfad, keine menschliche Übergabe.
+**Ab dieser Veröffentlichung** fällt die API durch zum x402-Middleware, anstatt 429 zurückzugeben, wenn das Kontingent eines authentifizierten Agenten erschöpft ist. Die 402-Antwort wirbt Zahlungsanforderungen aus, ein Client, der x402-Zahlungen signieren kann, kann eine Autorisierung über 0,005 USDC signieren und die Anfrage wiederholen. Jeder andere Client erhält schlicht die Ablehnung: Nichts wird automatisch bezahlt.
 
 Hinweis-Header (`X-Quota-Exhausted`, `X-Quota-Used`, `X-Quota-Reset-Hint`) sagen dem Agenten, was passiert ist, damit er loggen + budgetieren kann. Der Free Tier wird am 1. des nächsten Monats zurückgesetzt, der API-Schlüssel ist wieder gebührenfrei.
 
-Diese eine Änderung verwandelt die Free-Tier-Klippe in eine sanfte Rampe.
+Für einen zahlungsfähigen Client ist das Ende des kostenlosen Kontingents keine Sackgasse mehr.
 
 ---
 
@@ -66,7 +68,7 @@ Einige Dinge, die unsichtbar, aber wichtig sind:
 In den nächsten Releases:
 
 - **Externe Listings** — IBANforge bei PulseMCP, dem Cline MCP-Marketplace, awesome-x402-servers und agentic.market einreichen.
-- **Stripe-Pläne** — für menschliche Teams, die monatliche Abonnements mit Kreditkarte gegenüber USDC bevorzugen. 19$/10k, 99$/100k, 499$/1M mit SLA. x402 bleibt für Agenten.
+- **Stripe-Pläne** — für menschliche Teams, die monatliche Abonnements mit Kreditkarte gegenüber USDC bevorzugen. x402 bleibt für Agenten. Die aktuellen Preise stehen auf der [Preisseite](/de/pricing).
 - **Dashboard-i18n** — interne Dashboard-Strings fertig übersetzen.
 
-Wenn Sie gerade IBANforge in einen Agenten integrieren, beginnen Sie bei [`/agents`](https://ibanforge.com/de/agents). Wenn Sie bereits einen Schlüssel haben und das Kontingent erreichen, rufen Sie einfach weiter auf — Ihr Agent wird nahtlos pay-per-call bezahlen, bis zum 1. des nächsten Monats.
+Wenn Sie gerade IBANforge in einen Agenten integrieren, beginnen Sie bei [`/agents`](https://ibanforge.com/de/agents). Wenn Sie bereits einen Schlüssel haben und das Kontingent erreichen, erhält ein gewöhnlicher Client nun eine 402-Antwort mit den Zahlungsbedingungen und bezahlt nicht von selbst. Um weiterzumachen, verwenden Sie einen Client, der x402-Zahlungen signiert, oder wählen Sie ein Abonnement oder ein Guthabenpaket auf der [Preisseite](/de/pricing).

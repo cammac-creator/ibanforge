@@ -6,7 +6,7 @@ order: 8
 
 # Contrôle de BLZ — une Bankleitzahl face au registre de la Bundesbank
 
-Tout IBAN allemand porte sa **Bankleitzahl** en clair : les huit chiffres des positions 5 à 12, juste après `DE` et les deux chiffres de contrôle. Les lire relève de l'arithmétique. Savoir si ces huit chiffres appartiennent à un établissement — et auquel — exige un registre, et l'Allemagne en publie un excellent : la **Bankleitzahlendatei de la Deutsche Bundesbank**, republiée chaque mois, le fichier même sur lequel s'appuient les paiements allemands.
+Tout IBAN allemand porte sa **Bankleitzahl** en clair : les huit chiffres des positions 5 à 12, juste après `DE` et les deux chiffres de contrôle. Les lire relève de l'arithmétique. Savoir si ces huit chiffres appartiennent à un établissement (et auquel) exige un registre, et l'Allemagne en publie un excellent : la **Bankleitzahlendatei de la Deutsche Bundesbank**, mise à jour chaque trimestre, le fichier même sur lequel s'appuient les paiements allemands.
 
 C'est toute la différence entre un contrôle de format et un contrôle de BLZ. La clé mod-97 attrape les fautes de frappe ; elle ne sait rien de l'attribution d'un code banque.
 
@@ -37,7 +37,7 @@ curl -X POST https://api.ibanforge.com/v1/iban/validate \
 }
 ```
 
-La BLZ `37040044` a été extraite de l'IBAN, confrontée au fichier de la Bundesbank elle-même, puis résolue vers Commerzbank. `authoritative: true` dit que la réponse vient de l'autorité d'attribution — pas d'un annuaire BIC qui mentionne au passage des banques allemandes. `as_of` dit quelle édition mensuelle a répondu.
+La BLZ `37040044` a été extraite de l'IBAN, confrontée au fichier de la Bundesbank elle-même, puis résolue vers Commerzbank. `authoritative: true` dit que la réponse vient de l'autorité d'attribution, et non d'un annuaire BIC qui mentionne au passage des banques allemandes. `as_of` dit en quel mois nous avons lu le fichier en dernier.
 
 ## Ce que publie la Bankleitzahlendatei
 
@@ -72,7 +72,7 @@ Comme la Bundesbank **est** l'autorité d'attribution des codes banque allemands
 
 - **Nous contrôlons le code banque, jamais le compte ni son titulaire.** Une BLZ `verified` dit que l'établissement existe et le nomme ; elle ne dit rien des dix chiffres qui suivent dans l'IBAN.
 - **L'établissement, pas l'agence.** La BLZ identifie l'établissement. Le niveau agence n'est dérivable d'un IBAN allemand ni par nous ni par personne.
-- **Fraîcheur mensuelle.** La Bundesbank republie chaque mois et nous suivons cette cadence : un code attribué en cours de mois apparaît à l'édition suivante. Chaque réponse estampille dans `as_of` l'édition lue.
+- **Fraîcheur.** La Bundesbank met son fichier à jour chaque trimestre et nous le relisons chaque mois : un changement apparaît après notre lecture suivante. Chaque réponse donne dans `as_of` le mois de cette lecture.
 - **Pas de rue, par construction.** Voir le tableau ci-dessus : le registre n'en publie aucune.
 
 Voir aussi : [Ce que « verified » veut dire](/docs/iban-validate) · [Sources & provenance](/docs/data-sources) · [IBAN vers BIC](/docs/iban-to-bic) · [Codes banque autrichiens](/docs/at-bank-codes)

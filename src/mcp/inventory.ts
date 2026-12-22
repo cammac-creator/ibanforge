@@ -307,7 +307,9 @@ export const ALLOWANCE_EXEMPT_TOOLS: ReadonlySet<string> = new Set([
  *    the three tools, written by hand, and its copy in `NPM_COPY_LAGS`
  *    (src/mcp/instructions.test.ts);
  *  - the incise of `README.md` (line 61, « The payment reference, postal
- *    address and QR-bill checks … »), written by hand;
+ *    address and QR-bill checks … »), written by hand, the paragraph under
+ *    its tool table and the line of `validate_payment_reference` in the three
+ *    `docs/mcp.mdx` of the site (src/mcp/free-tools-claims.test.ts);
  *  - the incises built from this set, which go empty on their own:
  *    `free_tier.mcp_weekly_limit_unit` of `GET /mcp`, the `unit` line of
  *    `/.well-known/rate-limits.yml` (src/routes/artifacts.ts), the sentence of

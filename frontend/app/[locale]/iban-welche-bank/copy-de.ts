@@ -35,11 +35,11 @@ export const COPY_DE: WelcheBankCopy = {
       LI: 'IID (Clearing-Nummer)',
     },
     status: {
-      deAllocated: 'Steht in der Bankleitzahlendatei der Deutschen Bundesbank (Stand {asOf}). Ihre Seite nennt die Bank und ihren BIC.',
-      deRetired: 'Steht in der Bankleitzahlendatei der Deutschen Bundesbank (Stand {asOf}), ist dort aber zur Löschung vorgemerkt.',
+      deAllocated: 'Steht in der Bankleitzahlendatei der Deutschen Bundesbank (Datei gelesen im {asOf}). Ihre Seite nennt die Bank und ihren BIC.',
+      deRetired: 'Steht in der Bankleitzahlendatei der Deutschen Bundesbank (Datei gelesen im {asOf}), ist dort aber zur Löschung vorgemerkt.',
       deRetiredSuccessor: 'Die Bundesbank nennt als Nachfolger die Bankleitzahl {successor}.',
       deMissing:
-        'Steht nicht in der Bankleitzahlendatei der Deutschen Bundesbank (Stand {asOf}): Keine Bank führt diesen Code. Prüfen Sie die IBAN noch einmal.',
+        'Steht nicht in der Bankleitzahlendatei der Deutschen Bundesbank (Datei gelesen im {asOf}): Keine Bank führt diesen Code. Prüfen Sie die IBAN noch einmal.',
       atUnchecked:
         'Gelesen aus den Stellen 5 bis 9. Ihre Seite nennt die Bank, wenn das Verzeichnis der Oesterreichischen Nationalbank den Code führt.',
       chAllocated: 'Steht im SIX BankMaster (gültig ab {asOf}). Ihre Seite nennt die Bank und ihren BIC.',
@@ -113,7 +113,7 @@ export const COPY_DE: WelcheBankCopy = {
     germany: 'IBAN-API für Deutschland, mit Vergleich',
   },
   sources: {
-    de: 'Quelle: Deutsche Bundesbank, Bankleitzahlendatei, Stand {asOf}.',
+    de: 'Quelle: Deutsche Bundesbank, Bankleitzahlendatei, Datei gelesen im {asOf}.',
     ch: 'Quelle: SIX BankMaster, gültig ab {asOf}.',
     at: 'Österreich: Das Feld liest nur die Stellen 5 bis 9; die Seite eines Codes fragt das Register erst beim Öffnen ab.',
   },

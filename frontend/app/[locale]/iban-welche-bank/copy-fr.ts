@@ -35,11 +35,11 @@ export const COPY_FR: WelcheBankCopy = {
       LI: 'IID (numéro de clearing)',
     },
     status: {
-      deAllocated: 'Inscrite au registre de la Deutsche Bundesbank (édition de {asOf}). Sa page nomme la banque et son BIC.',
-      deRetired: 'Inscrite au registre de la Deutsche Bundesbank (édition de {asOf}), où elle est marquée pour suppression.',
+      deAllocated: 'Inscrite au registre de la Deutsche Bundesbank (fichier lu en {asOf}). Sa page nomme la banque et son BIC.',
+      deRetired: 'Inscrite au registre de la Deutsche Bundesbank (fichier lu en {asOf}), où elle est marquée pour suppression.',
       deRetiredSuccessor: 'La Bundesbank désigne la Bankleitzahl {successor} comme successeur.',
       deMissing:
-        'Absente du registre de la Deutsche Bundesbank (édition de {asOf}) : aucune banque ne détient ce code. Vérifiez l’IBAN.',
+        'Absente du registre de la Deutsche Bundesbank (fichier lu en {asOf}) : aucune banque ne détient ce code. Vérifiez l’IBAN.',
       atUnchecked:
         'Lue aux positions 5 à 9. Sa page nomme la banque lorsque l’annuaire de l’Oesterreichische Nationalbank inscrit ce code.',
       chAllocated: 'Inscrit au SIX BankMaster (valable dès le {asOf}). Sa page nomme la banque et son BIC.',
@@ -113,7 +113,7 @@ export const COPY_FR: WelcheBankCopy = {
     germany: "L'API IBAN pour l'Allemagne, avec un comparatif",
   },
   sources: {
-    de: 'Source : Deutsche Bundesbank, Bankleitzahlendatei, édition de {asOf}.',
+    de: 'Source : Deutsche Bundesbank, Bankleitzahlendatei, fichier lu en {asOf}.',
     ch: 'Source : SIX BankMaster, valable dès le {asOf}.',
     at: 'Autriche : le champ lit seulement les positions 5 à 9 ; la page d’un code interroge le registre à son ouverture.',
   },

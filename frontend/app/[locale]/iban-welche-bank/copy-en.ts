@@ -35,11 +35,11 @@ export const COPY_EN: WelcheBankCopy = {
       LI: 'IID (clearing number)',
     },
     status: {
-      deAllocated: 'Listed in the Deutsche Bundesbank register (edition {asOf}). Its page names the bank and its BIC.',
-      deRetired: 'Listed in the Deutsche Bundesbank register (edition {asOf}), and marked there for deletion.',
+      deAllocated: 'Listed in the Deutsche Bundesbank register (file read in {asOf}). Its page names the bank and its BIC.',
+      deRetired: 'Listed in the Deutsche Bundesbank register (file read in {asOf}), and marked there for deletion.',
       deRetiredSuccessor: 'The Bundesbank names Bankleitzahl {successor} as its successor.',
       deMissing:
-        'Not in the Deutsche Bundesbank register (edition {asOf}): no bank holds this code. Check the IBAN again.',
+        'Not in the Deutsche Bundesbank register (file read in {asOf}): no bank holds this code. Check the IBAN again.',
       atUnchecked:
         'Read from positions 5 to 9. Its page names the bank when the directory of the Oesterreichische Nationalbank lists the code.',
       chAllocated: 'Listed in the SIX BankMaster (valid from {asOf}). Its page names the bank and its BIC.',
@@ -112,7 +112,7 @@ export const COPY_EN: WelcheBankCopy = {
     germany: 'The IBAN API for Germany, with a comparison',
   },
   sources: {
-    de: 'Source: Deutsche Bundesbank, Bankleitzahlendatei, edition {asOf}.',
+    de: 'Source: Deutsche Bundesbank, Bankleitzahlendatei, file read in {asOf}.',
     ch: 'Source: SIX BankMaster, valid from {asOf}.',
     at: 'Austria: the box only reads positions 5 to 9; the page of a code asks the register when it is opened.',
   },

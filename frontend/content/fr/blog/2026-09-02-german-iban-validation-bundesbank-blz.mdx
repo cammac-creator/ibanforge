@@ -1,10 +1,10 @@
 ---
 title: "Validation d'IBAN allemand face au registre de la Bundesbank : ce que dit la BLZ"
-description: "Chaque IBAN allemand porte une Bankleitzahl à huit chiffres. La Deutsche Bundesbank publie chaque mois le registre qui les attribue, avec l'établissement et son BIC, et c'est le seul registre national qui publie aussi la fin d'un code. Ce que signifie chaque réponse au moment du versement, et ce qu'elle ne peut pas vous dire."
+description: "Chaque IBAN allemand porte une Bankleitzahl à huit chiffres. La Deutsche Bundesbank publie chaque trimestre le registre qui les attribue, avec l'établissement et son BIC, et c'est le seul registre national qui publie aussi la fin d'un code. Ce que signifie chaque réponse au moment du versement, et ce qu'elle ne peut pas vous dire."
 date: "2026-09-02"
 ---
 
-Un IBAN allemand compte vingt-deux caractères, dont huit forment une Bankleitzahl, le code banque qui indique quel établissement détient le compte. Contrairement à la plupart des pays, l'Allemagne publie le registre qui attribue ces codes : la Bankleitzahlendatei de la Deutsche Bundesbank, republiée chaque mois, avec l'établissement derrière chaque code et le BIC qui l'accompagne.
+Un IBAN allemand compte vingt-deux caractères, dont huit forment une Bankleitzahl, le code banque qui indique quel établissement détient le compte. Contrairement à la plupart des pays, l'Allemagne publie le registre qui attribue ces codes : la Bankleitzahlendatei de la Deutsche Bundesbank, mise à jour chaque trimestre, avec l'établissement derrière chaque code et le BIC qui l'accompagne.
 
 C'est ce registre qui distingue un contrôle d'IBAN allemand d'une simple clé de contrôle. Ce billet passe en revue ce qu'il répond, champ par champ, dans la forme où notre API le sert.
 
@@ -33,7 +33,7 @@ Quatre éléments à lire dans ce bloc.
 - `status: "verified"` avec `match: "register"` : les huit chiffres ont été trouvés dans le fichier de la Bundesbank lui-même.
 - `authoritative: true` : la réponse vient de l'autorité d'attribution, pas d'un annuaire BIC qui mentionne au passage des banques allemandes. Là où un pays ne publie pas un tel registre, ce même champ vaut `false`, et une absence n'y prouve rien.
 - `institution` : le nom, le code postal et la ville, exactement comme les imprime la Bundesbank. Pas de rue, car le registre n'a aucune colonne rue ; nous servons `null` plutôt que de la remplir depuis une autre source.
-- `as_of` : quelle édition mensuelle a répondu. Un code attribué en cours de mois apparaît dans l'édition suivante.
+- `as_of` : le mois où nous avons lu le fichier en dernier. La Bundesbank le met à jour chaque trimestre ; un changement apparaît après notre lecture suivante.
 
 ## Le BIC vient du même fichier
 
@@ -74,7 +74,7 @@ La réponse tire la conclusion à votre place dans `next_steps`, avec les mêmes
 
 - Nous contrôlons le code banque, jamais le compte ni son titulaire. Une BLZ `verified` dit que l'établissement existe et le nomme ; elle ne dit rien des dix chiffres qui suivent.
 - L'établissement, pas l'agence. Un IBAN allemand identifie l'établissement. Le détail au niveau de l'agence ne peut en être déduit, ni par nous ni par personne.
-- Fraîcheur mensuelle, et l'édition est estampillée sur chaque réponse.
+- Une relecture mensuelle du fichier, dont le mois est indiqué sur chaque réponse.
 - La correspondance de noms est un mécanisme différent. Dans la zone euro, c'est la Verification of Payee (VoP), exécutée par les banques au moment du paiement ; `sepa.vop_required` indique quand elle est exigée.
 
 ## Un appel pour l'essayer

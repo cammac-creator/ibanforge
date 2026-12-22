@@ -1979,6 +1979,11 @@
   border-bottom: 1px solid var(--rv-b1);
 }
 
+/* An odd last figure takes the whole row of the two columns. */
+.rv-chiffre:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .rv-chiffre__val {
   display: block;
   margin: -0.1em 0 -0.2em;
@@ -1993,16 +1998,6 @@
 
 .rv-chiffre__vi {
   display: inline-block;
-}
-
-.rv-chiffre__unite {
-  margin-left: 0.16em;
-  font-family: var(--rv-sans);
-  font-size: 0.26em;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--rv-t3);
 }
 
 .rv-chiffre dd {
@@ -2624,12 +2619,16 @@
   }
 
   .rv-chiffres {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     border-bottom: 1px solid var(--rv-b1);
   }
 
   .rv-chiffre {
     border-bottom: 0;
+  }
+
+  .rv-chiffre:last-child:nth-child(odd) {
+    grid-column: auto;
   }
 
   .rv-chiffre + .rv-chiffre {

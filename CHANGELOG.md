@@ -15,6 +15,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- **Statements on the site and in the README that were no longer true (22 December 2026).** The MCP guide and the README no longer say that a free tool draws on the keyless allowance, and the README no longer promises an x402 fallback in the Python SDK. An April post no longer promises automatic payment nor quotes plans that do not exist. German register dates are shown as the month we read the file, and the Bundesbank is described as publishing quarterly. The vendor page states what is really kept of an invalid IBAN. The home page no longer shows a processing time typed by hand. A path whose first segment is not a language (`/api/pricing`, `/.well-known/pricing`) now answers 404 instead of 500.
+
 - **The creditor-file audit refuses a text file whose characters would come out altered (9 December 2026).** A CSV that is not valid UTF-8 (saved in a legacy Windows encoding, cut in the middle of a character, or already damaged before the upload) used to be audited, and names and addresses came back altered in the report with nothing saying so. It is now refused before the audit starts: `POST /v1/audit/upload` answers 400 `unreadable` with a message that says to save the file again as CSV UTF-8 or XLSX, and the upload page says the same in English, French and German. Valid UTF-8, with or without a byte-order mark, and UTF-16 files are read as before.
 
 - **The pricing calculator now announces its updated total to screen readers (9 December 2026).** A polite status region, visually hidden, reads the pay-per-call total and the number of units in English, French and German, a moment after typing stops rather than at every digit.
