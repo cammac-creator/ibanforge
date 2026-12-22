@@ -240,11 +240,12 @@ describe('the writers of data/bic.sqlite and their calendar', () => {
   const crons = (text: string): string[] =>
     [...text.matchAll(/^\s*- cron: '([^']+)'/gm)].map((m) => m[1]);
 
-  it('knows the four writers, all in one concurrency group that cancels nobody', () => {
+  it('knows the five writers, all in one concurrency group that cancels nobody', () => {
     expect(writers).toEqual([
       'refresh-bic.yml',
       'refresh-ch-clearing.yml',
       'refresh-cz-register.yml',
+      'refresh-de-register.yml',
       'refresh-it-register.yml',
     ]);
     for (const name of writers) {
@@ -315,5 +316,40 @@ describe('the writers of data/bic.sqlite and their calendar', () => {
     // Toutes les étapes qui écrivent ou commitent attendent `changed == 'true'`,
     // que le garde n'écrit pas quand il ne tourne pas.
     expect([...weekly.matchAll(/if: steps\.diff_ch\.outputs\.changed == 'true'/g)].length).toBe(4);
+  });
+
+  it('reads all the German data once a week, judges, tests and exports before it commits', () => {
+    const weekly = code('refresh-de-register.yml');
+    expect(crons(weekly)).toEqual(['27 4 * * 3']);
+    const order = [
+      'npm run db:seed-blz',
+      'npm run bic:enrich -- bundesbank',
+      'npm run db:seed-de-pruefziffer',
+      'npx tsx scripts/de-register-diff.ts',
+      'npx tsx scripts/refresh-diff.ts',
+      'npm run test',
+      'npm run pages:export -- DE',
+      'git add data/bic.sqlite data/de-pruefziffer.json frontend/data/registers/de-blz.json\n',
+      'git push',
+      'internal/heartbeat/refresh-de-register',
+    ].map((step) => weekly.indexOf(step));
+    expect(
+      order.every((i) => i >= 0),
+      JSON.stringify(order),
+    ).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(weekly).not.toContain('npm run db:seed\n');
+  });
+
+  it('skips the German re-read on the 1st, and commits only what changed', () => {
+    const weekly = code('refresh-de-register.yml');
+    expect(weekly).toContain(
+      'if [ "${GITHUB_EVENT_NAME}" = "schedule" ] && [ "$(date -u +%d)" = "01" ]; then',
+    );
+    // Les trois lectures et le garde attendent que ce ne soit pas le 1er.
+    expect([...weekly.matchAll(/if: steps\.day\.outputs\.skip != 'true'/g)].length).toBe(4);
+    // Qualité, essais, export et remise des fichiers attendent `changed == 'true'`.
+    expect([...weekly.matchAll(/if: steps\.diff_de\.outputs\.changed == 'true'/g)].length).toBe(4);
+    expect(weekly).toContain("if: needs.refresh-de.outputs.changed == 'true'");
   });
 });

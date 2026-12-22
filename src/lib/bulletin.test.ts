@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getStatsDB } from './db.js';
 import { normalizeEmail } from './email-norm.js';
-import { kvSet } from './forum-radar-server.js';
+import { kvGet, kvSet } from './forum-radar-server.js';
 import { heartbeat, opsFail, opsOk } from './ops-alert.js';
 import { resetMergedPullsCache } from './bulletin-github.js';
 import {
@@ -129,7 +129,9 @@ function setAlertUpdatedAt(stamp: string, alertKey?: string): void {
 
 /** Efface les états et les envois d'alerte des tests précédents du fichier. */
 function clearAlertStates(): void {
-  getStatsDB().exec(`DELETE FROM kv_state WHERE key LIKE 'ops:state:%' OR key LIKE 'ops:sent:%'`);
+  getStatsDB().exec(
+    `DELETE FROM kv_state WHERE key LIKE 'ops:state:%' OR key LIKE 'ops:sent:%' OR key LIKE 'ops:reminded:%'`,
+  );
 }
 
 beforeAll(() => {
@@ -467,10 +469,25 @@ describe('les signes de vie et les alertes, lus dans les clés d’ops-alert', (
     expect(b.moved.heartbeats).toMatchObject({ late: 2 });
   });
 
+  it('garde la date d’ouverture d’une alerte après son rappel', async () => {
+    clearAlertStates();
+    await opsFail('compliance:age', 'listes anciennes, inventé');
+    vi.setSystemTime(NOW + 8 * DAY);
+    await opsFail('compliance:age', 'listes anciennes, inventé');
+    expect(kvGet('ops:reminded:compliance:age')).toBe(String(NOW + 8 * DAY));
+    setAlertUpdatedAt('2026-10-15 10:00:00');
+    const b = await getBulletin({ now: NOW + 8 * DAY });
+    if (b.moved.alerts.state !== 'read') throw new Error('alerts unread');
+    expect(b.moved.alerts.open.map((a) => [a.name, a.opened_at])).toEqual([
+      ['compliance:age', '2026-10-07 10:00:00'],
+    ]);
+    clearAlertStates();
+  });
+
   it('montre les alertes ouvertes par opsFail(), et celles en échec sans message parti', async () => {
     await opsFail('x402:facilitator', 'panne inventée');
     vi.setSystemTime(NOW + 5 * 60_000);
-    await opsFail('heartbeat:weekly-reco-baseline', 'battement inventé');
+    await opsFail('heartbeat:weekly-veille', 'battement inventé');
     await opsFail('trial:sweep', 'lenteur inventée', 3);
     await opsFail('db:stats', 'refermée ensuite');
     await opsOk('db:stats');
@@ -482,8 +499,8 @@ describe('les signes de vie et les alertes, lus dans les clés d’ops-alert', (
     if (b.moved.alerts.state !== 'read') throw new Error('alerts unread');
     expect(b.moved.alerts.open).toEqual([
       {
-        name: 'heartbeat:weekly-reco-baseline',
-        label: 'baseline reco-IA',
+        name: 'heartbeat:weekly-veille',
+        label: 'veille hebdo (+ canari découvrabilité)',
         cases: 1,
         fails: 1,
         opened_at: '2026-10-07 10:05:00',
@@ -510,8 +527,8 @@ describe('les signes de vie et les alertes, lus dans les clés d’ops-alert', (
     ]);
     expect(b.moved.alerts.stale).toEqual([]);
     if (b.moved.heartbeats.state !== 'read') throw new Error('heartbeats unread');
-    const reco = b.moved.heartbeats.items.find((i) => i.name === 'weekly-reco-baseline');
-    expect(reco?.alert_open).toBe(true);
+    const veille = b.moved.heartbeats.items.find((i) => i.name === 'weekly-veille');
+    expect(veille?.alert_open).toBe(true);
   });
 
   it('range à part une alerte que rien n’a réécrite depuis plus de 7 jours', async () => {

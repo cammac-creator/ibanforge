@@ -23,7 +23,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import { buildApp } from '../app.js';
-import { HEARTBEATS } from '../lib/ops-alert.js';
+import { HEARTBEATS, RETIRED_HEARTBEATS } from '../lib/ops-alert.js';
 import { kvGet } from '../lib/forum-radar-server.js';
 
 // Notre propre seau dans le limiteur de débit en mémoire (100 req/min par IP,
@@ -108,8 +108,8 @@ describe('POST /internal/heartbeat/:name — le battement', () => {
       'refresh-ch-clearing',
       'refresh-compliance',
       'refresh-cz-register',
+      'refresh-de-register',
       'refresh-it-register',
-      'weekly-reco-baseline',
       'weekly-veille',
     ]);
 
@@ -125,6 +125,14 @@ describe('POST /internal/heartbeat/:name — le battement', () => {
     }
   });
 
+  it('accepte encore un cron désactivé exprès, sans le surveiller', async () => {
+    expect(RETIRED_HEARTBEATS).toEqual(['weekly-reco-baseline']);
+    const res = await post('/internal/heartbeat/weekly-reco-baseline', {
+      'x-heartbeat-token': TOKEN,
+    });
+    expect(res.status).toBe(200);
+  });
+
   it('chaque seuil laisse une marge franche sur la cadence du cron', () => {
     // Le but est de détecter une automatisation QUI NE TOURNE PLUS, pas une qui
     // traîne : un seuil serré transformerait un runner GitHub lent en fausse
@@ -132,7 +140,7 @@ describe('POST /internal/heartbeat/:name — le battement', () => {
     const byName = new Map(HEARTBEATS.map((h) => [h.name, h.maxAgeMs]));
     const DAY = 24 * 3600_000;
     expect(byName.get('weekly-veille')).toBeGreaterThanOrEqual(8 * DAY);
-    expect(byName.get('weekly-reco-baseline')).toBeGreaterThanOrEqual(8 * DAY);
+    expect(byName.get('refresh-de-register')).toBeGreaterThanOrEqual(8 * DAY);
     expect(byName.get('refresh-compliance')).toBeGreaterThanOrEqual(8 * DAY);
     // Mensuel : il faut couvrir un mois long ET un runner en retard.
     expect(byName.get('refresh-bic')).toBeGreaterThanOrEqual(32 * DAY);
@@ -154,6 +162,8 @@ describe('POST /internal/heartbeat/:name — le battement', () => {
       const text = readFileSync(join(dir, file), 'utf8');
       for (const m of text.matchAll(/internal\/heartbeat\/([a-z0-9-]+)/g)) pointent.add(m[1]);
     }
-    expect([...pointent].sort()).toEqual(HEARTBEATS.map((h) => h.name).sort());
+    expect([...pointent].sort()).toEqual(
+      [...HEARTBEATS.map((h) => h.name), ...RETIRED_HEARTBEATS].sort(),
+    );
   });
 });

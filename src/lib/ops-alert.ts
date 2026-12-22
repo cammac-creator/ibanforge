@@ -16,7 +16,8 @@
  *
  * ## Les trois règles qui font que ça ne devient pas du bruit
  *
- * 1. On alerte sur une TRANSITION, jamais sur une condition. `opsFail`/`opsOk`
+ * 1. On alerte sur une TRANSITION, jamais sur une condition (seule exception :
+ *    le rappel hebdomadaire des données périmées, voir `isReminded`). `opsFail`/`opsOk`
  *    tiennent un compteur d'échecs consécutifs par clé : le message part au
  *    passage du seuil, et une seule fois. La guérison se dit aussi ("✅"),
  *    sans quoi on ne distingue pas un problème réglé d'une sonde morte.
@@ -51,6 +52,55 @@ import { logAlertClosed, logAlertOpened } from './ops-alert-log.js';
 
 /** Fenêtre anti-tempête : une même clé au plus une fois par période. */
 const STORM_WINDOW_MS = 6 * 60 * 60 * 1000;
+
+/** Une donnée qui reste périmée se rappelle, au plus une fois par période. */
+const REMINDER_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** Les seules alertes qui se rappellent : fraîcheur des données et robots. */
+function isReminded(key: string): boolean {
+  return (
+    ['overlay:pull', 'overlay:pull:stale', 'compliance:age'].includes(key) ||
+    HEARTBEATS.some((h) => key === `heartbeat:${h.name}`)
+  );
+}
+
+/**
+ * La date du dernier rappel a sa propre clé : `ops:sent` reste celle de
+ * l'ouverture, que le bulletin affiche (`opened_at`, src/lib/bulletin.ts).
+ * Kv illisible : pas de rappel, on ne saurait plus le borner.
+ */
+const K_REMINDED = (key: string): string => `ops:reminded:${key}`;
+
+function reminderDue(key: string): boolean {
+  if (!isReminded(key)) return false;
+  try {
+    const last = Math.max(Number(kvGet(K_SENT(key)) ?? 0), Number(kvGet(K_REMINDED(key)) ?? 0));
+    return Date.now() - last >= REMINDER_MS;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Le rappel : sa date est écrite AVANT l'envoi. Si elle ne s'écrit pas (volume
+ * plein), rien ne part, sans quoi il repartirait à chaque passage. Un envoi
+ * refusé la remet, pour réessayer au passage suivant.
+ */
+async function remind(key: string, text: string): Promise<void> {
+  let previous: string;
+  try {
+    previous = kvGet(K_REMINDED(key)) ?? '0';
+    kvSet(K_REMINDED(key), String(Date.now()));
+  } catch {
+    return;
+  }
+  if (await notifyOps(text)) return;
+  try {
+    kvSet(K_REMINDED(key), previous);
+  } catch {
+    /* le prochain rappel attendra une période : mieux que trop */
+  }
+}
 
 const K_STATE = (key: string): string => `ops:state:${key}`;
 const K_SENT = (key: string): string => `ops:sent:${key}`;
@@ -181,9 +231,16 @@ export async function opsFail(key: string, detail: string, threshold = 1): Promi
   try {
     const s = readState(key);
     s.fails += 1;
-    // Pas encore au seuil, ou alerte déjà ouverte et reçue : on compte, on se tait.
-    if (s.fails < threshold || s.firing) {
+    // Pas encore au seuil, ou alerte déjà ouverte et reçue : on compte, on se
+    // tait, sauf rappel dû.
+    if (s.firing ? !reminderDue(key) : s.fails < threshold) {
       writeState(key, s);
+      return;
+    }
+    const body = `${detail}\n(${s.fails} échec(s) consécutif(s))`;
+    if (s.firing) {
+      writeState(key, s);
+      await remind(key, `🔁 IBANforge — rappel, toujours ouvert : ${key}\n${body}`);
       return;
     }
     // Fenêtre de silence encore ouverte : on ne marque PAS l'alerte comme
@@ -192,9 +249,7 @@ export async function opsFail(key: string, detail: string, threshold = 1): Promi
       writeState(key, s);
       return;
     }
-    const ok = await notifyOps(
-      `🔴 IBANforge — ${key}\n${detail}\n(${s.fails} échec(s) consécutif(s))`,
-    );
+    const ok = await notifyOps(`🔴 IBANforge — ${key}\n${body}`);
     if (ok) {
       markSent(key);
       writeState(key, { fails: s.fails, firing: true });
@@ -268,7 +323,6 @@ export const HEARTBEATS: ReadonlyArray<{ name: string; maxAgeMs: number; label: 
     maxAgeMs: 9 * 24 * 3600_000,
     label: 'veille hebdo (+ canari découvrabilité)',
   },
-  { name: 'weekly-reco-baseline', maxAgeMs: 9 * 24 * 3600_000, label: 'baseline reco-IA' },
   { name: 'refresh-compliance', maxAgeMs: 9 * 24 * 3600_000, label: 'refresh compliance' },
   // Mensuel : 35 j couvre un mois long + un runner en retard.
   { name: 'refresh-bic', maxAgeMs: 35 * 24 * 3600_000, label: 'refresh BIC + clearing CH' },
@@ -289,8 +343,21 @@ export const HEARTBEATS: ReadonlyArray<{ name: string; maxAgeMs: number; label: 
     maxAgeMs: 9 * 24 * 3600_000,
     label: 'clearing suisse (SIX BankMaster)',
   },
+  // Hebdomadaire : la Bundesbank change son fichier chaque trimestre, vers le 7.
+  {
+    name: 'refresh-de-register',
+    maxAgeMs: 9 * 24 * 3600_000,
+    label: 'registre allemand (Bundesbank)',
+  },
   { name: 'indexnow', maxAgeMs: 9 * 24 * 3600_000, label: 'envoi IndexNow du plan du site' },
 ];
+
+/**
+ * Crons désactivés exprès : leur battement reste accepté (un passage lancé à la
+ * main ne doit pas échouer), mais leur silence n'est plus surveillé, et l'alerte
+ * restée ouverte se referme. `weekly-reco-baseline` : désactivé le 11.11.2026.
+ */
+export const RETIRED_HEARTBEATS: readonly string[] = ['weekly-reco-baseline'];
 
 /**
  * Radars in-process : on lit la clé kv_state QU'ILS ÉCRIVENT DÉJÀ.
@@ -379,6 +446,9 @@ async function judge(
  * eux-mêmes — en fabriquer une ici serait mentir sur un run qui n'a pas eu lieu).
  */
 export async function checkHeartbeats(): Promise<void> {
+  for (const name of RETIRED_HEARTBEATS)
+    await opsOk(`heartbeat:${name}`, 'robot désactivé exprès : il n’est plus surveillé.');
+
   for (const h of HEARTBEATS) {
     try {
       const raw = kvGet(K_BEAT(h.name));

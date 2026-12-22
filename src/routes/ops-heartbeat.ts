@@ -18,7 +18,7 @@
  */
 import { Hono } from 'hono';
 import { timingSafeEqual } from 'node:crypto';
-import { heartbeat, HEARTBEATS } from '../lib/ops-alert.js';
+import { heartbeat, HEARTBEATS, RETIRED_HEARTBEATS } from '../lib/ops-alert.js';
 
 const opsHeartbeat = new Hono();
 
@@ -57,7 +57,8 @@ opsHeartbeat.post('/internal/heartbeat/:name', (c) => {
   // Liste blanche : un nom libre créerait des battements fantômes que
   // checkHeartbeats ne regarde jamais — un homme mort qu'on croit posé et qui
   // ne surveille rien est pire que pas d'homme mort.
-  if (!HEARTBEATS.some((h) => h.name === name)) return c.json({ error: 'unknown_heartbeat' }, 404);
+  if (!HEARTBEATS.some((h) => h.name === name) && !RETIRED_HEARTBEATS.includes(name))
+    return c.json({ error: 'unknown_heartbeat' }, 404);
   heartbeat(name);
   return c.json({ ok: true, name });
 });

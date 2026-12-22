@@ -1,0 +1,344 @@
+name: Re-read the German register (Bundesbank), weekly
+
+# La Bundesbank change sa Bankleitzahlendatei chaque trimestre (vers le 7 mars,
+# juin, septembre et décembre). Lue le 1er du mois seulement, un code neuf était
+# refusé avec autorité (`not_allocated`, `authoritative: true`) pendant trois
+# semaines (audit du 22.12.2026). Elle est donc relue chaque mercredi.
+#
+# Ce que ce run peut toucher : tout ce qui vient de ce fichier, et rien d'autre :
+# la table de_blz et les BIC allemands AJOUTÉS à bic_entries (data/bic.sqlite),
+# data/de-pruefziffer.json et frontend/data/registers/de-blz.json.
+# scripts/de-register-diff.ts refuse le commit si autre chose diffère. Retirer
+# ou corriger une ligne de bic_entries reste au passage mensuel
+# (refresh-bic.yml), qui reconstruit l'annuaire entier.
+#
+# Il ne lit pas GLEIF et, dans bic_entries, ne fait qu'ajouter des lignes (de_blz,
+# elle, est réécrite) : les planchers des textes servis (« 121k+ ») ne peuvent
+# pas l'arrêter.
+#
+# La Bundesbank est publique, hors de la famille sous conditions
+# (src/lib/restricted-family.ts) : les chargeurs tournent sans SEED_FAMILY.
+#
+# Trois jobs, comme refresh-ch-clearing.yml : refresh-de travaille avec un jeton
+# en lecture seule, publish seul peut écrire et ne lance aucun code de
+# dépendance, report envoie le battement après la poussée et les alertes.
+
+on:
+  schedule:
+    # Chaque mercredi à 04:27 UTC, un jour sans autre écrivain hebdomadaire de
+    # data/bic.sqlite (GitHub lance les crons avec des heures de retard). Un
+    # mercredi qui est le 1er, ce run ne relit rien (étape « Not on the 1st ») :
+    # le mensuel relit la Bundesbank ce jour-là.
+    - cron: '27 4 * * 3'
+  workflow_dispatch:
+
+# Chaque job déclare ses propres droits, plus bas.
+permissions:
+  contents: read
+
+# Le même groupe que les autres écrivains de data/bic.sqlite : un seul à la
+# fois. Le battement (9 jours, src/lib/ops-alert.ts) dit un run annulé en
+# attente.
+concurrency:
+  group: bic-sqlite-writer
+  cancel-in-progress: false
+
+# Ce que ce run peut commiter, et rien d'autre : le job de travail le remet, le
+# job d'écriture refuse tout autre chemin. La même liste que le `git add`.
+env:
+  COMMITTED_PATHS: 'data/bic.sqlite data/de-pruefziffer.json frontend/data/registers/de-blz.json'
+
+jobs:
+  # 1. Le travail, en lecture seule.
+  refresh-de:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.diff_de.outputs.changed }}
+      base_files: ${{ steps.base.outputs.files }}
+
+    steps:
+      # `ref: main` et non le commit qui a déclenché le run : un run qui a fait
+      # la queue derrière un autre écrivain part ainsi de la base que celui-ci
+      # vient de pousser, et son `git pull --rebase` n'a pas de binaire en
+      # conflit à fusionner.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      # Sans scripts d'installation, comme le Dockerfile de production :
+      # better-sqlite3 charge son binaire précompilé (prebuilds/), et tsx trouve
+      # celui d'esbuild dans son paquet de plateforme.
+      - run: npm ci --ignore-scripts
+
+      # L'état commité des fichiers que ce run peut toucher, tel que la relecture
+      # le juge. Le job d'écriture repart lui aussi de main, quelques minutes
+      # plus tard : il refuse de commiter si main a changé ces fichiers entre-temps,
+      # au lieu d'écraser ce changement sans le voir.
+      - name: Committed state of the files this run may touch
+        id: base
+        run: |
+          read -r -a paths <<< "$COMMITTED_PATHS"
+          echo "files=$(git ls-tree -r HEAD -- "${paths[@]}" | git hash-object --stdin)" >> "$GITHUB_OUTPUT"
+
+      # Le 1er du mois, refresh-bic.yml relit la Bundesbank avec tout le reste,
+      # et pousserait sur la même base : ce run ne relit rien et pointe seulement
+      # son battement. Un lancement à la main relit toujours.
+      - name: Not on the 1st (the monthly run re-reads the Bundesbank that day)
+        id: day
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = "schedule" ] && [ "$(date -u +%d)" = "01" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Le 1er du mois : refresh-bic.yml relit la Bundesbank aujourd'hui, rien à faire ici."
+          fi
+
+      # Les trois lectures du même fichier. Le registre et l'annuaire échouent
+      # (étape rouge, alerte) quand il ne se télécharge pas ou qu'il est court ;
+      # la table des méthodes sort alors en 0, et le garde plus bas le refuse.
+      - name: Read the German register (Bundesbank)
+        if: steps.day.outputs.skip != 'true'
+        run: npm run db:seed-blz
+
+      - name: Add the new German BIC (Bundesbank only)
+        if: steps.day.outputs.skip != 'true'
+        run: npm run bic:enrich -- bundesbank
+
+      - name: Export German check-digit methods (Bundesbank, field 9)
+        if: steps.day.outputs.skip != 'true'
+        run: npm run db:seed-de-pruefziffer
+
+      - name: German data only, and did it change?
+        if: steps.day.outputs.skip != 'true'
+        id: diff_de
+        run: npx tsx scripts/de-register-diff.ts
+
+      # Le même garde de qualité que le rafraîchissement mensuel : une table
+      # effondrée serait refusée ici, avant tout commit.
+      - name: Quality diff against the committed database
+        if: steps.diff_de.outputs.changed == 'true'
+        run: npx tsx scripts/refresh-diff.ts
+
+      - name: Run tests
+        if: steps.diff_de.outputs.changed == 'true'
+        run: npm run test
+
+      # Les pages /blz lisent un JSON exporté de cette base par l'API
+      # elle-même : réexporté dans le même commit, sans toucher aux fichiers des
+      # autres registres.
+      - name: Export the German register pages
+        if: steps.diff_de.outputs.changed == 'true'
+        run: npm run pages:export -- DE
+
+      # Remettre au job d'écriture les fichiers à commiter, sous leur chemin
+      # dans le dépôt.
+      - name: Hand the files over to the publish job
+        id: handoff
+        if: steps.diff_de.outputs.changed == 'true'
+        run: |
+          read -r -a paths <<< "$COMMITTED_PATHS"
+          for p in "${paths[@]}"; do
+            mkdir -p "$RUNNER_TEMP/robot-files/$(dirname "$p")"
+            cp -R "$p" "$RUNNER_TEMP/robot-files/$p"
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.handoff.outcome == 'success'
+        with:
+          name: robot-files
+          path: ${{ runner.temp }}/robot-files/
+          if-no-files-found: error
+          retention-days: 1
+          # Un « Re-run » du run remplace l'artefact de la tentative précédente.
+          overwrite: true
+
+  # 2. L'écriture, sans code de dépendance : ni npm, ni npx, ni node, ni tsx.
+  publish:
+    needs: refresh-de
+    if: needs.refresh-de.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      # main, comme le travail, pour la même raison.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      # La sortie du travail passe par l'environnement, jamais collée dans le
+      # script : elle n'y est qu'une valeur à comparer.
+      - name: Main has not changed these files since the re-read
+        env:
+          BASE_FILES: ${{ needs.refresh-de.outputs.base_files }}
+        run: |
+          set -euo pipefail
+          read -r -a paths <<< "$COMMITTED_PATHS"
+          now=$(git ls-tree -r HEAD -- "${paths[@]}" | git hash-object --stdin)
+          if [ "$now" != "$BASE_FILES" ]; then
+            echo "::error title=Main a changé::un commit a modifié ${paths[*]} sur main pendant la relecture ; rien n'est commité, la relecture suivante repartira de la nouvelle base."
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: robot-files
+          path: ${{ runner.temp }}/robot-files
+
+      # Exactement les chemins attendus : un chemin de plus, un chemin absent ou
+      # autre chose qu'un fichier ordinaire, et rien n'est commité. Mieux vaut
+      # une alerte qu'un commit partiel.
+      - name: Only the expected files, nothing else
+        env:
+          ARTEFACT: ${{ runner.temp }}/robot-files
+        run: |
+          set -euo pipefail
+          read -r -a paths <<< "$COMMITTED_PATHS"
+          inside() {
+            local f=$1 p
+            for p in "${paths[@]}"; do
+              [ "$f" = "$p" ] && return 0
+              case "$f" in "$p"/*) return 0 ;; esac
+            done
+            return 1
+          }
+          refuse() {
+            echo "::error title=Artefact refusé::$1 ; rien n'est commité."
+            exit 1
+          }
+          # Des fichiers ordinaires seulement : un lien pourrait viser .git/.
+          odd=$(find "$ARTEFACT" ! -type f ! -type d)
+          [ -z "$odd" ] || refuse "autre chose qu'un fichier ordinaire : $odd"
+          # Un chemin par ligne plus bas : un retour à la ligne dans un nom en ferait
+          # deux, chacun pouvant ressembler à un chemin attendu.
+          [ -z "$(find "$ARTEFACT" -name $'*\n*')" ] || refuse "un nom porte un retour à la ligne"
+          files=$(cd "$ARTEFACT" && find . -type f | sed 's|^\./||' | LC_ALL=C sort)
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            inside "$f" || refuse "chemin inattendu : $f"
+          done <<< "$files"
+          for p in "${paths[@]}"; do
+            # Le genre que le dépôt connaît : un dossier à la place d'un fichier
+            # suivi passerait sinon ce contrôle et casserait la copie à mi-chemin.
+            [ -f "$p" ] && [ -d "$ARTEFACT/$p" ] && refuse "un dossier à la place du fichier attendu : $p"
+            [ -d "$p" ] && [ -f "$ARTEFACT/$p" ] && refuse "un fichier à la place du dossier attendu : $p"
+            [ -f "$ARTEFACT/$p" ] && continue
+            [ -d "$ARTEFACT/$p" ] && [ -n "$(find "$ARTEFACT/$p" -type f)" ] && continue
+            refuse "chemin attendu absent : $p"
+          done
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            mkdir -p "$(dirname "$f")"
+            cp "$ARTEFACT/$f" "$f"
+          done <<< "$files"
+          # Le dépôt n'a bougé que sous ces chemins.
+          while IFS= read -r line; do
+            [ -n "$line" ] || continue
+            inside "${line:3}" || refuse "le dépôt a bougé ailleurs : ${line:3}"
+          done <<< "$(git status --porcelain --untracked-files=all)"
+          echo "Artefact conforme :"
+          printf '%s\n' "$files"
+
+      - name: Commit the German register
+        env:
+          PUSH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Le jeton n'existe que dans l'environnement de cette étape, le temps
+          # du pull et de la poussée : ni dans .git/config, ni dans une adresse.
+          basic=$(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 | tr -d '\n')
+          echo "::add-mask::$basic"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $basic"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/bic.sqlite data/de-pruefziffer.json frontend/data/registers/de-blz.json
+          git commit -m "chore(data): registre allemand de la Bundesbank, nouvelle édition (relecture hebdomadaire)"
+          git pull --rebase
+          git push
+
+  # 3. Après la poussée : le battement et l'alerte.
+  report:
+    needs: [refresh-de, publish]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      # Lire les jobs du run, pour que l'alerte nomme l'étape qui a cassé.
+      actions: read
+
+    steps:
+      # Homme mort : dire à l'API que ce cron est passé (src/lib/ops-alert.ts,
+      # HEARTBEATS). APRÈS le push, comme refresh-bic.yml depuis l'audit OPS-03
+      # du 01.09.2026 : un push rejeté ne doit pas laisser le battement pointé.
+      # Le push redémarre l'API sur Railway, d'où dix tentatives à 30 s (environ
+      # 5 minutes) ; une semaine sans changement ne pousse rien et pointe tout de
+      # suite. Bloquant : au-delà, l'API ne répond pas, et l'alerte le dit. Il ne
+      # part que si la relecture a réussi et que la poussée a réussi ou n'avait
+      # rien à faire.
+      #
+      # `--max-time 20` : une API qui accepte la connexion sans répondre coûte
+      # au plus 20 s par tentative, soit moins de 9 minutes pour les dix, sous
+      # le délai de ce job (15 minutes) : l'alerte plus bas part toujours.
+      - name: Heartbeat (après le push)
+        if: ${{ !cancelled() && needs.refresh-de.result == 'success' && (needs.publish.result == 'success' || needs.publish.result == 'skipped') }}
+        env:
+          HEARTBEAT_TOKEN: ${{ secrets.HEARTBEAT_TOKEN }}
+        run: |
+          if [ -z "$HEARTBEAT_TOKEN" ]; then
+            echo "::warning::HEARTBEAT_TOKEN absent, battement non envoyé"
+            exit 0
+          fi
+          for i in $(seq 1 10); do
+            curl -fsS --max-time 20 -X POST \
+              -H "x-heartbeat-token: $HEARTBEAT_TOKEN" \
+              "https://api.ibanforge.com/internal/heartbeat/refresh-de-register" && exit 0
+            echo "tentative $i/10 sans réponse, l'API redémarre peut-être après le push"
+            sleep 30
+          done
+          echo "::error::battement KO après 10 tentatives sur environ 5 minutes, l'API ne répond pas"
+          exit 1
+
+      # La même alerte que les trois autres écrivains, mêmes secrets. Elle lit
+      # les étapes en échec de tous les jobs du run, donc parle aussi pour les
+      # deux jobs ci-dessus.
+      - name: Tell Telegram if anything above failed
+        if: ${{ !cancelled() && (failure() || contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
+            echo "::warning::secrets Telegram absents, alerte non envoyée"
+            exit 0
+          fi
+          STEP=""
+          if RAW=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/jobs" \
+                     --jq '.jobs[].steps[] | select(.conclusion=="failure") | .name' 2>/dev/null); then
+            STEP=$(printf '%s' "$RAW" | head -3 | paste -sd, -)
+          fi
+          [ -z "$STEP" ] && STEP="(étape inconnue, voir le run)"
+          CONSEQ="le registre allemand (Bundesbank) n’a pas été relu cette semaine ; l’édition déjà chargée reste servie."
+          case "$STEP" in
+            "German data only"*) CONSEQ="la relecture a changé autre chose que les données allemandes, ou la table des méthodes n’a pas suivi le registre : rien n’a été commité." ;;
+            "Main has not changed"*) CONSEQ="un commit a modifié la base ou le registre allemand sur main pendant la relecture : rien n’a été commité, la relecture suivante repartira de la nouvelle base." ;;
+            "Only the expected files"*) CONSEQ="l’artefact de la relecture ne portait pas exactement les fichiers attendus : rien n’a été commité. Lire le journal du job publish." ;;
+            *Heartbeat*) CONSEQ="le registre allemand a bien été relu (et poussé s’il avait changé), mais l’API n’a pas répondu au battement en 5 minutes : vérifier que le service est debout." ;;
+          esac
+          MSG=$(printf '%s\nÉtape : %s\nConséquence : %s\n%s' \
+                  "🔴 IBANforge : le workflow « ${GITHUB_WORKFLOW} » a ÉCHOUÉ" "$STEP" "$CONSEQ" "$RUN_URL")
+          curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d chat_id="${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${MSG}" >/dev/null

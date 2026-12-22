@@ -186,6 +186,12 @@ La bascule vers une édition annoncée se fait à la requête, à minuit heure d
 (`activeTable()`, `src/lib/national-registers.ts`). Un prochain registre à publication non
 mensuelle suit le même modèle.
 
+Depuis le 22.12.2026, il y a **cinq écrivains** : le registre allemand (Bankleitzahlendatei de la
+Bundesbank, édition trimestrielle vers le 7 mars, juin, septembre et décembre) est relu chaque
+mercredi par `.github/workflows/refresh-de-register.yml`, dans le même groupe : registre BLZ, BIC
+allemands ajoutés, méthodes de clé et export des pages /blz. `scripts/de-register-diff.ts` refuse
+tout autre changement ; retirer ou corriger une ligne de l'annuaire BIC reste au mensuel.
+
 Depuis le 25.09.2026 (PR 260), l'Italie (Banca d'Italia) est le premier registre **partiel**
 qui connaît aussi les codes radiés : rangée dans `NON_EXHAUSTIVE_REGISTERS`, jamais dans
 `NATIONAL_REGISTERS`, elle ne produit aucun refus. Un code radié répond `verified` avec

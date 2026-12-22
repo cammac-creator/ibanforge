@@ -101,7 +101,8 @@ that constant disagree, the constant is right.
   thirty minutes of jitter (one hour after a failure, never at start-up); a file whose
   hash is already served, in place or accepted is never downloaded again; otherwise the
   download is capped, its hash checked, `inspectOverlay` must accept every member and none
-  served today may be missing (`members_lost`), a
+  served today may be missing (`members_lost`, or `release_older` when the refused file is
+  also older than the served one: the refusal is the same), a
   neighbour is written then renamed onto the file named by `RESTRICTED_*_OVERLAY_PATH`, and
   that database is reloaded at once. Any failure keeps what is served. Both variables
   unset: no network call, no alert, `GET /health` → `restricted_overlays.pull` is `off`;
@@ -109,7 +110,8 @@ that constant disagree, the constant is right.
   each database the release and generation date of the served file, never the repository
   name nor the token. Alerts, closed on their own: `overlay:pull` (no successful pull for
   24 h), `overlay:pull:stale` (latest release older than 9 days, or a file older than 9 days
-  for compliance, 35 for BIC, or missing). To withdraw: remove both pull variables first,
+  for compliance, 35 for BIC, or missing). Still open, both are repeated once every 7 days at
+  most. To withdraw: remove both pull variables first,
   then withdraw the overlay as above.
 
 ## Partial registers served from a private file of their own

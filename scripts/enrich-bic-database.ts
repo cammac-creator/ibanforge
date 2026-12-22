@@ -15,6 +15,10 @@
  * ne télécharge rien de la famille.
  *
  * Run with: npm run bic:enrich
+ *
+ * `npm run bic:enrich -- bundesbank` ne relit que la source allemande : la
+ * relecture hebdomadaire (.github/workflows/refresh-de-register.yml) ajoute les
+ * BIC neufs de la Bundesbank sans toucher aux lignes des autres sources.
  */
 
 import Database from 'better-sqlite3';
@@ -547,6 +551,10 @@ async function main(): Promise<void> {
   // - SEED_FAMILY=restricted, la chaîne privée de la surcouche : ces trois
   //   sources seules.
   const family = seedFamilyFromEnv();
+  const only = process.argv[2] ?? null;
+  if (only !== null && (only !== 'bundesbank' || family !== 'public')) {
+    throw new Error(`Argument inattendu : ${only}. Seul « bundesbank » existe, sans SEED_FAMILY.`);
+  }
   if (family === 'restricted') {
     const expected = [...RESTRICTED_BIC_INSERT_ORDER].sort();
     const declared = [...restrictedBicSources()].sort();
@@ -562,7 +570,9 @@ async function main(): Promise<void> {
   }
 
   // Import sources
-  if (family === 'public') {
+  if (only === 'bundesbank') {
+    await importBundesbank(db);
+  } else if (family === 'public') {
     await importSwiftCodes(db);
     await importBundesbank(db);
     await importSixBankMaster(db);

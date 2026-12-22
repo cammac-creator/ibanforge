@@ -99,6 +99,105 @@ describe('opsFail — le message part au seuil, et une seule fois', () => {
   });
 });
 
+describe('le rappel hebdomadaire des données périmées', () => {
+  const DAY = 24 * 3600_000;
+  let bodies: string[] = [];
+  const ago = (key: string, ms: number) => kvSet(`ops:sent:${key}`, String(Date.now() - ms));
+  const forget = (key: string) =>
+    getStatsDB()
+      .prepare('DELETE FROM kv_state WHERE key IN (?, ?, ?)')
+      .run(`ops:state:${key}`, `ops:sent:${key}`, `ops:reminded:${key}`);
+  const REMINDED = ['overlay:pull', 'overlay:pull:stale', 'compliance:age', 'heartbeat:indexnow'];
+
+  beforeEach(() => {
+    bodies = [];
+    REMINDED.forEach(forget);
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+      bodies.push((JSON.parse(String(init.body)) as { text: string }).text);
+      return { ok: true, status: 200 } as Response;
+    });
+  });
+  afterEach(() => REMINDED.forEach(forget));
+
+  it.each(REMINDED)('%s ouverte se rappelle après 7 jours, pas avant', async (key) => {
+    await opsFail(key, 'détail');
+    ago(key, 6 * DAY);
+    await opsFail(key, 'détail');
+    expect(bodies).toHaveLength(1);
+    ago(key, 7 * DAY + 1000);
+    await opsFail(key, 'détail');
+    await opsFail(key, 'détail');
+    expect(bodies).toHaveLength(2);
+    expect(bodies[1]).toContain('rappel, toujours ouvert');
+  });
+
+  it('n’écrit pas de seconde ouverture dans l’historique', async () => {
+    const opened = () =>
+      (
+        getStatsDB()
+          .prepare('SELECT COUNT(*) AS n FROM ops_alert_log WHERE alert_key = ?')
+          .get('overlay:pull') as { n: number }
+      ).n;
+    await opsFail('overlay:pull', 'détail');
+    const n = opened();
+    const openedMs = String(Date.now() - 8 * DAY);
+    kvSet('ops:sent:overlay:pull', openedMs);
+    await opsFail('overlay:pull', 'détail');
+    expect(bodies).toHaveLength(2);
+    expect(opened()).toBe(n);
+    expect(kvGet('ops:sent:overlay:pull'), 'la date d’ouverture a bougé').toBe(openedMs);
+  });
+
+  it('ne part pas quand sa date ne s’écrit pas (volume plein)', async () => {
+    await opsFail('compliance:age', 'détail');
+    ago('compliance:age', 8 * DAY);
+    getStatsDB().exec(`CREATE TRIGGER e5_full BEFORE INSERT ON kv_state
+      WHEN NEW.key LIKE 'ops:reminded:%' BEGIN SELECT RAISE(ABORT, 'disk full'); END`);
+    try {
+      await opsFail('compliance:age', 'détail');
+      await opsFail('compliance:age', 'détail');
+      expect(bodies).toHaveLength(1);
+    } finally {
+      getStatsDB().exec('DROP TRIGGER e5_full');
+    }
+  });
+
+  it('refusé par Telegram, il réessaie au passage suivant', async () => {
+    await opsFail('compliance:age', 'détail');
+    ago('compliance:age', 8 * DAY);
+    let up = false;
+    let tries = 0;
+    vi.stubGlobal('fetch', async () => {
+      tries += 1;
+      return { ok: up, status: up ? 200 : 500 } as Response;
+    });
+    await opsFail('compliance:age', 'détail');
+    up = true;
+    await opsFail('compliance:age', 'détail');
+    await opsFail('compliance:age', 'détail');
+    expect(tries).toBe(2);
+  });
+
+  it('les autres alertes ne se rappellent jamais', async () => {
+    await opsFail(KEY, 'détail');
+    ago(KEY, 30 * DAY);
+    await opsFail(KEY, 'détail');
+    expect(bodies).toHaveLength(1);
+  });
+});
+
+describe('un cron désactivé exprès', () => {
+  it('n’est plus surveillé, et son alerte restée ouverte se referme une fois', async () => {
+    const key = 'heartbeat:weekly-reco-baseline';
+    kvSet(`ops:state:${key}`, JSON.stringify({ fails: 3, firing: true }));
+    kvSet('ops:beat:weekly-reco-baseline', '1');
+    await checkHeartbeats();
+    expect(JSON.parse(kvGet(`ops:state:${key}`)!)).toEqual({ fails: 0, firing: false });
+    await checkHeartbeats();
+    expect(JSON.parse(kvGet(`ops:state:${key}`)!)).toEqual({ fails: 0, firing: false });
+  });
+});
+
 describe('opsOk — la guérison se dit, mais seulement si quelqu’un a vu la panne', () => {
   it('annonce la résolution après une alerte reçue', async () => {
     await opsFail(KEY, 'détail');

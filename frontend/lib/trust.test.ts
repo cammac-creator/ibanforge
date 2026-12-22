@@ -273,6 +273,7 @@ describe('the operator and the promises the page repeats', () => {
       'refresh-cz-register.yml',
       'refresh-it-register.yml',
       'refresh-ch-clearing.yml',
+      'refresh-de-register.yml',
     ]) {
       const w = wf(name);
       expect(w, name).toContain('npm run test');

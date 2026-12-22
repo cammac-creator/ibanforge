@@ -61,6 +61,7 @@ on:
     workflows:
       - "Refresh BIC and Swiss Clearing Databases"
       - "Re-read the Swiss clearing (SIX BankMaster), weekly"
+      - "Re-read the German register (Bundesbank), weekly"
       - "Refresh the Italian bank-code registers (Banca d'Italia)"
     types: [completed]
     branches: [main]
