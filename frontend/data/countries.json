@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-01",
+ "generated_at": "2026-12-22",
  "source": "ISO 13616 registry (lengths, layouts, examples) + the IBANforge validate route",
  "count": 89,
  "countries": {
@@ -382,7 +382,7 @@
      "bank_name": "Българска народна банка",
      "city": "Sofia",
      "source": "Bulgarian National Bank, BAE register",
-     "as_of": "2026-11",
+     "as_of": "2026-12",
      "basis": "national_register",
      "authoritative": true,
      "lei": "5299001WEKCK7E65TI48"
@@ -400,7 +400,7 @@
       "town": null,
       "country": "BG"
      },
-     "as_of": "2026-11"
+     "as_of": "2026-12"
     },
     "sepa": {
      "member": true,
@@ -2453,7 +2453,7 @@
       "town": null,
       "country": "IT"
      },
-     "as_of": "2026-11"
+     "as_of": "2026-12"
     },
     "sepa": {
      "member": true,
@@ -4754,7 +4754,7 @@
     "bic": {
      "code": "CENRSVSSXXX",
      "bic8": "CENRSVSS",
-     "bank_name": "Banco Central de Reserva de El Salvador",
+     "bank_name": "Banco Central De Reserva De El Salvador",
      "city": "San Salvador",
      "source": "IBANforge curated bank-code map",
      "as_of": "2026-12",
@@ -4776,7 +4776,7 @@
     },
     "issuer": {
      "type": "bank",
-     "name": "Banco Central de Reserva de El Salvador",
+     "name": "Banco Central De Reserva De El Salvador",
      "classification": "default"
     },
     "risk_indicators": {
