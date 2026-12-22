@@ -87,7 +87,7 @@
       "demo": {
         "calling": "calling…",
         "live": "{server} ms server · {rtt} ms round trip, measured on this call",
-        "captured": "under a millisecond server-side · response captured on {date}",
+        "captured": "response captured on {date}",
         "replay": "replay",
         "replayAria": "Replay the request",
         "inputAria": "IBAN sent",

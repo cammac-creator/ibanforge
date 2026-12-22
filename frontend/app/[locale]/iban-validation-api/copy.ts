@@ -98,7 +98,7 @@ export interface ApiPageCopy {
     startLabel: string;
     startLink: string;
     answerHeading: string;
-    /** `{date}` is the day the answer was captured, `{asOf}` the edition of the register it read. */
+    /** `{date}` is the day the answer was captured, `{asOf}` the month the register file was read (not a Bundesbank edition). */
     answerCaption: string;
     withKey: string;
   };

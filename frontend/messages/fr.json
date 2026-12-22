@@ -87,7 +87,7 @@
       "demo": {
         "calling": "appel en cours…",
         "live": "{server} ms serveur · {rtt} ms aller-retour, mesurés sur cet appel",
-        "captured": "moins d'une milliseconde côté serveur · réponse capturée le {date}",
+        "captured": "réponse capturée le {date}",
         "replay": "rejouer",
         "replayAria": "Rejouer la requête",
         "inputAria": "IBAN envoyé",

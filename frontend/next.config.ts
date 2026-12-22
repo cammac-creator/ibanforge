@@ -194,7 +194,8 @@ const nextConfig: NextConfig = {
   },
   /*
    * 2026-12-22: `/api/pricing`, `/.well-known/pricing` or `/foo.bar/pricing`
-   * answered 500. The middleware leaves `api` and dotted paths alone, so the
+   * answered 500. The middleware leaves alone whatever starts with `api`, `_next` or
+   * `_vercel`, and dotted paths, so the
    * first segment reached the pages as a locale, and a page runs beside its
    * layout: it threw on that "locale" before the layout's refusal landed.
    * Refused here for every page at once. `afterFiles`: public files and the
@@ -204,7 +205,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [],
-      afterFiles: [{ source: "/:first(api|[^/]*\\.[^/]*)/:rest+", destination: "/en/not-a-page" }],
+      afterFiles: [{ source: "/:first(api[^/]*|_vercel[^/]*|_next[^/]+|[^/]*\\.[^/]*)/:rest+", destination: "/en/not-a-page" }],
       fallback: [],
     };
   },

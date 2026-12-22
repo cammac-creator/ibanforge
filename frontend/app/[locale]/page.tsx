@@ -254,7 +254,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   }
 
   /* The three big figures: each read from the code or the messages. */
-  const figures: { value: string; unit?: string; label: string; codes: string | null }[] = [
+  const figures: { value: string; label: string; codes: string | null }[] = [
     { value: countries, label: t("coverage.figCountries"), codes: null },
     { value: String(registerCodes.split(",").length), label: t("coverage.figRegisters"), codes: registerCodes },
     { value: String(keyCodes.split(",").length), label: t("coverage.figKeys"), codes: keyCodes },
@@ -442,7 +442,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                   <dt className="rv-chiffre__val">
                     <span className="rv-chiffre__vi">
                       {figure.value}
-                      {figure.unit && <span className="rv-chiffre__unite">{figure.unit}</span>}
                     </span>
                   </dt>
                   <dd>

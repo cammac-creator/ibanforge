@@ -87,7 +87,7 @@
       "demo": {
         "calling": "Aufruf läuft…",
         "live": "{server} ms Server · {rtt} ms Umlauf, auf diesem Aufruf gemessen",
-        "captured": "unter einer Millisekunde serverseitig · Antwort aufgezeichnet am {date}",
+        "captured": "Antwort aufgezeichnet am {date}",
         "replay": "erneut",
         "replayAria": "Anfrage erneut abspielen",
         "inputAria": "Gesendete IBAN",

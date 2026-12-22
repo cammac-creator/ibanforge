@@ -26,11 +26,15 @@ describe('a first segment that is not a locale', () => {
     '/.well-known/pricing',
     '/foo.bar/pricing',
     '/sitemap.xml/pricing',
+    '/apis/pricing',
+    '/api-docs/pricing',
+    '/_vercel/pricing',
+    '/_nextfoo/pricing',
   ])('%s is sent to the 404 page', async (path) => {
     expect(await refused(path)).toBe(true);
   });
 
-  it.each(['/pricing', '/en/pricing', '/fr/blz/37040044', '/sitemap.xml', '/llms.txt', '/brand/a.1.webp'])(
+  it.each(['/pricing', '/en/pricing', '/fr/blz/37040044', '/sitemap.xml', '/llms.txt', '/brand/a.1.webp', '/_next/static/a.js', '/fr/og'])(
     '%s is left alone',
     async (path) => {
       expect(await refused(path)).toBe(false);

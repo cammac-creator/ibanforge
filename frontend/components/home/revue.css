@@ -2000,16 +2000,6 @@
   display: inline-block;
 }
 
-.rv-chiffre__unite {
-  margin-left: 0.16em;
-  font-family: var(--rv-sans);
-  font-size: 0.26em;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--rv-t3);
-}
-
 .rv-chiffre dd {
   margin: 0;
 }
