@@ -99,6 +99,58 @@ describe('opsFail — le message part au seuil, et une seule fois', () => {
   });
 });
 
+describe('le rappel hebdomadaire des données périmées', () => {
+  const DAY = 24 * 3600_000;
+  let bodies: string[] = [];
+  const ago = (key: string, ms: number) => kvSet(`ops:sent:${key}`, String(Date.now() - ms));
+  const forget = (key: string) =>
+    getStatsDB()
+      .prepare('DELETE FROM kv_state WHERE key IN (?, ?)')
+      .run(`ops:state:${key}`, `ops:sent:${key}`);
+  const REMINDED = ['overlay:pull', 'overlay:pull:stale', 'compliance:age', 'heartbeat:indexnow'];
+
+  beforeEach(() => {
+    bodies = [];
+    REMINDED.forEach(forget);
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+      bodies.push((JSON.parse(String(init.body)) as { text: string }).text);
+      return { ok: true, status: 200 } as Response;
+    });
+  });
+  afterEach(() => REMINDED.forEach(forget));
+
+  it.each(REMINDED)('%s ouverte se rappelle après 7 jours, pas avant', async (key) => {
+    await opsFail(key, 'détail');
+    ago(key, 6 * DAY);
+    await opsFail(key, 'détail');
+    expect(bodies).toHaveLength(1);
+    ago(key, 7 * DAY + 1000);
+    await opsFail(key, 'détail');
+    await opsFail(key, 'détail');
+    expect(bodies).toHaveLength(2);
+    expect(bodies[1]).toContain('rappel, toujours ouvert');
+  });
+
+  it('les autres alertes ne se rappellent jamais', async () => {
+    await opsFail(KEY, 'détail');
+    ago(KEY, 30 * DAY);
+    await opsFail(KEY, 'détail');
+    expect(bodies).toHaveLength(1);
+  });
+});
+
+describe('un cron désactivé exprès', () => {
+  it('n’est plus surveillé, et son alerte restée ouverte se referme une fois', async () => {
+    const key = 'heartbeat:weekly-reco-baseline';
+    kvSet(`ops:state:${key}`, JSON.stringify({ fails: 3, firing: true }));
+    kvSet('ops:beat:weekly-reco-baseline', '1');
+    await checkHeartbeats();
+    expect(JSON.parse(kvGet(`ops:state:${key}`)!)).toEqual({ fails: 0, firing: false });
+    await checkHeartbeats();
+    expect(JSON.parse(kvGet(`ops:state:${key}`)!)).toEqual({ fails: 0, firing: false });
+  });
+});
+
 describe('opsOk — la guérison se dit, mais seulement si quelqu’un a vu la panne', () => {
   it('annonce la résolution après une alerte reçue', async () => {
     await opsFail(KEY, 'détail');

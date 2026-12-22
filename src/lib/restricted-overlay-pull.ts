@@ -661,6 +661,24 @@ async function pullOne(
   }
 }
 
+/**
+ * `members_lost` sur un fichier PLUS ANCIEN que celui qui est servi a une autre
+ * cause (le dépôt privé présente une vieille release comme la dernière) : le
+ * refus reste le même, son code le dit (`release_older`).
+ */
+function nameOlderRelease(
+  result: KindResult,
+  kind: OverlayKind,
+  entry: ManifestFile,
+  delivered: readonly DeliveredFile[],
+): KindResult {
+  if (!result.error?.startsWith('members_lost:')) return result;
+  const sha = restrictedOverlayStatus().find((s) => s.kind === kind)?.sha256;
+  const served = delivered.find((d) => d.kind === kind && d.sha256 === sha);
+  if (!served || !(Date.parse(entry.generated_at) < Date.parse(served.generated_at))) return result;
+  return { ...result, error: result.error.replace('members_lost:', 'release_older:') };
+}
+
 // ---------------------------------------------------------------------------
 // Un tirage complet, et ce qu'il dit
 // ---------------------------------------------------------------------------
@@ -714,6 +732,13 @@ function nextDue(now: number, ok: boolean): string {
 
 /** Alertes du tirage : ouvertes sur une transition, refermées seules. */
 function evaluateAlerts(state: PullState, now: number): void {
+  const older = state.error?.includes('release_older:') ?? false;
+  const cause = older
+    ? 'La dernière release publiée est PLUS ANCIENNE que celle qui est servie : refusée. ' +
+      'Vérifier quelle release le dépôt privé marque comme dernière.'
+    : /_(unauthorized|forbidden|not_found)/.test(state.error ?? '')
+      ? 'Jeton expiré ou révoqué, ou dépôt privé inaccessible ?'
+      : 'La cause est dans le code entre parenthèses.';
   if (state.error === null) void opsOk(PULL_ALERT, 'tirage de la surcouche privée rétabli');
   else {
     const since = state.last_success_at ?? state.failing_since;
@@ -721,15 +746,16 @@ function evaluateAlerts(state: PullState, now: number): void {
       void opsFail(
         PULL_ALERT,
         `Surcouche privée : aucun tirage réussi depuis ${Math.floor((now - Date.parse(since)) / HOUR)} h ` +
-          `(${state.error}). Jeton expiré ou révoqué, ou dépôt privé inaccessible ? ` +
+          `(${state.error}). ${cause} ` +
           'L’API garde la surcouche qu’elle sert.',
       );
   }
   if (state.stale.length > 0)
     void opsFail(
       PULL_STALE_ALERT,
-      `Surcouche privée trop ancienne (${state.stale.join(', ')}) : un workflow du dépôt privé ` +
-        'ne publie plus. L’API garde la surcouche qu’elle sert.',
+      `Surcouche privée trop ancienne (${state.stale.join(', ')}) : ` +
+        (older ? `${cause} ` : 'un workflow du dépôt privé ne publie plus. ') +
+        'L’API garde la surcouche qu’elle sert.',
     );
   else if (state.release) void opsOk(PULL_STALE_ALERT, 'surcouche privée de nouveau fraîche');
 }
@@ -798,7 +824,12 @@ export async function runOverlayPull(options: PullOptions = {}): Promise<PullAtt
         kinds[kind] = 'absent_from_release';
         continue;
       }
-      const result = await pullOne(api, kind, target, entry, release, rejected);
+      const result = nameOlderRelease(
+        await pullOne(api, kind, target, entry, release, rejected),
+        kind,
+        entry,
+        state.delivered,
+      );
       kinds[kind] = result.outcome;
       if (result.error) errors.push(sanitize(result.error));
       if (result.rejectFile && result.error)

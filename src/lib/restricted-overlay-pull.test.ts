@@ -822,6 +822,39 @@ describe('tirage de la surcouche : contre un faux GitHub', () => {
     expect(served('bic').members.filter((m) => m.state === 'absent')).toEqual([]);
   }, 30_000);
 
+  it('release plus ancienne que celle servie : refusée, avec son propre code et sa cause', async () => {
+    publish('surcouche-essai-avant', v1);
+    await run();
+    const before = sha256File(live.bic);
+    ops.opsFail.mockClear();
+    const old = '2026-01-01T00:00:00.000Z';
+    publish(
+      'surcouche-essai-ancienne',
+      { bic: withoutLateMembers(), compliance: v1.compliance },
+      {
+        tweak: (m) => {
+          m.files.bic!.generated_at = old;
+        },
+      },
+    );
+    // Deux jours après le dernier succès : l'alerte part, et dit la vraie cause.
+    const later = () => Date.now() + 2 * 86_400_000;
+    for (const expected of ['error', 'refused_before']) {
+      const attempt = await run(later);
+      expect(attempt.kinds.bic).toBe(expected);
+      expect(attempt.error).toBe(`release_older:bic:${LATE.join(',')}`);
+    }
+    expect(sha256File(live.bic)).toBe(before);
+    const details = ops.opsFail.mock.calls
+      .filter((c) => c[0] === pull.PULL_ALERT)
+      .map((c) => String(c[1]));
+    expect(details.length).toBeGreaterThan(0);
+    for (const detail of details) {
+      expect(detail).toContain('PLUS ANCIENNE');
+      expect(detail).not.toContain('Jeton');
+    }
+  });
+
   it('release trop vieille, ou fichier BIC absent : alerte, refermée par une release fraîche', async () => {
     publish('surcouche-essai-6', v1, {
       publishedAt: new Date(Date.now() - 10 * DAY).toISOString(),

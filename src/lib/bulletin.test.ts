@@ -470,7 +470,7 @@ describe('les signes de vie et les alertes, lus dans les clés d’ops-alert', (
   it('montre les alertes ouvertes par opsFail(), et celles en échec sans message parti', async () => {
     await opsFail('x402:facilitator', 'panne inventée');
     vi.setSystemTime(NOW + 5 * 60_000);
-    await opsFail('heartbeat:weekly-reco-baseline', 'battement inventé');
+    await opsFail('heartbeat:weekly-veille', 'battement inventé');
     await opsFail('trial:sweep', 'lenteur inventée', 3);
     await opsFail('db:stats', 'refermée ensuite');
     await opsOk('db:stats');
@@ -482,8 +482,8 @@ describe('les signes de vie et les alertes, lus dans les clés d’ops-alert', (
     if (b.moved.alerts.state !== 'read') throw new Error('alerts unread');
     expect(b.moved.alerts.open).toEqual([
       {
-        name: 'heartbeat:weekly-reco-baseline',
-        label: 'baseline reco-IA',
+        name: 'heartbeat:weekly-veille',
+        label: 'veille hebdo (+ canari découvrabilité)',
         cases: 1,
         fails: 1,
         opened_at: '2026-10-07 10:05:00',
@@ -510,8 +510,8 @@ describe('les signes de vie et les alertes, lus dans les clés d’ops-alert', (
     ]);
     expect(b.moved.alerts.stale).toEqual([]);
     if (b.moved.heartbeats.state !== 'read') throw new Error('heartbeats unread');
-    const reco = b.moved.heartbeats.items.find((i) => i.name === 'weekly-reco-baseline');
-    expect(reco?.alert_open).toBe(true);
+    const veille = b.moved.heartbeats.items.find((i) => i.name === 'weekly-veille');
+    expect(veille?.alert_open).toBe(true);
   });
 
   it('range à part une alerte que rien n’a réécrite depuis plus de 7 jours', async () => {

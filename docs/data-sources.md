@@ -8,6 +8,15 @@ sources BIC, et en documentait trois sur les treize utilisées aujourd'hui.
 > qui a été établi et, quand rien ne l'a été, l'écrit. Une licence supposée est
 > pire qu'une licence inconnue : elle empêche d'aller vérifier.
 
+## 22/12/2026 : le registre allemand relu chaque semaine
+
+La Bundesbank change sa Bankleitzahlendatei chaque trimestre (vers le 7 mars, juin, septembre et
+décembre). Lue le 1er du mois seulement, un code neuf était refusé avec autorité pendant trois
+semaines. `.github/workflows/refresh-de-register.yml` la relit chaque mercredi : `npm run db:seed-blz`,
+`npm run bic:enrich -- bundesbank`, `npm run db:seed-de-pruefziffer`, puis
+`npm run pages:export -- DE`. `scripts/de-register-diff.ts` ne laisse commiter que ces données, et
+seulement quand leur contenu change. Même source et même attribution que le passage mensuel.
+
 ## 02/12/2026 : schwifty 2026.11, quatre registres renommés et des origines qui changent (surcouche privée)
 
 Les passages privés du 30/11 et du 02/12/2026 ont publié la surcouche avec `map_ba`, `map_kz`,

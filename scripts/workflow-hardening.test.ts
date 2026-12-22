@@ -850,12 +850,13 @@ describe('every workflow of the repository', () => {
     expect(PENDING.filter((p) => !all.includes(p))).toEqual([]);
   });
 
-  it('knows the five data robots and the two Monday reports', () => {
+  it('knows the six data robots and the two Monday reports', () => {
     expect(ROBOTS).toEqual([
       'refresh-bic.yml',
       'refresh-ch-clearing.yml',
       'refresh-compliance.yml',
       'refresh-cz-register.yml',
+      'refresh-de-register.yml',
       'refresh-it-register.yml',
     ]);
     expect(FILES.filter((f) => f.startsWith('weekly-'))).toEqual([
@@ -873,7 +874,7 @@ describe('every workflow of the repository', () => {
   });
 });
 
-describe('the five data robots', () => {
+describe('the six data robots', () => {
   it.each(ROBOTS)('%s works read-only, then writes without dependency code', (file) => {
     expect(robotProblems(file, read(file))).toEqual([]);
   });
