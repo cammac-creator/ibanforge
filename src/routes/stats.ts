@@ -16,6 +16,7 @@ import {
   getMcpToolStats,
   getMcpSourceFamilies,
 } from '../lib/stats.js';
+import { historyLookback, prepareRequestDays } from '../lib/request-days.js';
 import { getEvents } from '../lib/events.js';
 import { getAnswerSources, type AnswerSourcesReport } from '../lib/answer-sources.js';
 import { getEntryCount } from '../lib/bic-lookup.js';
@@ -164,7 +165,7 @@ function answerSourcesOrNull(): AnswerSourcesReport | null {
   }
 }
 
-stats.get('/stats', (c) => {
+stats.get('/stats', async (c) => {
   if (!checkAuth(c.req.header('Authorization'))) {
     return c.json({ error: 'unauthorized', message: 'Stats require authentication.' }, 403);
   }
@@ -172,6 +173,8 @@ stats.get('/stats', (c) => {
   try {
     const rejected = rejectAnyQuery(c.req.query());
     if (rejected) return c.json({ error: rejected.error, message: rejected.message }, 400);
+    // Les jours clos manquants, un par tour de boucle, avant la lecture.
+    await prepareRequestDays();
     const overview = getStats();
     const bicEntries = getEntryCount();
     return c.json({
@@ -231,7 +234,7 @@ stats.get('/stats/payment-attempts', (c) => {
   }
 });
 
-stats.get('/stats/history', (c) => {
+stats.get('/stats/history', async (c) => {
   if (!checkAuth(c.req.header('Authorization'))) {
     return c.json({ error: 'unauthorized', message: 'Stats require authentication.' }, 403);
   }
@@ -240,6 +243,7 @@ stats.get('/stats/history', (c) => {
     const window = readWindow(c.req.query(), 7);
     if (!window.ok) return c.json({ error: window.error, message: window.message }, 400);
     const days = window.days;
+    await prepareRequestDays(historyLookback(days));
     const history = getStatsHistory(days);
     return c.json(history);
   } catch (err) {

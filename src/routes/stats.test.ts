@@ -393,6 +393,8 @@ describe('getStatsHistory — served latency', () => {
 
   beforeEach(() => {
     getStatsDB().prepare('DELETE FROM request_log WHERE key_prefix = ?').run(PFX);
+    // Ces essais antidatent des lignes : les jours déjà rangés se recomptent.
+    getStatsDB().prepare('DELETE FROM request_log_days').run();
   });
 
   /**

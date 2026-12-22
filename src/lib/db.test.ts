@@ -169,6 +169,7 @@ function copyNameAt(iso: string): string {
  */
 const OUTSIDE_THE_BACKUP = [
   'request_log',
+  'request_log_days',
   'admin_calls',
   'operations',
   'audit_jobs',
