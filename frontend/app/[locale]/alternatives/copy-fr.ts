@@ -29,7 +29,7 @@ export const COPY_FR: AlternativesCopy = {
   ours: {
     heading: 'Ce qu’IBANforge fait autrement',
     items: [
-      'Le code banque est vérifié dans un registre national complet en Allemagne (Deutsche Bundesbank, édition de {deAsOf}), en Suisse et au Liechtenstein (SIX BankMaster, valable dès le {chAsOf}), ainsi qu’en Autriche, Belgique, Slovaquie, Tchéquie et Bulgarie. Si le registre est disponible, un code absent revient not_allocated avec authoritative: true. Une source indisponible reste un cas indéterminé.',
+      'Le code banque est vérifié dans un registre national complet en Allemagne (Deutsche Bundesbank, fichier lu en {deAsOf}), en Suisse et au Liechtenstein (SIX BankMaster, valable dès le {chAsOf}), ainsi qu’en Autriche, Belgique, Slovaquie, Tchéquie et Bulgarie. Si le registre est disponible, un code absent revient not_allocated avec authoritative: true. Une source indisponible reste un cas indéterminé.',
       'Lorsqu’un registre ou un BIC est résolu, la réponse indique la provenance et les dates disponibles. Lisez le statut, la source et authoritative : une carte composite ou une liste partielle ne permet pas de conclure qu’un code absent n’existe pas.',
       'Des contrôles nationaux complètent la clé IBAN selon le pays et la méthode disponible. Un contrôle non pris en charge n’est pas une validation du numéro de compte ; la réponse distingue ces états.',
       'Un transport MCP hébergé et le paquet ibanforge-mcp pour intégrer les outils. x402 permet de payer un appel en USDC sur Base si le client le configure ; les SDK n’achètent pas automatiquement de crédits.',

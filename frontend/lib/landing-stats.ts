@@ -35,14 +35,6 @@ const FALLBACK: LandingStats = {
 /** Countries with IBAN validation — backend src/lib/countries.ts IBAN_LENGTHS (89 entries). */
 export const SUPPORTED_COUNTRIES = 89
 
-/**
- * Median server processing time (ms), as reported by the API itself in
- * `processing_ms`. Source: live responses captured 2026-07-07 (playground
- * examples.ts): 0.30 / 0.31 / 0.32 / 0.41 ms — 0.4 is the conservative round.
- * Not exposed on the free /health endpoint, hence a dated constant.
- */
-export const P50_PROCESSING_MS = 0.4
-
 interface HealthPayload {
   bic_database_entries?: unknown
   ch_clearing_entries?: unknown

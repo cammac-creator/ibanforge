@@ -192,6 +192,22 @@ const nextConfig: NextConfig = {
       { source: "/brand/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
     ];
   },
+  /*
+   * 2026-12-22: `/api/pricing`, `/.well-known/pricing` or `/foo.bar/pricing`
+   * answered 500. The middleware leaves `api` and dotted paths alone, so the
+   * first segment reached the pages as a locale, and a page runs beside its
+   * layout: it threw on that "locale" before the layout's refusal landed.
+   * Refused here for every page at once. `afterFiles`: public files and the
+   * real routes under /api are served first. The destination matches no page,
+   * so the localized catch-all answers 404.
+   */
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      afterFiles: [{ source: "/:first(api|[^/]*\\.[^/]*)/:rest+", destination: "/en/not-a-page" }],
+      fallback: [],
+    };
+  },
   async redirects() {
     return [
       // RFC 9727 puts the API catalogue at the organisation's domain; APIs.io

@@ -77,7 +77,7 @@
         "java": "Java-17+-SDK · Maven Central",
         "dotnet": ".NET-8-SDK · auf NuGet verfügbar",
         "mcp": "MCP-Server · Claude, Cursor, Cline",
-        "n8n": "n8n-Node 0.1.1 · selbst gehostet",
+        "n8n": "n8n-Node · selbst gehostet",
         "odoo": "Odoo-18-Modul · eigene Module erforderlich",
         "sheets": "Google-Sheets-Add-on · manuelle Installation",
         "postman": "Postman-Sammlung"
@@ -209,7 +209,7 @@
       "registerCodes": "DE, AT, BE, SK, CZ, BG, CH, LI",
       "figKeys": "Länder, deren nationaler Prüfschlüssel geprüft wird, dazu die britische Modulus-Prüfung",
       "keyCodes": "FR, MC, BE, IT, SM, ES, DE",
-      "figLatency": "mittlere Verarbeitung auf dem Server",
+      "latency": "Jede Prüfantwort gibt ihre eigene Verarbeitungszeit an (processing_ms).",
       "fact0Title": "Aus der Schweiz betrieben, API in der EU gehostet",
       "sources": "Quellen: die nationalen Register, SIX BankMaster, GLEIF, EBA STEP2, NBP und Bank of England (List of Banks, 2026-11), mindestens monatlich neu gelesen, dazu eine öffentliche Kopie des SWIFT-Verzeichnisses mit Stand Januar 2018, die noch etwa zwei Drittel des BIC-Verzeichnisses ausmacht.",
       "sourcesDated": "Zuletzt aktualisiert am {date}.",
@@ -2626,7 +2626,7 @@
     },
     "vop": {
       "title": "Und Verification of Payee",
-      "body": "Seit dem 9. Oktober 2025 müssen Zahlungsdienstleister im Euroraum die Empfängerdaten vor einer Überweisung prüfen. Version 1.1 des EPC-Regelwerks tritt am 20. September 2026 in Kraft; das ist ein technischer Meilenstein, keine neue Pflicht. IBANforge ist kein VoP-Dienst (das EPC-Schema ist regulierten Zahlungsdienstleistern vorbehalten): Eine Vorprüfung bei der Eingabe entfernt, was die VoP später ablehnen würde, und sepa.vop_participant sagt Ihnen, ob das aufgelöste Institut als bereit gelistet ist."
+      "body": "Seit dem 9. Oktober 2025 müssen Zahlungsdienstleister im Euroraum die Empfängerdaten vor einer Überweisung prüfen. Version 1.1 des EPC-Regelwerks trat am 20. September 2026 in Kraft; das war ein technischer Meilenstein, keine neue Pflicht. IBANforge ist kein VoP-Dienst (das EPC-Schema ist regulierten Zahlungsdienstleistern vorbehalten): Eine Vorprüfung bei der Eingabe entfernt, was die VoP später ablehnen würde, und sepa.vop_participant sagt Ihnen, ob das aufgelöste Institut als bereit gelistet ist."
     },
     "flow": {
       "heading": "Wo es in Ihrem Produkt sitzt",
@@ -2661,7 +2661,7 @@
         },
         {
           "title": "Ein Vertrauenspaket für Ihren Einkauf",
-          "body": "Unterzeichenbarer DPA, veröffentlichte AGB und Datenschutzerklärung, Live-Statusseite, versioniertes Changelog. Die Validierung speichert keine IBAN: Sie läuft im Arbeitsspeicher, protokolliert werden nur Land und Bankpräfix. Die Dateiprüfung ist eine eigene Leistung: Sie bewahrt ihren Bericht — der die hochgeladenen Spalten übernimmt — 2 Stunden ohne Zahlung und 24 Stunden nach der Zahlung auf und löscht ihn dann (siehe die Seite Prüfung). Und wenn ein Kunde geht, löscht sich seine Telemetrie selbst: standardmässig 30 Tage nach Ende der Kundenbeziehung, vertraglich (DPA Klausel 4.7).",
+          "body": "Unterzeichenbarer DPA, veröffentlichte AGB und Datenschutzerklärung, Live-Statusseite, versioniertes Changelog. Die Validierung speichert keine IBAN: Sie läuft im Arbeitsspeicher. Von einer ungültigen IBAN werden höchstens die ersten 4 Zeichen (Ländercode und Prüfziffern, nie der Bank- oder Kontoteil) mit den Anfragemetadaten aufbewahrt, längstens 12 Monate. Getrennt davon werden Bankcodes und BICs gezählt, die wir nicht zuordnen konnten, ohne IBAN, Schlüssel oder IP-Adresse. Die Dateiprüfung ist eine eigene Leistung: Sie bewahrt ihren Bericht — der die hochgeladenen Spalten übernimmt — 2 Stunden ohne Zahlung und 24 Stunden nach der Zahlung auf und löscht ihn dann (siehe die Seite Prüfung). Und wenn ein Kunde geht, löscht sich seine Telemetrie selbst: standardmässig 30 Tage nach Ende der Kundenbeziehung, vertraglich (DPA Klausel 4.7).",
           "link": "Rechtliches und DPA"
         }
       ]
@@ -3773,7 +3773,7 @@
       },
       "structure": "Eine deutsche IBAN besteht aus DE, zwei Prüfziffern, der achtstelligen Bankleitzahl und der zehnstelligen Kontonummer. Für die BLZ kann das Register bürgen; die Kontonummer kennt nur die Bank.",
       "indexTitle": "Deutsche Bankleitzahlen",
-      "indexIntro": "Jede BLZ des Registers der Deutschen Bundesbank mit dem Institut, das sie bezeichnet, dem zugeordneten BIC, ihrem Status und der exakten Antwort der IBANforge-API. Monatlich mit dem Register aktualisiert.",
+      "indexIntro": "Jede BLZ des Registers der Deutschen Bundesbank mit dem Institut, das sie bezeichnet, dem zugeordneten BIC, ihrem Status und der exakten Antwort der IBANforge-API. Wir lesen die Datei der Bundesbank jeden Monat neu.",
       "integrateLink": "Bankleitzahlen in Ihrer Software prüfen",
       "germanApiLink": "Welche API für deutsche IBANs? Die Antwort mit Vergleich",
       "countryLink": "Das Format der deutschen IBAN, mit dem offiziellen Beispiel"

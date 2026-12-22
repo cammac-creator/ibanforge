@@ -44,8 +44,10 @@ export function generateStaticParams() {
  * Only those three values exist for [locale], and the `hasLocale` guard in the
  * layout body below turns any other first segment (`/icon-512.png`,
  * `/foo.txt`, paths the middleware leaves alone because of their dot) into a
- * 404 before a page runs: the home used to render with locale "icon-512.png",
- * hand it to Intl.NumberFormat and answer 500 (measured on 2026-09-05).
+ * 404. The guard does not run before the page, though: a page that uses the
+ * locale on its own needs the same check (the home has it: it used to hand
+ * "icon-512.png" to Intl.NumberFormat and answer 500, measured on
+ * 2026-09-05). Deeper paths are refused in next.config.ts (`rewrites`).
  *
  * Until 2026-09-06 that guard was `dynamicParams = false` here instead. It did
  * the job for the locale — and silently cascaded onto every dynamic segment

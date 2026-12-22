@@ -26,7 +26,7 @@ import {
 } from "@/components/home/revue-parts"
 import { BANK_FIT, counterFit } from "@/components/home/revue-cover-fit"
 import "@/components/home/revue.css"
-import { getLandingStats, P50_PROCESSING_MS, SUPPORTED_COUNTRIES } from "@/lib/landing-stats"
+import { getLandingStats, SUPPORTED_COUNTRIES } from "@/lib/landing-stats"
 import { AUDIT_TIERS, formatUsd } from "@/lib/audit-tiers"
 import { PRO_MONTHLY_UNITS } from "@/lib/pricing-estimate"
 import { alternatesFor, urlFor } from "@/lib/seo"
@@ -130,9 +130,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const countries = String(SUPPORTED_COUNTRIES)
   const registerCodes = t("coverage.registerCodes")
   const keyCodes = t("coverage.keyCodes")
-  // "0,4" in French and German, the site's one number format.
-  const latency = formatGrouped(P50_PROCESSING_MS, locale, 1)
-
   // The refresh date /health reports, never typed by hand (S4 of 2026-09-04).
   const refreshedOn = liveStats.bicDataLastUpdated
     ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
@@ -256,12 +253,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     bankEm: BANK_FIT.em,
   }
 
-  /* The four big figures: each read from the code or the messages. */
+  /* The three big figures: each read from the code or the messages. */
   const figures: { value: string; unit?: string; label: string; codes: string | null }[] = [
     { value: countries, label: t("coverage.figCountries"), codes: null },
     { value: String(registerCodes.split(",").length), label: t("coverage.figRegisters"), codes: registerCodes },
     { value: String(keyCodes.split(",").length), label: t("coverage.figKeys"), codes: keyCodes },
-    { value: latency, unit: "ms", label: t("coverage.figLatency"), codes: null },
   ]
 
   const integrationItems = INTEGRATIONS.map((item) => {
@@ -466,6 +462,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               ))}
             </dl>
             <div className="rv-colophon">
+              {/* No duration typed by hand: it would age. */}
+              <p className="rv-colophon__sources">{t("coverage.latency")}</p>
               <p className="rv-kicker">{t("coverage.fact0Title")}</p>
               <p className="rv-colophon__sources">
                 {t("coverage.sources")} {refreshedOn ? t("coverage.sourcesDated", { date: refreshedOn }) : null}{" "}

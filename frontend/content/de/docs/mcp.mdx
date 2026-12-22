@@ -153,7 +153,7 @@ Ergänzt das Validierungsergebnis um Bank- und Länderindikatoren. Lesen Sie Abf
 
 ### validate_payment_reference
 
-Auf dem gehosteten `/mcp` ohne Schlüssel verbraucht dieses Tool dennoch das kostenlose Kontingent.
+Auf dem gehosteten `/mcp` ohne Schlüssel wird dieses Tool nicht auf das kostenlose Kontingent angerechnet und antwortet auch dann weiter, wenn es aufgebraucht ist.
 
 Prüft eine RF/SCOR-, QRR-, OGM/VCS- oder viitenumero-Referenz. **Ohne IBAN ist dieser Aufruf auf beiden Transportwegen kostenlos.** Beispiel für den ersten Test:
 

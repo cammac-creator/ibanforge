@@ -29,7 +29,7 @@ export const COPY_DE: AlternativesCopy = {
   ours: {
     heading: 'Was IBANforge anders macht',
     items: [
-      'Der Bankcode wird in einem vollständigen nationalen Register geprüft: Deutschland (Deutsche Bundesbank, Stand {deAsOf}), Schweiz und Liechtenstein (SIX BankMaster, gültig ab {chAsOf}), Österreich, Belgien, Slowakei, Tschechien und Bulgarien. Bei verfügbarem Register kommt ein fehlender Code als not_allocated mit authoritative: true zurück. Eine nicht verfügbare Quelle bleibt unbestimmt.',
+      'Der Bankcode wird in einem vollständigen nationalen Register geprüft: Deutschland (Deutsche Bundesbank, Datei gelesen im {deAsOf}), Schweiz und Liechtenstein (SIX BankMaster, gültig ab {chAsOf}), Österreich, Belgien, Slowakei, Tschechien und Bulgarien. Bei verfügbarem Register kommt ein fehlender Code als not_allocated mit authoritative: true zurück. Eine nicht verfügbare Quelle bleibt unbestimmt.',
       'Bei einem ermittelten Registereintrag oder BIC nennt die Antwort die verfügbare Herkunft und den Datenstand. Status, Quelle und authoritative beachten: Ein fehlender Eintrag in einer zusammengesetzten Zuordnung oder Teilliste beweist nicht, dass ein Code nicht existiert.',
       'Nationale Prüfungen ergänzen die IBAN-Prüfsumme je nach Land und verfügbarer Methode. Eine nicht unterstützte Prüfung bestätigt die Kontonummer nicht; die Antwort unterscheidet diese Zustände.',
       'Ein gehosteter MCP-Transport und das Paket ibanforge-mcp für Integrationen. x402 ermöglicht eine Zahlung pro Aufruf in USDC auf Base, wenn der Client es konfiguriert; die SDKs kaufen keine Credits automatisch.',

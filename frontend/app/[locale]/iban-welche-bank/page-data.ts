@@ -64,7 +64,7 @@ export function registerEditions(): { de: string; ch: string } {
   const ch = chIidFile();
   const latest = (values: string[]) => values.reduce((a, b) => (b > a ? b : a), '');
   return {
-    // `as_of` is the month of the Bundesbank file every row was read from.
+    // `as_of` is the month we read the Bundesbank file, not one of its editions.
     de: latest(Object.values(de.entries).map((e) => e.register.as_of)),
     // `valid_on` is the day the SIX BankMaster edition takes effect.
     ch: latest(Object.values(ch.entries).map((e) => e.register.valid_on)),

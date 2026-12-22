@@ -6,7 +6,7 @@ order: 8
 
 # German BLZ check — a Bankleitzahl against the Bundesbank register
 
-Every German IBAN carries its **Bankleitzahl** in plain sight: the eight digits at positions 5–12, right after `DE` and the two check digits. Reading them is arithmetic. Knowing whether those eight digits belong to an institution — and to which one — needs a register, and Germany publishes an unusually good one: the **Deutsche Bundesbank Bankleitzahlendatei**, republished monthly, the same file German payment traffic routes by.
+Every German IBAN carries its **Bankleitzahl** in plain sight: the eight digits at positions 5–12, right after `DE` and the two check digits. Reading them is arithmetic. Knowing whether those eight digits belong to an institution — and to which one — needs a register, and Germany publishes an unusually good one: the **Deutsche Bundesbank Bankleitzahlendatei**, updated every quarter, the same file German payment traffic routes by.
 
 That is the whole difference between a format check and a BLZ check. The mod-97 checksum catches typos; it knows nothing about whether a bank code was ever allocated.
 
@@ -37,7 +37,7 @@ curl -X POST https://api.ibanforge.com/v1/iban/validate \
 }
 ```
 
-The BLZ `37040044` was extracted from the IBAN, checked against the Bundesbank's own file, and resolved to Commerzbank. `authoritative: true` says the answer came from the allocation authority itself — not from a BIC directory that happens to mention German banks. `as_of` says which monthly edition answered.
+The BLZ `37040044` was extracted from the IBAN, checked against the Bundesbank's own file, and resolved to Commerzbank. `authoritative: true` says the answer came from the allocation authority itself — not from a BIC directory that happens to mention German banks. `as_of` says in which month we last read the file.
 
 ## What the Bankleitzahlendatei publishes
 
@@ -72,7 +72,7 @@ Because the Bundesbank **is** the allocation authority for German bank codes, an
 
 - **We check the bank code, never the account or its holder.** A `verified` BLZ says the institution exists and names it; it says nothing about the ten digits that follow in the IBAN.
 - **Institution, not branch.** The BLZ identifies the institution. Branch-level detail is not derivable from a German IBAN, by us or anyone else.
-- **Monthly freshness.** The Bundesbank republishes monthly and we follow that cadence, so a code allocated mid-month appears in the next edition. Every answer stamps the edition it read in `as_of`.
+- **Freshness.** The Bundesbank updates its file every quarter and we re-read it every month, so a change appears after our next reading. Every answer gives the month of that reading in `as_of`.
 - **No street, by design.** See the table above: the register does not publish one.
 
 Related: [What "verified" means](/docs/iban-validate) · [Data sources & provenance](/docs/data-sources) · [IBAN to BIC](/docs/iban-to-bic) · [Austrian bank codes](/docs/at-bank-codes)

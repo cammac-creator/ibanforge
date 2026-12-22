@@ -15,7 +15,7 @@
  *   {needed}   how many characters the bank code needs
  *   {length}   the length of a complete IBAN of that country
  *   {country}  the two letters typed
- *   {asOf}     the edition of the register, in words
+ *   {asOf}     the edition of the register (for Germany, the month we read the file), in words
  *   {successor} the code the Bundesbank names as successor
  */
 
@@ -110,7 +110,7 @@ export interface WelcheBankCopy {
     germany: string;
   };
   sources: {
-    /** `{asOf}` is the edition of the Bundesbank file. */
+    /** `{asOf}` is the month the Bundesbank file was read, not a Bundesbank edition. */
     de: string;
     /** `{asOf}` is the day the SIX BankMaster edition is valid from. */
     ch: string;

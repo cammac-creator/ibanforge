@@ -1,10 +1,10 @@
 ---
 title: "Checking a German bank code (Bankleitzahl) by API: what the Bundesbank register answers, field by field"
-description: "Checking a Bankleitzahl is not a checksum. The Deutsche Bundesbank publishes every month which codes are allocated, who holds them and which are being retired. Three real API answers, field by field; the keyless trial covers up to 25 checks a week."
+description: "Checking a Bankleitzahl is not a checksum. The Deutsche Bundesbank publishes every quarter which codes are allocated, who holds them and which are being retired. Three real API answers, field by field; the keyless trial covers up to 25 checks a week."
 date: "2026-09-07"
 faq:
   - q: "What is a Bankleitzahl, and who allocates it?"
-    a: "The Bankleitzahl is the eight-digit code that occupies positions 5 to 12 of a German IBAN and names the institution holding the account. The Deutsche Bundesbank allocates it and publishes the complete allocation as the Bankleitzahlendatei, renewed monthly, the only national register in Europe that also announces the end of a code."
+    a: "The Bankleitzahl is the eight-digit code that occupies positions 5 to 12 of a German IBAN and names the institution holding the account. The Deutsche Bundesbank allocates it and publishes the complete allocation as the Bankleitzahlendatei, updated every quarter, the only national register in Europe that also announces the end of a code."
   - q: "Is the IBAN check digit not enough?"
     a: "No. The mod 97 check digit catches a typo but says nothing about whether the bank code exists: DE37 9999 9999 0123 4567 89 passes the check digit, and the Bundesbank never allocated bank code 99999999. Only the register answers the second question."
   - q: "What does a retired code mean?"
@@ -13,7 +13,7 @@ faq:
     a: "Nothing to start. No key at all: up to 25 IBAN validations a week per address, on POST /v1/iban/validate only, to try it out. A key that needs no e-mail: 200 requests a month once claimed; taken with no address at all, it starts at 25 a month, on every endpoint. And a single Bankleitzahl can be looked up on its own page under /blz with no call at all."
 ---
 
-Someone who searches for "Bankleitzahl prüfen" (check a German bank code) rarely wants to compute a check digit. The question underneath is different: does this code still exist, who holds it, and may I pay into this account? No algorithm answers that; a register does. In Germany it is the [Bankleitzahlendatei of the Deutsche Bundesbank](/blz), renewed every month, listing every code the Bundesbank has allocated, with the institution behind it, its BIC and, alone among Europe's national registers, the announcement of which codes are about to disappear. The September 2026 file holds 3,506 bank codes, 75 of them marked for deletion.
+Someone who searches for "Bankleitzahl prüfen" (check a German bank code) rarely wants to compute a check digit. The question underneath is different: does this code still exist, who holds it, and may I pay into this account? No algorithm answers that; a register does. In Germany it is the [Bankleitzahlendatei of the Deutsche Bundesbank](/blz), updated every quarter and re-read by us every month, listing every code the Bundesbank has allocated, with the institution behind it, its BIC and, alone among Europe's national registers, the announcement of which codes are about to disappear. The file we read in September 2026 holds 3,506 bank codes, 75 of them marked for deletion.
 
 This post shows what our API answers to that question, on three real bank codes and field by field. The answers below are reproduced as served; only the fields that play no part in the bank-code verdict are trimmed.
 
@@ -58,7 +58,7 @@ Bank code 37040044, in an IBAN with an invented account number:
 
 Field by field:
 
-`value` is the code the verdict is about, here identical to positions 5 to 12 of the IBAN. `status: verified` means the code resolved to an institution we can name. `match: register` says how: an exact hit in the register, not a similarity search. `register` names the source of the verdict. `authoritative: true` is the field a program should branch on: it means the source is the register of the allocating authority, not a map we assembled, and therefore that a miss means something too, more on that below. `institution` reproduces what the register publishes about the holder: name, postal code and town. The street is missing because the Bundesbank publishes none; a `null` here is the honest shape, not a gap on our side. `as_of` is the month of the file the code was checked against, not the date of our call: whoever stores the answer knows how old the verdict is.
+`value` is the code the verdict is about, here identical to positions 5 to 12 of the IBAN. `status: verified` means the code resolved to an institution we can name. `match: register` says how: an exact hit in the register, not a similarity search. `register` names the source of the verdict. `authoritative: true` is the field a program should branch on: it means the source is the register of the allocating authority, not a map we assembled, and therefore that a miss means something too, more on that below. `institution` reproduces what the register publishes about the holder: name, postal code and town. The street is missing because the Bundesbank publishes none; a `null` here is the honest shape, not a gap on our side. `as_of` is the month in which we read the file the code was checked against, not the date of our call: whoever stores the answer knows how old the verdict is.
 
 The BIC block underneath comes from the same file: `basis: national_register` says that the Bundesbank itself wrote this BIC beside this bank code. That is the pairing one may settle against, and it is a different claim from a BIC database guessing the most likely BIC for a code.
 

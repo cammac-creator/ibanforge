@@ -1,8 +1,10 @@
 ---
 title: "Agent-First Migration: One Site, Three Integration Paths, Zero Dead-Ends"
-description: "ibanforge.com is now served by a single Next.js codebase built for AI agents (70%) and developers (30%). New /agents page, OpenAPI reference, and a critical fix that lets agents auto-fall-back to x402 when their free quota runs out."
+description: "ibanforge.com is now served by a single Next.js codebase built for AI agents (70%) and developers (30%). New /agents page, OpenAPI reference, and a change that answers with x402 payment terms when a key’s free quota runs out."
 date: "2026-04-29"
 ---
+
+> **Announcement from April 2026.** The conditions it describes were those of that month and have changed. The current terms are on the [pricing page](/pricing) and in the [documentation](/docs/api-keys).
 
 Today's release rewires IBANforge around its actual primary user: **autonomous AI agents**. Three things shipped — a new website, a new agent guide, and a quietly important fix to the free-tier funnel.
 
@@ -34,11 +36,11 @@ Every paid endpoint advertises its price via `/.well-known/x402`, agents.json, m
 
 Until today, an agent that hit the 200/month quota with an API key got a hard `HTTP 429 quota_exceeded`. Dead-end. The agent would either wait until the 1st of the next month or contact support. For an agent-first product, that's a self-inflicted wound.
 
-**As of this release**, when an authenticated agent's quota is exhausted, the API falls through to the x402 middleware instead of returning 429. The 402 response advertises payment requirements; the agent signs a $0.005 USDC authorization and the request completes. Same wallet, same code path, no human handoff.
+**As of this release**, when an authenticated agent's quota is exhausted, the API falls through to the x402 middleware instead of returning 429. The 402 response advertises payment requirements; a client built to sign x402 payments can sign a $0.005 USDC authorization and retry. Any other client simply receives the refusal: nothing is paid automatically.
 
 Hint headers (`X-Quota-Exhausted`, `X-Quota-Used`, `X-Quota-Reset-Hint`) tell the agent what happened so it can log + budget. The free tier resets on the 1st of the next month and the API key is back to the no-charge path.
 
-This single change converts the free-tier-out cliff into a smooth ramp.
+For a client that can pay, the end of the free quota is no longer a dead end.
 
 ---
 
@@ -66,7 +68,7 @@ A few things that aren't visible but matter:
 Coming in the next releases:
 
 - **External listings** — submit IBANforge to PulseMCP, the Cline MCP marketplace, awesome-x402-servers, and agentic.market.
-- **Stripe plans** — for human teams that prefer monthly subscriptions over USDC. $19/10k, $99/100k, $499/1M with SLA. x402 stays for agents.
+- **Stripe plans** — for human teams that prefer monthly subscriptions over USDC. x402 stays for agents. Current prices are on the [pricing page](/pricing).
 - **Dashboard i18n** — finish translating internal dashboard strings.
 
-If you're integrating IBANforge into an agent right now, start at [`/agents`](https://ibanforge.com/en/agents). If you've already got a key and you're hitting the quota, just keep calling — your agent will pay-per-call seamlessly until the 1st of next month.
+If you're integrating IBANforge into an agent right now, start at [`/agents`](https://ibanforge.com/en/agents). If you've already got a key and you're hitting the quota, an ordinary client now receives a 402 with the payment terms and does not pay by itself. To go on, use a client that signs x402 payments, or pick a plan or a credit pack on the [pricing page](/pricing).
