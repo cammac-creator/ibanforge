@@ -64,13 +64,41 @@ function isReminded(key: string): boolean {
   );
 }
 
-/** Kv illisible : pas de rappel, on ne saurait plus le borner. */
+/**
+ * La date du dernier rappel a sa propre clé : `ops:sent` reste celle de
+ * l'ouverture, que le bulletin affiche (`opened_at`, src/lib/bulletin.ts).
+ * Kv illisible : pas de rappel, on ne saurait plus le borner.
+ */
+const K_REMINDED = (key: string): string => `ops:reminded:${key}`;
+
 function reminderDue(key: string): boolean {
   if (!isReminded(key)) return false;
   try {
-    return Date.now() - Number(kvGet(K_SENT(key)) ?? 0) >= REMINDER_MS;
+    const last = Math.max(Number(kvGet(K_SENT(key)) ?? 0), Number(kvGet(K_REMINDED(key)) ?? 0));
+    return Date.now() - last >= REMINDER_MS;
   } catch {
     return false;
+  }
+}
+
+/**
+ * Le rappel : sa date est écrite AVANT l'envoi. Si elle ne s'écrit pas (volume
+ * plein), rien ne part, sans quoi il repartirait à chaque passage. Un envoi
+ * refusé la remet, pour réessayer au passage suivant.
+ */
+async function remind(key: string, text: string): Promise<void> {
+  let previous: string;
+  try {
+    previous = kvGet(K_REMINDED(key)) ?? '0';
+    kvSet(K_REMINDED(key), String(Date.now()));
+  } catch {
+    return;
+  }
+  if (await notifyOps(text)) return;
+  try {
+    kvSet(K_REMINDED(key), previous);
+  } catch {
+    /* le prochain rappel attendra une période : mieux que trop */
   }
 }
 
@@ -209,22 +237,25 @@ export async function opsFail(key: string, detail: string, threshold = 1): Promi
       writeState(key, s);
       return;
     }
+    const body = `${detail}\n(${s.fails} échec(s) consécutif(s))`;
+    if (s.firing) {
+      writeState(key, s);
+      await remind(key, `🔁 IBANforge — rappel, toujours ouvert : ${key}\n${body}`);
+      return;
+    }
     // Fenêtre de silence encore ouverte : on ne marque PAS l'alerte comme
     // émise, pour que le prochain tick la repropose au lieu de la perdre.
     if (!stormGateOpen(key)) {
       writeState(key, s);
       return;
     }
-    const title = s.firing
-      ? `🔁 IBANforge — rappel, toujours ouvert : ${key}`
-      : `🔴 IBANforge — ${key}`;
-    const ok = await notifyOps(`${title}\n${detail}\n(${s.fails} échec(s) consécutif(s))`);
+    const ok = await notifyOps(`🔴 IBANforge — ${key}\n${body}`);
     if (ok) {
       markSent(key);
       writeState(key, { fails: s.fails, firing: true });
       // L'historique du bulletin (étape A2) : l'alerte n'est ouverte que parce que
       // son message est parti. Ne jette pas (voir ops-alert-log.ts).
-      if (!s.firing) logAlertOpened(key, s.fails);
+      logAlertOpened(key, s.fails);
     } else {
       // Telegram muet : l'alerte n'existe pour personne, donc elle reste à émettre.
       writeState(key, s);

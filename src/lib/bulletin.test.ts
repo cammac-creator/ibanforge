@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getStatsDB } from './db.js';
 import { normalizeEmail } from './email-norm.js';
-import { kvSet } from './forum-radar-server.js';
+import { kvGet, kvSet } from './forum-radar-server.js';
 import { heartbeat, opsFail, opsOk } from './ops-alert.js';
 import { resetMergedPullsCache } from './bulletin-github.js';
 import {
@@ -129,7 +129,9 @@ function setAlertUpdatedAt(stamp: string, alertKey?: string): void {
 
 /** Efface les états et les envois d'alerte des tests précédents du fichier. */
 function clearAlertStates(): void {
-  getStatsDB().exec(`DELETE FROM kv_state WHERE key LIKE 'ops:state:%' OR key LIKE 'ops:sent:%'`);
+  getStatsDB().exec(
+    `DELETE FROM kv_state WHERE key LIKE 'ops:state:%' OR key LIKE 'ops:sent:%' OR key LIKE 'ops:reminded:%'`,
+  );
 }
 
 beforeAll(() => {
@@ -465,6 +467,21 @@ describe('les signes de vie et les alertes, lus dans les clés d’ops-alert', (
     });
     expect(by.get('forum_radar_last_scan_at')).toMatchObject({ state: 'never' });
     expect(b.moved.heartbeats).toMatchObject({ late: 2 });
+  });
+
+  it('garde la date d’ouverture d’une alerte après son rappel', async () => {
+    clearAlertStates();
+    await opsFail('compliance:age', 'listes anciennes, inventé');
+    vi.setSystemTime(NOW + 8 * DAY);
+    await opsFail('compliance:age', 'listes anciennes, inventé');
+    expect(kvGet('ops:reminded:compliance:age')).toBe(String(NOW + 8 * DAY));
+    setAlertUpdatedAt('2026-10-15 10:00:00');
+    const b = await getBulletin({ now: NOW + 8 * DAY });
+    if (b.moved.alerts.state !== 'read') throw new Error('alerts unread');
+    expect(b.moved.alerts.open.map((a) => [a.name, a.opened_at])).toEqual([
+      ['compliance:age', '2026-10-07 10:00:00'],
+    ]);
+    clearAlertStates();
   });
 
   it('montre les alertes ouvertes par opsFail(), et celles en échec sans message parti', async () => {

@@ -3,9 +3,10 @@
  * les données de la Bundesbank et rien d'autre.
  */
 import Database from 'better-sqlite3';
-import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { compareGermanOnly, type GermanFiles } from './de-register-diff.js';
 
@@ -46,6 +47,36 @@ beforeEach(() => {
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 describe('compareGermanOnly', () => {
+  it('runs the real command: changed=… written for the workflow, a refusal exits non-zero', () => {
+    const output = join(dir, 'github-output');
+    writeFileSync(output, '');
+    // La commande juge la date du jour : la table « relue » la porte.
+    table(after.methods, new Date().toISOString().slice(0, 10), { '10000000': 'C1' });
+    const run = () =>
+      spawnSync('npx', ['tsx', 'scripts/de-register-diff.ts'], {
+        cwd: resolve(import.meta.dirname, '..'),
+        env: {
+          ...process.env,
+          DE_DIFF_BEFORE_DB: before.db,
+          DE_DIFF_BEFORE_METHODS: before.methods,
+          DE_DIFF_AFTER_DB: after.db,
+          DE_DIFF_AFTER_METHODS: after.methods,
+          GITHUB_OUTPUT: output,
+        },
+        encoding: 'utf-8',
+        timeout: 110_000,
+      });
+    const ok = run();
+    expect(ok.status, ok.error?.message ?? ok.stderr).toBe(0);
+    expect(readFileSync(output, 'utf8')).toBe('changed=true\n');
+
+    edit("INSERT INTO ch_clearing VALUES ('1', 'x')");
+    const refused = run();
+    expect(refused.status, refused.error?.message ?? refused.stdout).toBe(1);
+    expect(refused.stderr).toContain('REFUSED: ch_clearing');
+    expect(readFileSync(output, 'utf8')).toBe('changed=true\n');
+  }, 240_000);
+
   it('ne voit aucun changement quand seules les dates de lecture avancent', () => {
     edit("UPDATE de_blz SET updated_at = '2026-12-23'");
     expect(compare()).toMatchObject({ changed: false, refused: [] });

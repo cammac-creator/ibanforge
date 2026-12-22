@@ -6,7 +6,9 @@
  * Compare data/bic.sqlite et data/de-pruefziffer.json à l'état commité (HEAD).
  * Code 0 : `changed=true|false` écrit dans $GITHUB_OUTPUT. Code 1 : REFUSÉ, ne
  * rien commiter. Jumeau de scripts/ch-clearing-diff.ts, pour
- * .github/workflows/refresh-de-register.yml.
+ * .github/workflows/refresh-de-register.yml. DE_DIFF_BEFORE_DB,
+ * DE_DIFF_BEFORE_METHODS, DE_DIFF_AFTER_DB et DE_DIFF_AFTER_METHODS remplacent
+ * les fichiers comparés (essais), comme CH_DIFF_BEFORE chez le jumeau suisse.
  *
  * Ce qui peut changer : la table de_blz, des lignes AJOUTÉES à bic_entries avec
  * la source `bundesbank` (le passage mensuel seul en retire ou en corrige), et
@@ -170,14 +172,16 @@ function main(): number {
       );
       return out;
     };
+    const env = process.env;
     const diff = compareGermanOnly(
       {
-        db: committed('data/bic.sqlite', 'bic.sqlite'),
-        methods: committed('data/de-pruefziffer.json', 'methods.json'),
+        db: env.DE_DIFF_BEFORE_DB ?? committed('data/bic.sqlite', 'bic.sqlite'),
+        methods:
+          env.DE_DIFF_BEFORE_METHODS ?? committed('data/de-pruefziffer.json', 'methods.json'),
       },
       {
-        db: join(ROOT, 'data/bic.sqlite'),
-        methods: join(ROOT, 'data/de-pruefziffer.json'),
+        db: env.DE_DIFF_AFTER_DB ?? join(ROOT, 'data/bic.sqlite'),
+        methods: env.DE_DIFF_AFTER_METHODS ?? join(ROOT, 'data/de-pruefziffer.json'),
       },
     );
     for (const line of diff.summary) console.log(`  ${line}`);

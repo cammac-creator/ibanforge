@@ -340,4 +340,16 @@ describe('the writers of data/bic.sqlite and their calendar', () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(weekly).not.toContain('npm run db:seed\n');
   });
+
+  it('skips the German re-read on the 1st, and commits only what changed', () => {
+    const weekly = code('refresh-de-register.yml');
+    expect(weekly).toContain(
+      'if [ "${GITHUB_EVENT_NAME}" = "schedule" ] && [ "$(date -u +%d)" = "01" ]; then',
+    );
+    // Les trois lectures et le garde attendent que ce ne soit pas le 1er.
+    expect([...weekly.matchAll(/if: steps\.day\.outputs\.skip != 'true'/g)].length).toBe(4);
+    // Qualité, essais, export et remise des fichiers attendent `changed == 'true'`.
+    expect([...weekly.matchAll(/if: steps\.diff_de\.outputs\.changed == 'true'/g)].length).toBe(4);
+    expect(weekly).toContain("if: needs.refresh-de.outputs.changed == 'true'");
+  });
 });
