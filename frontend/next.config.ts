@@ -201,6 +201,8 @@ const nextConfig: NextConfig = {
    * Refused here for every page at once. `afterFiles`: public files and the
    * real routes under /api are served first. The destination matches no page,
    * so the localized catch-all answers 404.
+   * A future DYNAMIC route under app/api (`[id]`) would be matched after this
+   * rule and answer 404: lib/unknown-locale-404.test.ts fails if one appears.
    */
   async rewrites() {
     return {

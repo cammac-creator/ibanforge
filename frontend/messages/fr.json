@@ -209,7 +209,7 @@
       "registerCodes": "DE, AT, BE, SK, CZ, BG, CH, LI",
       "figKeys": "pays dont la clé nationale est contrôlée, plus le contrôle modulus britannique",
       "keyCodes": "FR, MC, BE, IT, SM, ES, DE",
-      "latency": "Chaque réponse de validation indique son propre temps de traitement (processing_ms).",
+      "latency": "Chaque réponse de la route REST de validation (POST /v1/iban/validate) indique son temps de traitement (processing_ms).",
       "fact0Title": "Exploité depuis la Suisse, API hébergée dans l’UE",
       "sources": "Sources : les registres nationaux, SIX BankMaster, GLEIF, EBA STEP2, NBP et Bank of England (List of Banks, 2026-11), relus au moins chaque mois, plus une copie publique de l’annuaire SWIFT figée en janvier 2018, qui fait encore environ deux tiers de l’annuaire BIC.",
       "sourcesDated": "Dernière mise à jour le {date}.",
@@ -2661,7 +2661,7 @@
         },
         {
           "title": "Un dossier de confiance à transmettre aux achats",
-          "body": "DPA signable, conditions et politique de confidentialité publiées, page de statut en direct, changelog versionné. La validation ne stocke aucun IBAN : elle tourne en mémoire. D'un IBAN invalide, au plus les 4 premiers caractères (code pays et clé de contrôle, jamais la partie banque ou compte) sont conservés avec les métadonnées de requête, 12 mois au plus. À part, les codes banque et les BIC que nous n'avons pas su résoudre sont comptés, sans IBAN, clé ni adresse IP. L'audit de fichier, lui, est une prestation à part : il conserve son rapport (qui reprend les colonnes déposées) 2 heures sans paiement, 24 heures après, puis l'efface (voir la page Audit). Et quand un client part, sa télémétrie s'efface d'elle-même : supprimée par défaut 30 jours après la fin de la relation client, contractuellement (clause 4.7 du DPA).",
+          "body": "DPA signable, conditions et politique de confidentialité publiées, page de statut en direct, changelog versionné. À la validation, l'IBAN est traité en mémoire et n'est pas conservé. Le pays est enregistré avec la demande. D'un IBAN invalide, au plus les 4 premiers caractères (code pays et chiffres de contrôle) sont conservés, 12 mois au plus. L'audit de fichier, lui, est une prestation à part : il conserve son rapport (qui reprend les colonnes déposées) 2 heures sans paiement, 24 heures après, puis l'efface (voir la page Audit). Et quand un client part, sa télémétrie s'efface d'elle-même : supprimée par défaut 30 jours après la fin de la relation client, contractuellement (clause 4.7 du DPA).",
           "link": "Juridique et DPA"
         }
       ]

@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { getPathMatch } from 'next/dist/shared/lib/router/utils/path-match';
 
@@ -40,4 +42,11 @@ describe('a first segment that is not a locale', () => {
       expect(await refused(path)).toBe(false);
     },
   );
+});
+
+/** A dynamic route is matched after `afterFiles`: the rule above would 404 it. */
+it('keeps app/api free of dynamic folders', () => {
+  const entries = readdirSync(join(__dirname, '..', 'app', 'api'), { recursive: true }) as string[];
+  expect(entries.length).toBeGreaterThan(0);
+  expect(entries.filter((entry) => entry.includes('['))).toEqual([]);
 });

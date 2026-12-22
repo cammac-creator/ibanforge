@@ -209,7 +209,7 @@
       "registerCodes": "DE, AT, BE, SK, CZ, BG, CH, LI",
       "figKeys": "Länder, deren nationaler Prüfschlüssel geprüft wird, dazu die britische Modulus-Prüfung",
       "keyCodes": "FR, MC, BE, IT, SM, ES, DE",
-      "latency": "Jede Prüfantwort gibt ihre eigene Verarbeitungszeit an (processing_ms).",
+      "latency": "Jede Antwort der REST-Prüfroute (POST /v1/iban/validate) gibt ihre Verarbeitungszeit an (processing_ms).",
       "fact0Title": "Aus der Schweiz betrieben, API in der EU gehostet",
       "sources": "Quellen: die nationalen Register, SIX BankMaster, GLEIF, EBA STEP2, NBP und Bank of England (List of Banks, 2026-11), mindestens monatlich neu gelesen, dazu eine öffentliche Kopie des SWIFT-Verzeichnisses mit Stand Januar 2018, die noch etwa zwei Drittel des BIC-Verzeichnisses ausmacht.",
       "sourcesDated": "Zuletzt aktualisiert am {date}.",
@@ -2661,7 +2661,7 @@
         },
         {
           "title": "Ein Vertrauenspaket für Ihren Einkauf",
-          "body": "Unterzeichenbarer DPA, veröffentlichte AGB und Datenschutzerklärung, Live-Statusseite, versioniertes Changelog. Die Validierung speichert keine IBAN: Sie läuft im Arbeitsspeicher. Von einer ungültigen IBAN werden höchstens die ersten 4 Zeichen (Ländercode und Prüfziffern, nie der Bank- oder Kontoteil) mit den Anfragemetadaten aufbewahrt, längstens 12 Monate. Getrennt davon werden Bankcodes und BICs gezählt, die wir nicht zuordnen konnten, ohne IBAN, Schlüssel oder IP-Adresse. Die Dateiprüfung ist eine eigene Leistung: Sie bewahrt ihren Bericht — der die hochgeladenen Spalten übernimmt — 2 Stunden ohne Zahlung und 24 Stunden nach der Zahlung auf und löscht ihn dann (siehe die Seite Prüfung). Und wenn ein Kunde geht, löscht sich seine Telemetrie selbst: standardmässig 30 Tage nach Ende der Kundenbeziehung, vertraglich (DPA Klausel 4.7).",
+          "body": "Unterzeichenbarer DPA, veröffentlichte AGB und Datenschutzerklärung, Live-Statusseite, versioniertes Changelog. Bei der Validierung wird die IBAN im Arbeitsspeicher verarbeitet und nicht gespeichert. Das Land wird mit der Anfrage erfasst. Von einer ungültigen IBAN werden höchstens die ersten 4 Zeichen (Ländercode und Prüfziffern) aufbewahrt, bis zu 12 Monate. Die Dateiprüfung ist eine eigene Leistung: Sie bewahrt ihren Bericht — der die hochgeladenen Spalten übernimmt — 2 Stunden ohne Zahlung und 24 Stunden nach der Zahlung auf und löscht ihn dann (siehe die Seite Prüfung). Und wenn ein Kunde geht, löscht sich seine Telemetrie selbst: standardmässig 30 Tage nach Ende der Kundenbeziehung, vertraglich (DPA Klausel 4.7).",
           "link": "Rechtliches und DPA"
         }
       ]

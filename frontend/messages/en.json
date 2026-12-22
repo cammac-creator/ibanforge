@@ -209,7 +209,7 @@
       "registerCodes": "DE, AT, BE, SK, CZ, BG, CH, LI",
       "figKeys": "countries whose national check key is verified, plus the UK modulus check",
       "keyCodes": "FR, MC, BE, IT, SM, ES, DE",
-      "latency": "Every validation answer states its own processing time (processing_ms).",
+      "latency": "Every answer of the REST validation route (POST /v1/iban/validate) states its processing time (processing_ms).",
       "fact0Title": "Operated from Switzerland, API hosted in the EU",
       "sources": "Sources: the national registers, SIX BankMaster, GLEIF, EBA STEP2, NBP and Bank of England (List of Banks, 2026-11), re-read at least every month, plus a public copy of the SWIFT directory frozen in January 2018 that still makes up about two thirds of the BIC directory.",
       "sourcesDated": "Last refresh {date}.",
@@ -2661,7 +2661,7 @@
         },
         {
           "title": "A trust pack you can send to procurement",
-          "body": "Signable DPA, published terms and privacy policy, live status page, versioned changelog. Validation stores no IBAN: it runs in memory. Of an invalid IBAN, at most the first 4 characters (country code and check digits, never the bank or account part) are kept with the request metadata, for up to 12 months. Separately, bank codes and BICs we could not resolve are counted, without IBAN, key or IP address. The file audit is a separate deliverable: it keeps its report — which reproduces the columns you upload — for 2 hours unpaid, 24 hours after payment, then deletes it (see the Audit page). And when a customer leaves, their telemetry deletes itself: erased by default 30 days after termination, contractually (DPA clause 4.7).",
+          "body": "Signable DPA, published terms and privacy policy, live status page, versioned changelog. Validation: the IBAN is processed in memory and is not stored. The country is recorded with the request. Of an invalid IBAN, at most the first 4 characters (country code and check digits) are kept, up to 12 months. The file audit is a separate deliverable: it keeps its report — which reproduces the columns you upload — for 2 hours unpaid, 24 hours after payment, then deletes it (see the Audit page). And when a customer leaves, their telemetry deletes itself: erased by default 30 days after termination, contractually (DPA clause 4.7).",
           "link": "Legal & DPA"
         }
       ]
