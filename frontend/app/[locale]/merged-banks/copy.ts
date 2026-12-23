@@ -37,9 +37,21 @@ export interface MergedCopy {
     };
     errors: Record<'characters' | 'country' | 'short' | 'long', string>;
     verdict: Record<
-      'match' | 'other-code' | 'no-successor' | 'old-in-force' | 'old-not-listed' | 'other-country' | 'checksum',
+      | 'match'
+      | 'other-code'
+      | 'new-not-listed'
+      | 'new-unknown'
+      | 'new-retired'
+      | 'same-code'
+      | 'no-successor'
+      | 'old-in-force'
+      | 'old-not-listed'
+      | 'other-country'
+      | 'checksum',
       { title: string; body: string }
     >;
+    /** Said under a verdict when one IBAN is cut short. */
+    unchecked: string;
     open: string;
   };
   steps: { heading: string; intro: string; items: string[]; source: string };
@@ -90,8 +102,24 @@ const EN: MergedCopy = {
     },
     verdict: {
       match: {
-        title: 'The two IBANs fit the story',
-        body: 'In the register, {old} gives way to {successor}, {name}. The new IBAN belongs to that bank. The change is plausible. It does not prove who holds the account: confirm it by phone, on a number you already had.',
+        title: 'The change is plausible',
+        body: 'In the register, {old} gives way to {successor}, {name}, and the new IBAN carries a code of that bank. It does not prove who holds the account: have it confirmed by phone, on a number you already had.',
+      },
+      'new-not-listed': {
+        title: 'No bank holds the new code',
+        body: '{new} is not in the register, which lists every code of that country. Do not pay to this IBAN. Ask the supplier, on a number you already had.',
+      },
+      'new-unknown': {
+        title: 'The new code is not in the register we read',
+        body: 'The Italian register is partial: Poste Italiane and the branches of European payment institutions are not in it. {new} may be real, but this page cannot confirm it. Ask the supplier which bank it is, on a number you already had.',
+      },
+      'new-retired': {
+        title: 'The new IBAN carries a code that is itself being retired',
+        body: '{new} is on its way out as well. A new account does not normally start there. Ask the supplier, on a number you already had.',
+      },
+      'same-code': {
+        title: 'Both IBANs carry the same bank code',
+        body: 'A merger does not explain this change: the account changed, the bank code did not. Treat it as a new account, and have it confirmed by phone, on a number you already had.',
       },
       'other-code': {
         title: 'The new IBAN carries another code',
@@ -99,7 +127,7 @@ const EN: MergedCopy = {
       },
       'no-successor': {
         title: 'The old code is retired, and no successor is named',
-        body: 'The register closed {old} without saying who took over, so the new IBAN cannot be compared. Ask the supplier which bank now holds the account.',
+        body: 'The register retires {old} without naming who took over, so the new IBAN cannot be compared. Ask the supplier which bank now holds the account.',
       },
       'old-in-force': {
         title: 'The register shows no takeover',
@@ -107,7 +135,7 @@ const EN: MergedCopy = {
       },
       'old-not-listed': {
         title: 'The old code is not in the register we read',
-        body: 'It may have been deleted long ago, or typed wrong. The German file only keeps the codes about to be deleted, so an older merger no longer shows there.',
+        body: 'It may have been deleted long ago or typed wrong: in Germany, a deleted code leaves the file. In Italy the register is partial, and does not list Poste Italiane or the branches of European payment institutions.',
       },
       'other-country': {
         title: 'The two IBANs are in different countries',
@@ -118,6 +146,7 @@ const EN: MergedCopy = {
         body: 'Its check digits do not match. Copy it again from the document before comparing the banks.',
       },
     },
+    unchecked: 'One of the two IBANs is incomplete: its check digits were not verified.',
     open: 'Record of code {code}',
   },
   steps: {
@@ -133,7 +162,7 @@ const EN: MergedCopy = {
   },
   tables: {
     heading: 'Who took over which code',
-    intro: 'Read from the three registers, refreshed with each new edition. Names are shortened; the record of each code has them in full.',
+    intro: 'Read from the three registers, refreshed with each new edition. Italian names are shortened; the record of each code has them in full.',
     cols: { code: 'Old code', bank: 'Bank', successor: 'Taken over by', date: 'Last day' },
     it: {
       heading: 'Italy, the latest',
@@ -142,7 +171,7 @@ const EN: MergedCopy = {
     },
     de: {
       heading: 'Germany, codes on their way out',
-      note: 'The Bundesbank updates its file every quarter and marks the codes about to be deleted. Once deleted, a code leaves the file and its successor with it.',
+      note: 'The Bundesbank updates its file every quarter and marks the codes about to be deleted. Only those with a named successor are listed here. Once deleted, a code leaves the file and its successor with it.',
       link: 'Look up a Bankleitzahl',
     },
     ch: {
@@ -179,7 +208,7 @@ const FR: MergedCopy = {
   breadcrumbHome: 'Accueil',
   eyebrow: 'Banques fusionnées',
   h1: 'La banque a fusionné. Le nouvel IBAN est‑il cohérent ?',
-  lead: 'Un ancien IBAN garde une clé de contrôle juste après la disparition de sa banque. Ce qui change, c’est le code bancaire : le registre national le retire et, en Italie, en Allemagne et en Suisse, nomme souvent celui qui a repris. Entrez les deux IBAN pour voir s’ils vont ensemble.',
+  lead: 'La clé de contrôle d’un ancien IBAN reste bonne même quand sa banque a disparu. Ce qui change, c’est le code bancaire : le registre national le retire et, en Italie, en Allemagne et en Suisse, nomme souvent celui qui a repris. Entrez les deux IBAN pour voir s’ils vont ensemble.',
   tool: {
     label: 'Comparer l’ancien et le nouvel IBAN',
     before: 'Ancien IBAN',
@@ -203,8 +232,24 @@ const FR: MergedCopy = {
     },
     verdict: {
       match: {
-        title: 'Les deux IBAN vont ensemble',
-        body: 'Dans le registre, {old} est remplacé par {successor}, {name}. Le nouvel IBAN appartient à cette banque. Le changement est plausible. Cela ne prouve pas à qui est le compte : confirmez par téléphone, sur un numéro que vous aviez déjà.',
+        title: 'Le changement est plausible',
+        body: 'Dans le registre, {old} est remplacé par {successor}, {name}, et le nouvel IBAN porte un code de cette banque. Cela ne prouve pas à qui est le compte : faites-le confirmer par téléphone, sur un numéro que vous aviez déjà.',
+      },
+      'new-not-listed': {
+        title: 'Aucune banque ne tient le nouveau code',
+        body: '{new} n’est pas dans le registre, qui liste tous les codes de ce pays. Ne payez pas sur cet IBAN. Demandez au fournisseur, sur un numéro que vous aviez déjà.',
+      },
+      'new-unknown': {
+        title: 'Le nouveau code n’est pas dans le registre que nous lisons',
+        body: 'Le registre italien est partiel : Poste Italiane et les succursales d’établissements de paiement européens n’y sont pas. {new} peut être réel, mais cette page ne peut pas le confirmer. Demandez au fournisseur de quelle banque il s’agit, sur un numéro que vous aviez déjà.',
+      },
+      'new-retired': {
+        title: 'Le nouvel IBAN porte un code lui-même sur le départ',
+        body: '{new} est en cours de retrait, lui aussi. Un nouveau compte ne commence normalement pas là. Demandez au fournisseur, sur un numéro que vous aviez déjà.',
+      },
+      'same-code': {
+        title: 'Les deux IBAN portent le même code bancaire',
+        body: 'Une fusion n’explique pas ce changement : le compte a changé, pas le code bancaire. Traitez-le comme un nouveau compte, et faites-le confirmer par téléphone, sur un numéro que vous aviez déjà.',
       },
       'other-code': {
         title: 'Le nouvel IBAN porte un autre code',
@@ -212,7 +257,7 @@ const FR: MergedCopy = {
       },
       'no-successor': {
         title: 'L’ancien code est retiré, sans successeur nommé',
-        body: 'Le registre a fermé {old} sans dire qui a repris : le nouvel IBAN ne peut pas être comparé. Demandez au fournisseur quelle banque tient désormais le compte.',
+        body: 'Le registre retire {old} sans nommer qui a repris : le nouvel IBAN ne peut pas être comparé. Demandez au fournisseur quelle banque tient désormais le compte.',
       },
       'old-in-force': {
         title: 'Le registre ne montre aucune reprise',
@@ -220,7 +265,7 @@ const FR: MergedCopy = {
       },
       'old-not-listed': {
         title: 'L’ancien code n’est pas dans le registre que nous lisons',
-        body: 'Il a pu être supprimé il y a longtemps, ou être mal recopié. Le fichier allemand ne garde que les codes sur le point d’être supprimés : une fusion plus ancienne n’y paraît plus.',
+        body: 'Il a pu être supprimé il y a longtemps ou être mal recopié : en Allemagne, un code supprimé quitte le fichier. En Italie, le registre est partiel : Poste Italiane et les succursales d’établissements de paiement européens n’y sont pas.',
       },
       'other-country': {
         title: 'Les deux IBAN sont dans des pays différents',
@@ -231,6 +276,7 @@ const FR: MergedCopy = {
         body: 'Ses chiffres de contrôle ne correspondent pas. Recopiez-le depuis le document avant de comparer les banques.',
       },
     },
+    unchecked: 'L’un des deux IBAN est incomplet : ses chiffres de contrôle n’ont pas été vérifiés.',
     open: 'Fiche du code {code}',
   },
   steps: {
@@ -246,7 +292,7 @@ const FR: MergedCopy = {
   },
   tables: {
     heading: 'Qui a repris quel code',
-    intro: 'Lu dans les trois registres, à jour de chaque nouvelle édition. Les noms sont raccourcis ; la fiche de chaque code les donne en entier.',
+    intro: 'Lu dans les trois registres, à jour de chaque nouvelle édition. Les noms italiens sont raccourcis ; la fiche de chaque code les donne en entier.',
     cols: { code: 'Ancien code', bank: 'Banque', successor: 'Repris par', date: 'Dernier jour' },
     it: {
       heading: 'Italie, les plus récents',
@@ -255,7 +301,7 @@ const FR: MergedCopy = {
     },
     de: {
       heading: 'Allemagne, les codes sur le départ',
-      note: 'La Bundesbank met son fichier à jour chaque trimestre et marque les codes sur le point d’être supprimés. Une fois supprimé, un code quitte le fichier, et son successeur avec lui.',
+      note: 'La Bundesbank met son fichier à jour chaque trimestre et marque les codes sur le point d’être supprimés. Seuls ceux dont le successeur est nommé sont listés ici. Une fois supprimé, un code quitte le fichier, et son successeur avec lui.',
       link: 'Chercher une Bankleitzahl',
     },
     ch: {
@@ -316,16 +362,32 @@ const DE: MergedCopy = {
     },
     verdict: {
       match: {
-        title: 'Die beiden IBANs passen zusammen',
-        body: 'Im Register tritt {successor}, {name}, an die Stelle von {old}. Die neue IBAN gehört zu dieser Bank. Der Wechsel ist plausibel. Wem das Konto gehört, beweist das nicht: Bestätigen Sie es telefonisch, unter einer Nummer, die Sie schon hatten.',
+        title: 'Der Wechsel ist plausibel',
+        body: 'Im Register tritt {successor}, {name}, an die Stelle von {old}, und die neue IBAN trägt eine Bankleitzahl dieser Bank. Wem das Konto gehört, beweist das nicht: Lassen Sie es sich telefonisch bestätigen, unter einer Nummer, die Sie schon hatten.',
+      },
+      'new-not-listed': {
+        title: 'Keine Bank führt die neue Bankleitzahl',
+        body: '{new} steht nicht im Register, das alle Codes dieses Landes enthält. Zahlen Sie nicht auf diese IBAN. Fragen Sie den Lieferanten, unter einer Nummer, die Sie schon hatten.',
+      },
+      'new-unknown': {
+        title: 'Der neue Code steht nicht in dem Register, das wir lesen',
+        body: 'Das italienische Register ist unvollständig: Poste Italiane und die Filialen europäischer Zahlungsinstitute fehlen darin. {new} kann echt sein, diese Seite kann es aber nicht bestätigen. Fragen Sie den Lieferanten, um welche Bank es sich handelt, unter einer Nummer, die Sie schon hatten.',
+      },
+      'new-retired': {
+        title: 'Die neue IBAN trägt eine Bankleitzahl, die selbst ausläuft',
+        body: '{new} wird ebenfalls stillgelegt. Ein neues Konto beginnt normalerweise nicht dort. Fragen Sie den Lieferanten, unter einer Nummer, die Sie schon hatten.',
+      },
+      'same-code': {
+        title: 'Beide IBANs tragen dieselbe Bankleitzahl',
+        body: 'Eine Fusion erklärt diesen Wechsel nicht: Das Konto hat sich geändert, die Bankleitzahl nicht. Behandeln Sie es als neues Konto und lassen Sie es sich telefonisch bestätigen, unter einer Nummer, die Sie schon hatten.',
       },
       'other-code': {
         title: 'Die neue IBAN trägt eine andere Bankleitzahl',
         body: 'Das Register nennt {successor}, {name}, die neue IBAN trägt aber {new}. Das kann in Ordnung sein: Filialen werden manchmal an eine andere Bank verkauft, und eine Bank kann mehrere Bankleitzahlen haben. Fragen Sie nach, bevor Sie etwas ändern.',
       },
       'no-successor': {
-        title: 'Die alte Bankleitzahl ist gelöscht, ein Nachfolger ist nicht genannt',
-        body: 'Das Register schließt {old}, ohne zu sagen, wer übernommen hat. Die neue IBAN lässt sich daher nicht vergleichen. Fragen Sie den Lieferanten, welche Bank das Konto jetzt führt.',
+        title: 'Die alte Bankleitzahl läuft aus, ein Nachfolger ist nicht genannt',
+        body: 'Das Register legt {old} still, ohne zu nennen, wer übernommen hat. Die neue IBAN lässt sich daher nicht vergleichen. Fragen Sie den Lieferanten, welche Bank das Konto jetzt führt.',
       },
       'old-in-force': {
         title: 'Das Register zeigt keine Übernahme',
@@ -333,17 +395,18 @@ const DE: MergedCopy = {
       },
       'old-not-listed': {
         title: 'Die alte Bankleitzahl steht nicht in dem Register, das wir lesen',
-        body: 'Sie kann vor längerer Zeit gelöscht oder falsch abgeschrieben worden sein. Die Datei der Bundesbank enthält nur Bankleitzahlen, deren Löschung bevorsteht: Eine ältere Fusion ist dort nicht mehr zu sehen.',
+        body: 'Sie kann vor längerer Zeit gelöscht oder falsch abgeschrieben worden sein: In Deutschland verlässt eine gelöschte Bankleitzahl die Datei. In Italien ist das Register unvollständig: Poste Italiane und die Filialen europäischer Zahlungsinstitute fehlen darin.',
       },
       'other-country': {
         title: 'Die beiden IBANs stammen aus verschiedenen Ländern',
-        body: 'Eine Fusion allein verlegt ein Konto in der Regel nicht in ein anderes Land. Bestätigen Sie die Änderung beim Lieferanten, bevor Sie etwas ändern.',
+        body: 'Eine Fusion allein verlegt ein Konto in der Regel nicht in ein anderes Land. Lassen Sie sich die Änderung vom Lieferanten bestätigen, bevor Sie etwas ändern.',
       },
       checksum: {
         title: 'Eine der beiden IBANs enthält einen Tippfehler',
         body: 'Ihre Prüfziffern stimmen nicht. Übernehmen Sie sie noch einmal aus dem Dokument, bevor Sie die Banken vergleichen.',
       },
     },
+    unchecked: 'Eine der beiden IBANs ist unvollständig: Ihre Prüfziffern wurden nicht geprüft.',
     open: 'Eintrag zu {code}',
   },
   steps: {
@@ -359,7 +422,7 @@ const DE: MergedCopy = {
   },
   tables: {
     heading: 'Wer welche Bankleitzahl übernommen hat',
-    intro: 'Aus den drei Registern gelesen, mit jeder neuen Ausgabe aktualisiert. Die Namen sind gekürzt; der Eintrag zu jedem Code zeigt sie vollständig.',
+    intro: 'Aus den drei Registern gelesen, mit jeder neuen Ausgabe aktualisiert. Die italienischen Namen sind gekürzt; der Eintrag zu jedem Code zeigt sie vollständig.',
     cols: { code: 'Alter Code', bank: 'Bank', successor: 'Nachfolger', date: 'Letzter Tag' },
     it: {
       heading: 'Italien, die neuesten',
@@ -368,7 +431,7 @@ const DE: MergedCopy = {
     },
     de: {
       heading: 'Deutschland, Bankleitzahlen vor der Löschung',
-      note: 'Die Bundesbank aktualisiert ihre Datei vierteljährlich und kennzeichnet Bankleitzahlen, deren Löschung bevorsteht. Ist eine Bankleitzahl gelöscht, verlässt sie die Datei und der Hinweis auf den Nachfolger mit ihr.',
+      note: 'Die Bundesbank aktualisiert ihre Datei vierteljährlich und kennzeichnet Bankleitzahlen, deren Löschung bevorsteht. Aufgeführt sind hier nur jene mit genanntem Nachfolger. Ist eine Bankleitzahl gelöscht, verlässt sie die Datei und der Hinweis auf den Nachfolger mit ihr.',
       link: 'Eine Bankleitzahl nachschlagen',
     },
     ch: {

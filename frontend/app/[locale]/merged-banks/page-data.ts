@@ -59,7 +59,7 @@ export function italySince(): string {
   return italianRetired().reduce((a, r) => (r.retired_on < a ? r.retired_on : a), '9999').slice(0, 4);
 }
 
-/** Every Bankleitzahl the Bundesbank marks as leaving and gives a successor. */
+/** Every Bankleitzahl the Bundesbank marks as leaving and gives a successor. Names as it writes them. */
 export function germanyRows(): MergerRow[] {
   const { entries } = deBlzFile();
   return Object.values(entries)
@@ -68,9 +68,9 @@ export function germanyRows(): MergerRow[] {
     .sort((a, b) => a.blz.localeCompare(b.blz))
     .map((r) => ({
       code: r.blz,
-      name: shortBankName(r.name),
+      name: r.name,
       successor: r.successor_blz as string,
-      successorName: shortBankName(entries[r.successor_blz as string].register.name),
+      successorName: entries[r.successor_blz as string].register.name,
       date: null,
     }));
 }
@@ -87,6 +87,21 @@ export function switzerlandRows(): MergerRow[] {
       date: null,
     }))
     .sort((a, b) => a.code.localeCompare(b.code));
+}
+
+/**
+ * The number that stands for the bank of a Swiss IID. A branch counts as its headquarters
+ * only when both carry the same name: SIX gives one headquarters to more than two hundred
+ * Raiffeisen numbers, and each of them is a bank of its own. A QR-IID (30000 to 31999)
+ * names the bank's ordinary number, and counts as that bank.
+ */
+export function swissBankNumber(iid: string): string {
+  const { entries } = chIidFile();
+  const r = entries[iid]?.register;
+  if (!r) return iid;
+  const sameName = (other: string | null) => other !== null && other !== iid && entries[other]?.register.name === r.name;
+  if (/^3[01]/.test(iid) && sameName(r.qr_iid)) return swissBankNumber(r.qr_iid as string);
+  return sameName(r.headquarters_iid) ? (r.headquarters_iid as string) : iid;
 }
 
 /** The three registers, compacted for the browser: codes only, no account, no address. */
@@ -107,7 +122,7 @@ export function mergerRegisters(): MergerRegisters {
     deRetired,
     chCodes: Object.entries(ch)
       .filter(([, e]) => !e.register.redirect_iid)
-      .map(([code, e]) => `${code}${e.register.headquarters_iid ?? code}`)
+      .map(([code]) => `${code}${swissBankNumber(code)}`)
       .sort()
       .join(''),
     chRedirected,
@@ -146,12 +161,13 @@ export function apiSample(): { code: string; json: string } | null {
   const row = italyRows(1)[0];
   if (!row) return null;
   const entry = itBankFile().entries[row.code];
-  const check = (entry.api as { bank_code_check?: Record<string, unknown> }).bank_code_check ?? {};
+  const answer = entry.api as { valid?: boolean; bank_code_check?: Record<string, unknown> };
+  const check = answer.bank_code_check ?? {};
   const pick = (keys: string[]) => Object.fromEntries(keys.filter((k) => k in check).map((k) => [k, check[k]]));
   return {
     code: row.code,
     json: JSON.stringify(
-      { iban: entry.example_iban, valid: true, bank_code_check: pick(['value', 'retired', 'retired_on', 'superseded_by']) },
+      { iban: entry.example_iban, valid: answer.valid, bank_code_check: pick(['value', 'retired', 'retired_on', 'superseded_by']) },
       null,
       2,
     ),
@@ -164,7 +180,7 @@ export function credits(): string[] {
   const it = Object.values(itBankFile().entries)[0]?.register;
   return [
     ...(it ? [itCredit(it)] : []),
-    `Deutsche Bundesbank, Bankleitzahlendatei (${latest(Object.values(deBlzFile().entries).map((e) => e.register.as_of))})`,
+    `Quelle: Deutsche Bundesbank, Bankleitzahlendatei (${latest(Object.values(deBlzFile().entries).map((e) => e.register.as_of))})`,
     `SIX BankMaster (${latest(Object.values(chIidFile().entries).map((e) => e.register.valid_on))})`,
   ];
 }

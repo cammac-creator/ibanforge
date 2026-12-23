@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import sitemap from '@/app/sitemap';
 import { compareAfterMerger, readCode, type BankCodeReading } from '@/lib/bank-merger';
-import { deBlzFile, itBankFile } from '@/lib/registers';
+import { chIidFile, deBlzFile, itBankFile } from '@/lib/registers';
 import { urlFor } from '@/lib/seo';
 import { mergedCopy, type MergedLocale } from './copy';
 import {
@@ -19,6 +19,7 @@ import {
   mergedMetadata,
   mergerRegisters,
   successorNames,
+  swissBankNumber,
   switzerlandRows,
 } from './page-data';
 
@@ -97,6 +98,21 @@ describe('the comparison, on the real registers', () => {
     for (const [code, successor] of Object.entries(registers.chRedirected)) expect(names[`CH${successor}`], code).toBeTruthy();
   });
 
+  it('keeps two Raiffeisen banks apart, although SIX gives them one headquarters', () => {
+    const verdict = (a: string, b: string) => compareAfterMerger(readCode(a, registers) as BankCodeReading, readCode(b, registers) as BankCodeReading, registers);
+    expect(verdict('CH1280215', 'CH1280187')).toBe('match');
+    expect(verdict('CH1280215', 'CH1280005')).toBe('other-code');
+    // One bank, several numbers: a UBS branch and a UBS QR-IID both count as UBS.
+    expect(swissBankNumber('30005')).toBe('00230');
+    for (const after of ['CH1200202', 'CH1230005']) expect(verdict('CH1204835', after), after).toBe('match');
+    // Every group carries one name.
+    const { entries } = chIidFile();
+    for (let i = 0; i < registers.chCodes.length; i += 10) {
+      const [iid, bank] = [registers.chCodes.slice(i, i + 5), registers.chCodes.slice(i + 5, i + 10)];
+      expect(entries[bank].register.name, iid).toBe(entries[iid].register.name);
+    }
+  });
+
   it('stays light enough for the browser, and carries codes only', () => {
     const { itRetired, itInForce, deCodes, chCodes } = registers;
     for (const joined of [itRetired, itInForce, deCodes, chCodes]) expect(joined).toMatch(/^\d+$/);
@@ -108,8 +124,12 @@ describe('the comparison, on the real registers', () => {
 
 describe('what the page promises', () => {
   it('sends nothing: no request, no beacon, no form, no prefetch, no Intl', () => {
-    const source = read('checker.tsx').replace(/\/\*[\s\S]*?\*\//g, '');
+    const source = read('checker.tsx').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     expect(source).not.toMatch(/fetch\(|sendBeacon|XMLHttpRequest|data-evt|<form|name=|toLocale|Intl\./);
+    // No green tick: a match is not a permission to pay.
+    expect(source).not.toMatch(/CircleCheck|emerald|green/);
+    // A country the page does not read is still another country.
+    expect(source).toMatch(/next\.error === "country"/);
     expect(source.match(/<Link/g)!.length).toBe(source.match(/prefetch=\{false\}/g)!.length);
   });
 
@@ -119,6 +139,8 @@ describe('what the page promises', () => {
     expect(copy.tool.verdict.match.body).toMatch(proof);
     expect(copy.limits.items[0]).toMatch({ en: /still works/, fr: /marche encore/, de: /noch funktioniert/ }[locale]);
     expect(FRAUD_SOURCE[locale]).toMatch(/^https:\/\/www\.bacs\.admin\.ch\//);
+    // A new code nobody holds is a refusal, in plain words, as the API says it.
+    expect(copy.tool.verdict['new-not-listed'].body).toMatch({ en: /Do not pay/, fr: /Ne payez pas/, de: /Zahlen Sie nicht/ }[locale]);
     // No figure of the registers is typed: a list that grows would make it false.
     const typed = strings(copy).filter((s) => /\b\d{2,4}\b/.test(s.replace(/04835|\b100\b/g, '')));
     expect(typed).toEqual([]);

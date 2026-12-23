@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useId, useMemo, useState } from "react"
-import { ArrowRight, CircleAlert, CircleCheck, Info } from "lucide-react"
+import { ArrowRight, CircleAlert, Info } from "lucide-react"
 import {
   MERGER_LAYOUT,
   codePath,
@@ -11,6 +11,7 @@ import {
   type BankCodeReading,
   type MergerCountry,
   type MergerRegisters,
+  type MergerVerdict,
 } from "@/lib/bank-merger"
 import { formatDayWords } from "@/lib/date-words"
 import { fillTemplate, groupIban } from "@/lib/iban-bank-finder"
@@ -55,10 +56,10 @@ export function MergerChecker({
   return (
     <div role="group" aria-label={copy.label} className="card-surface rounded-xl border p-5 sm:p-7 flex flex-col gap-5 text-left">
       <div className="grid gap-5 md:grid-cols-2">
-        <Field id={beforeId} hintId={hintId} label={copy.before} value={before} onChange={setBefore}>
+        <Field id={beforeId} hintId={hintId} label={copy.before} value={before} onChange={setBefore} invalid={isWrong(old)}>
           <ReadingLine reading={old} copy={copy} names={names} locale={locale} base={base} />
         </Field>
-        <Field id={afterId} hintId={hintId} label={copy.after} value={after} onChange={setAfter}>
+        <Field id={afterId} hintId={hintId} label={copy.after} value={after} onChange={setAfter} invalid={isWrong(next)}>
           <ReadingLine reading={next} copy={copy} names={names} locale={locale} base={base} />
         </Field>
       </div>
@@ -95,6 +96,7 @@ function Field({
   label,
   value,
   onChange,
+  invalid,
   children,
 }: {
   id: string
@@ -102,6 +104,7 @@ function Field({
   label: string
   value: string
   onChange: (v: string) => void
+  invalid: boolean
   children: React.ReactNode
 }) {
   return (
@@ -118,13 +121,20 @@ function Field({
         spellCheck={false}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        aria-describedby={hintId}
+        aria-describedby={`${id}-reading ${hintId}`}
+        aria-invalid={invalid || undefined}
         className="h-12 w-full min-w-0 rounded-lg border border-input bg-transparent px-3 font-mono text-base text-foreground outline-none focus-visible:border-amber-500 focus-visible:ring-3 focus-visible:ring-amber-500/30"
       />
-      <div className="min-h-[3rem]">{children}</div>
+      <div id={`${id}-reading`} aria-live="polite" className="min-h-[3rem]">
+        {children}
+      </div>
     </div>
   )
 }
+
+/** A mistake in what was typed; an unfinished IBAN is not one. */
+const isWrong = (r: Reading) =>
+  "error" in r ? r.error !== "empty" && r.error !== "short" : r.checksum === "fail"
 
 const register = (c: MergerCountry) => (c === "LI" ? "CH" : c)
 
@@ -204,11 +214,17 @@ function Verdict({
   registers: MergerRegisters
   names: Record<string, string>
 }) {
-  if ("error" in old || "error" in next) return null
-  const verdict = compareAfterMerger(old, next, registers)
+  if ("error" in old) return null
+  // A new IBAN from a country this page does not read is still a new country.
+  const elsewhere = "error" in next && next.error === "country" && next.country !== undefined
+  if ("error" in next && !elsewhere) return null
+  const verdict: MergerVerdict = "error" in next ? "other-country" : compareAfterMerger(old, next, registers)
   const { title, body } = copy.verdict[verdict]
-  const Icon = verdict === "match" ? CircleCheck : verdict === "old-in-force" || verdict === "no-successor" ? Info : CircleAlert
-  const tone = verdict === "match" ? "text-emerald-500" : verdict === "old-in-force" || verdict === "no-successor" ? "text-sky-400" : "text-amber-500"
+  // No green tick, on purpose: a match is plausible, it is not a permission to pay.
+  const calm = verdict === "match" || verdict === "old-in-force" || verdict === "no-successor"
+  const Icon = calm ? Info : CircleAlert
+  const tone = calm ? "text-sky-400" : "text-amber-500"
+  const unchecked = old.checksum === "incomplete" || (!("error" in next) && next.checksum === "incomplete")
   return (
     <div className="rounded-lg border p-4 flex gap-3" style={{ borderColor: "var(--ink-4)", background: "var(--ink-1)" }}>
       <Icon className={`size-5 shrink-0 mt-0.5 ${tone}`} aria-hidden />
@@ -217,11 +233,12 @@ function Verdict({
         <p className="text-sm text-muted-foreground leading-relaxed">
           {say(body, {
             old: old.code,
-            new: next.code,
+            new: "error" in next ? "" : next.code,
             successor: old.successor ?? "",
             name: old.successor ? (names[`${register(old.country)}${old.successor}`] ?? "") : "",
           })}
         </p>
+        {unchecked && verdict !== "other-country" && <p className="text-xs text-muted-foreground leading-relaxed">{copy.unchecked}</p>}
       </div>
     </div>
   )

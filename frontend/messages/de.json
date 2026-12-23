@@ -175,7 +175,7 @@
       "addsItems": [
         "Ob die Bankleitzahl vergeben ist, wo das nationale Register gelesen wird",
         "Die Bank und ihr BIC, mit der Quelle der Antwort und, wenn bekannt, mit Datum",
-        "Die Nachfolgebank, wenn eine Fusion die Bankleitzahl beendet hat (Deutschland, Schweiz, Italien)",
+        "Nach einer Fusion die Nachfolgebank, wenn das Register sie nennt (Deutschland, Schweiz, Italien)",
         "Den nationalen Prüfschlüssel in der Kontonummer, wo einer veröffentlicht ist und geprüft wird",
         "SEPA-Erreichbarkeit und Bereitschaft für die Empfängerüberprüfung, aus den EPC-Registern, wo sie die Bank führen",
         "Sanktionsprüfung auf Bankebene (OFAC, EU, UN)",

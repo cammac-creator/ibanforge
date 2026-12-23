@@ -29,7 +29,7 @@ export interface MergerRegisters {
   deCodes: string;
   /** The codes the Bundesbank marks as leaving, with the successor it names (or null). */
   deRetired: Record<string, string | null>;
-  /** Every IID of the SIX BankMaster, ten characters each: number (5), its headquarters (5). */
+  /** Every IID of the SIX BankMaster, ten characters each: number (5), the number that stands for its bank (5). */
   chCodes: string;
   /** The numbers SIX redirects, with their target. */
   chRedirected: Record<string, string>;
@@ -85,11 +85,11 @@ function readGermany(code: string, r: MergerRegisters): Pick<BankCodeReading, 's
 
 function readSwitzerland(code: string, r: MergerRegisters): Pick<BankCodeReading, 'state' | 'successor' | 'retiredOn'> {
   if (code in r.chRedirected) return { state: 'retired', successor: r.chRedirected[code], retiredOn: null };
-  return { state: headquartersOf(code, r) ? 'in-force' : 'not-listed', successor: null, retiredOn: null };
+  return { state: swissBankOf(code, r) ? 'in-force' : 'not-listed', successor: null, retiredOn: null };
 }
 
-/** The headquarters number of a Swiss IID, itself when it is one; null when SIX does not list it. */
-export function headquartersOf(iid: string, r: MergerRegisters): string | null {
+/** The number that stands for the bank of a Swiss IID; null when SIX does not list it. */
+export function swissBankOf(iid: string, r: MergerRegisters): string | null {
   for (let i = 0; i < r.chCodes.length; i += 10) {
     if (r.chCodes.slice(i, i + 5) === iid) return r.chCodes.slice(i + 5, i + 10);
   }
@@ -99,7 +99,8 @@ export function headquartersOf(iid: string, r: MergerRegisters): string | null {
 /** Read the bank code of an IBAN, complete or cut after its bank code. */
 export function readCode(input: string, r: MergerRegisters): BankCodeReading | { error: ReadError; country?: string } {
   const iban = normaliseIban(input);
-  if (iban === '') return { error: 'empty' };
+  // One letter so far: nothing to say yet.
+  if (iban === '' || /^[A-Z]$/.test(iban)) return { error: 'empty' };
   if (!/^[A-Z0-9]+$/.test(iban)) return { error: 'characters' };
   if (!/^[A-Z]{2}/.test(iban)) return { error: 'country' };
   const country = iban.slice(0, 2);
@@ -110,16 +111,26 @@ export function readCode(input: string, r: MergerRegisters): BankCodeReading | {
   if (iban.length < codeStart + codeLength) return { error: 'short', country };
   const code = iban.slice(codeStart, codeStart + codeLength);
   if (!/^\d+$/.test(code) || !/^\d{2}$/.test(iban.slice(2, 4))) return { error: 'characters', country };
+  // Italy has a letter before its bank code: without it, the code would be read one digit off.
+  if (cc === 'IT' && !/^[A-Z]$/.test(iban[4])) return { error: 'characters', country };
   const found = cc === 'IT' ? readItaly(code, r) : cc === 'DE' ? readGermany(code, r) : readSwitzerland(code, r);
   const checksum = iban.length < length ? 'incomplete' : ibanChecksumPasses(iban) ? 'pass' : 'fail';
   return { country: cc, code, ...found, checksum };
 }
 
 export type MergerVerdict =
-  /** The new IBAN carries the code the register names as taking over. */
+  /** The new IBAN carries a code, in force, of the bank the register names as taking over. */
   | 'match'
-  /** The old code is retired, the new IBAN carries another code than the one named. */
+  /** The old code is retired, the new IBAN carries another bank's code than the one named. */
   | 'other-code'
+  /** Nobody holds the new code: the German and Swiss registers are complete. */
+  | 'new-not-listed'
+  /** The new code is not in the Italian register, which is partial: nothing is settled. */
+  | 'new-unknown'
+  /** The new code is itself on its way out. */
+  | 'new-retired'
+  /** The same bank code on both sides: a merger explains nothing here. */
+  | 'same-code'
   /** The old code is retired and the register names no successor. */
   | 'no-successor'
   /** The register still lists the old code: it shows no takeover. */
@@ -133,19 +144,27 @@ export type MergerVerdict =
 
 const isSwiss = (c: MergerCountry) => c === 'CH' || c === 'LI';
 
-/** Does the new IBAN fit the story "our bank was taken over"? */
+/**
+ * Does the new IBAN fit the story "our bank was taken over"?
+ *
+ * 🚨 People read this before they pay: every doubt about the NEW code comes before anything
+ * reassuring about the old one, and `match` asks for a code in force of the very bank the
+ * register names. Two Raiffeisen banks share one headquarters number and are two banks.
+ */
 export function compareAfterMerger(before: BankCodeReading, after: BankCodeReading, r: MergerRegisters): MergerVerdict {
   if (before.checksum === 'fail' || after.checksum === 'fail') return 'checksum';
   if (before.country !== after.country && !(isSwiss(before.country) && isSwiss(after.country))) return 'other-country';
+  if (after.state === 'not-listed') return after.country === 'IT' ? 'new-unknown' : 'new-not-listed';
+  if (before.code === after.code) return 'same-code';
+  if (after.state === 'retired') return 'new-retired';
   if (before.state === 'in-force') return 'old-in-force';
   if (before.state === 'not-listed') return 'old-not-listed';
   if (!before.successor) return 'no-successor';
   if (before.successor === after.code) return 'match';
-  // A Swiss bank holds many numbers: any of them counts, through the headquarters SIX names.
+  // A Swiss bank can hold many numbers, QR-IIDs included: the page groups them on the server.
   if (isSwiss(before.country)) {
-    const a = headquartersOf(before.successor, r);
-    const b = headquartersOf(after.code, r);
-    if (a && b && a === b) return 'match';
+    const named = swissBankOf(before.successor, r);
+    if (named !== null && named === swissBankOf(after.code, r)) return 'match';
   }
   return 'other-code';
 }
@@ -167,7 +186,6 @@ export function shortBankName(name: string): string {
     .replace(/\s*\(.*$/, '')
     .replace(/,?\s+(?:E,?\s+)?(?:O\s+)?IN\s+(?:FORMA\s+ABBREVIATA|BREVE|SIGLA)\b.*$/i, '')
     .replace(/\s*-\s*SOCIET[AÀ]'?\s+COOPERATIVA$/i, '')
-    .replace(/\s+-alt-$/i, '')
     .replace(/\s+-\s+(?=S\.?P\.?A\.?$)/i, ' ')
     .replace(/\s{2,}/g, ' ')
     .trim();
