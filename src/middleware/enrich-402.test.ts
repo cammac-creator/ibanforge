@@ -522,10 +522,10 @@ describe('every 402 carries a card link a machine can follow', () => {
   });
 
   /**
-   * Un modèle de langage lit souvent le début d'une réponse, pas ses onze kilo-octets :
+   * Un modèle de langage lit souvent le début d'une réponse, pas ses kilo-octets :
    * l'explication et la clé gratuite viennent avant l'enveloppe x402 (23.12.2026).
    */
-  it('écrit l’explication avant l’enveloppe de paiement, sans rien changer à celle-ci', async () => {
+  it('écrit l’explication et la clé gratuite avant l’enveloppe de paiement', async () => {
     const text = await (await anonymous402()).text();
     const body = JSON.parse(text) as Record<string, unknown>;
     const keys = Object.keys(body);
@@ -536,9 +536,33 @@ describe('every 402 carries a card link a machine can follow', () => {
     }
     // La clé gratuite se lit dans les premiers caractères du corps.
     expect(text.slice(0, 1500)).toContain('/v1/keys/generate');
-    // L'enveloppe garde ses valeurs : un client de paiement lit des noms, pas un ordre.
-    expect(body.x402Version).toBe(2);
-    expect(body.accepts).toHaveLength(1);
+  });
+
+  it('tient le même ordre quand l’annonce vient de l’en-tête, comme en production', async () => {
+    const announced = {
+      x402Version: 2,
+      error: 'Payment required',
+      resource: { url: 'https://api.ibanforge.com/v1/bic/DEUTDEFF', mimeType: 'application/json' },
+      accepts: [{ scheme: 'exact', network: 'eip155:8453', amount: '3000' }],
+      extensions: { bazaar: { discoverable: true } },
+      // Une clé de l'annonce qui porte le nom d'une des nôtres ne remplace pas la nôtre.
+      message: 'upstream',
+    };
+    const app = new Hono<HonoEnv>();
+    app.use('/v1/*', enrich402Middleware());
+    app.get('/v1/bic/:code', () => {
+      const header = Buffer.from(JSON.stringify(announced)).toString('base64');
+      return new Response('{}', { status: 402, headers: { 'payment-required': header } });
+    });
+    const body = (await (await app.request('/v1/bic/DEUTDEFF')).json()) as Record<string, unknown>;
+    const keys = Object.keys(body);
+    expect(keys.slice(0, 3)).toEqual(['error', 'message', 'free_tier']);
+    expect(keys.indexOf('accepts')).toBeGreaterThan(keys.indexOf('llms'));
+    expect(body.error).toBe('payment_required');
+    expect(body.message).toMatch(/^Authentication or payment required/);
+    for (const envelope of ['x402Version', 'resource', 'accepts', 'extensions'] as const) {
+      expect(body[envelope], envelope).toEqual(announced[envelope]);
+    }
   });
 
   /**
