@@ -103,7 +103,9 @@ export default async function ComparePage({
       </section>
 
       {/* ── The answer first: what it costs with the bank and the BIC (23/12/2026) ──
-          The question people arrive with, answered before the capability table. */}
+          The question people arrive with, answered before the capability table.
+          On a phone each line is a card, the price for 1,000 first: the five columns
+          were cut after the second one, right before the answer the heading promises. */}
       <section aria-labelledby="compare-answer" className="px-4 pb-14 max-w-6xl mx-auto w-full">
         <h2 id="compare-answer" className="text-2xl sm:text-3xl font-semibold tracking-tight mb-3 text-center text-balance">
           {t("answer.heading")}
@@ -115,8 +117,9 @@ export default async function ComparePage({
           className="rounded-xl border overflow-x-auto"
           style={{ borderColor: "var(--ink-4)", background: "var(--ink-1)" }}
         >
-          <table className="w-full text-sm" style={{ minWidth: "900px" }}>
-            <thead>
+          {/* The roles are written out: `display: block` and `flex` can take them away. */}
+          <table role="table" className="w-full text-sm max-md:block md:min-w-[900px]">
+            <thead className="max-md:hidden">
               <tr className="border-b" style={{ borderColor: "var(--ink-4)", background: "var(--ink-2)" }}>
                 {ANSWER_COLS.map((col) => (
                   <th key={col} scope="col" className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
@@ -125,11 +128,12 @@ export default async function ComparePage({
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup" className="max-md:block">
               {ANSWER.map((i) => (
                 <tr
                   key={i}
-                  className={i < ANSWER.length - 1 ? "border-b" : ""}
+                  role="row"
+                  className={`max-md:flex max-md:flex-col max-md:gap-2 max-md:px-4 max-md:py-4 ${i < ANSWER.length - 1 ? "border-b" : ""}`}
                   style={{
                     borderColor: "var(--hairline)",
                     ...(i === ANSWER_OURS ? { background: "rgba(245, 158, 11, 0.04)" } : {}),
@@ -137,12 +141,19 @@ export default async function ComparePage({
                 >
                   <th
                     scope="row"
-                    className={`px-4 py-4 align-top text-left text-xs font-mono font-semibold ${i === ANSWER_OURS ? "text-amber-500" : "text-foreground"}`}
+                    role="rowheader"
+                    className={`md:px-4 md:py-4 align-top text-left text-sm md:text-xs font-mono font-semibold ${i === ANSWER_OURS ? "text-amber-500" : "text-foreground"}`}
                   >
                     {t(`answer.rows.${i}.service`)}
                   </th>
                   {(["smallest", "thousand", "free", "coverage"] as const).map((col) => (
-                    <td key={col} className="px-4 py-4 align-top text-xs text-muted-foreground" style={{ lineHeight: 1.6 }}>
+                    <td
+                      key={col}
+                      role="cell"
+                      className={`md:px-4 md:py-4 align-top text-xs text-muted-foreground ${col === "thousand" ? "max-md:text-sm max-md:text-foreground" : "max-md:order-1"}`}
+                      style={{ lineHeight: 1.6 }}
+                    >
+                      <span className="block text-[11px] text-muted-foreground md:hidden">{t(`answer.cols.${col}`)}</span>
                       {t(`answer.rows.${i}.${col}`)}
                     </td>
                   ))}
