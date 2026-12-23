@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { RegisterSearch } from "@/components/register-search";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { registerIndexMeta } from "@/lib/register-meta";
 import { itBankFile, itCredit } from "@/lib/registers";
 import { itCopy } from "@/lib/it-register-copy";
@@ -12,7 +12,7 @@ import { localePath } from "@/lib/locale-path";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const meta = registerIndexMeta(locale, "it", itBankFile().batch1.length);
-  return { title: { absolute: meta.title }, description: meta.description, alternates: alternatesFor(locale, "/it") };
+  return withShareCard(locale, { title: { absolute: meta.title }, description: meta.description, alternates: alternatesFor(locale, "/it") });
 }
 
 export default async function ItIndexPage({ params }: { params: Promise<{ locale: string }> }) {

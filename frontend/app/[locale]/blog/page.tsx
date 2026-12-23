@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { getAllPosts } from "@/lib/blog";
 
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { localePath } from "@/lib/locale-path";
 
 // Title and description are still static (not per-locale) — out of scope for
@@ -15,11 +15,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   // from the catalogue since 2026-09-05: the snippet was English in every language
   const t = await getTranslations({ locale, namespace: "blog" });
-  return {
+  return withShareCard(locale, {
     title: t("metadata.title"),
     description: t("metadata.description"),
     alternates: alternatesFor(locale, "/blog"),
-  };
+  });
 }
 
 export default async function BlogPage({ params }: { params: Promise<{ locale: string }> }) {

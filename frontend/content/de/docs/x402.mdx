@@ -1,5 +1,6 @@
 ---
 title: "x402-Zahlungen"
+metaTitle: "IBAN-Prüfung je Aufruf mit x402 zahlen: USDC auf Base, ohne Konto"
 description: "Wie x402-Mikrozahlungen funktionieren — Pay-per-Request mit USDC, keine API-Schlüssel erforderlich."
 order: 4
 ---
@@ -12,7 +13,7 @@ IBANforge verwendet das **x402-Protokoll** zur Authentifizierung und Abrechnung.
 
 Stellen Sie es sich wie eine Mautstraße vor: Jeder API-Aufruf kostet einen Bruchteil eines Cents, und die Zahlung erfolgt direkt mit Ihrer HTTP-Anfrage.
 
-1. **Ihr Client** sendet eine API-Anfrage mit einem `X-PAYMENT`-Header, der eine signierte USDC-Zahlung enthält
+1. **Ihr Client** sendet eine API-Anfrage mit einem `PAYMENT-SIGNATURE`-Header, der eine signierte USDC-Zahlung enthält
 2. **IBANforge** verifiziert die Zahlung über den x402-Vermittler
 3. **Bei Gültigkeit** wird die Anfrage verarbeitet und die Antwort zurückgegeben
 4. **Bei fehlender oder ungültiger Zahlung** erhalten Sie eine `402 Payment Required`-Antwort mit Preisinformationen
@@ -64,16 +65,16 @@ HTTP/1.1 402 Payment Required
 }
 ```
 
-The same requirements travel in the `PAYMENT-REQUIRED` response header, base64
-encoded. Clients that read the header and clients that read the body get the
-same terms.
+Dieselben Bedingungen stehen base64-kodiert im Antwort-Header `PAYMENT-REQUIRED`.
+Ein Client, der den Header liest, und ein Client, der den Body liest, erhalten
+dieselben Bedingungen.
 
-Amounts are atomic units: USDC has 6 decimals, so `"5000"` is $0.005. The
-network is CAIP-2 — `eip155:8453` is Base mainnet.
+Beträge sind atomare Einheiten: USDC hat 6 Dezimalstellen, `"5000"` sind also
+$0.005. Das Netzwerk steht in CAIP-2-Schreibweise: `eip155:8453` ist Base Mainnet.
 
-> **Older v1 clients still settle.** We announce v2, but the paywall accepts a
-> v1 `X-PAYMENT` signature as readily as a v2 `PAYMENT-SIGNATURE` one, so an
-> integration written against the v1 shape keeps working.
+> **Ältere v1-Clients können weiterhin zahlen.** Wir kündigen v2 an, aber die
+> Bezahlschranke akzeptiert eine v1-Signatur in `X-PAYMENT` ebenso wie eine
+> v2-Signatur in `PAYMENT-SIGNATURE`: Eine für v1 geschriebene Integration läuft weiter.
 
 Diese Antwort teilt Ihrem Client genau mit, was zu zahlen ist, wohin und auf welchem Netzwerk (Base L2).
 
@@ -85,23 +86,34 @@ Jeder HTTP-Client, der das x402-Protokoll implementiert, kann automatisch bezahl
 
 Das offizielle x402 TypeScript SDK wickelt Zahlungen automatisch ab:
 
-```typescript
-import { paymentMiddleware } from "x402/client";
-
-const client = paymentMiddleware(fetch, {
-  walletPrivateKey: process.env.WALLET_PRIVATE_KEY,
-});
-
-// Zahlungen erfolgen automatisch — verwenden Sie fetch wie gewohnt
-const response = await client(
-  "https://api.ibanforge.com/v1/iban/validate",
-  {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ iban: "CH1000230000000012345" }),
-  }
-);
+```bash
+npm install @x402/fetch @x402/evm viem
 ```
+
+```typescript
+import { wrapFetchWithPayment, x402Client } from "@x402/fetch";
+import { ExactEvmScheme, toClientEvmSigner } from "@x402/evm";
+import { createPublicClient, http } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import { base } from "viem/chains";
+
+const account = privateKeyToAccount(process.env.WALLET_KEY as `0x${string}`);
+const publicClient = createPublicClient({ chain: base, transport: http() });
+const client = new x402Client().register(
+  "eip155:8453",
+  new ExactEvmScheme(toClientEvmSigner(account, publicClient)),
+);
+const payingFetch = wrapFetchWithPayment(fetch, client);
+
+// Ein 402 wird für Sie signiert, bezahlt (0,005 $) und wiederholt
+const response = await payingFetch("https://api.ibanforge.com/v1/iban/validate", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ iban: "CH1000230000000012345" }),
+});
+```
+
+Wallet, Budget und der günstigere Weg bei hohem Volumen: [als Agent bezahlen](/de/docs/pay-as-an-agent).
 
 ### Manuelle Integration
 
@@ -109,8 +121,8 @@ Wenn Sie Zahlungen selbst abwickeln möchten, ist der Ablauf wie folgt:
 
 1. Senden Sie eine Anfrage an den API-Endpunkt
 2. Wenn Sie eine `402`-Antwort erhalten, parsen Sie das `accepts`-Objekt aus der Antwort
-3. Erstellen und signieren Sie eine USDC-Überweisung auf Base für den angegebenen Betrag
-4. Wiederholen Sie Ihre Anfrage mit dem `X-PAYMENT`-Header, der die signierte Zahlung enthält
+3. Signieren Sie eine USDC-Überweisungsermächtigung (EIP-3009) auf Base für den angegebenen Betrag
+4. Wiederholen Sie Ihre Anfrage mit dem `PAYMENT-SIGNATURE`-Header, der die signierte Zahlung enthält (`X-PAYMENT` bei einem v1-Client)
 
 ## Kostenloses Testen
 

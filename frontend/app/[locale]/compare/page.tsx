@@ -2,7 +2,7 @@ import { JourneyActions } from "@/components/journey-actions";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Check, Scale, X } from "lucide-react";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import Link from "next/link";
 import { localePath } from "@/lib/locale-path";
 import { alternativesCopy, vendorPath } from "../alternatives/page-data";
@@ -15,11 +15,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "compare" });
-  return {
+  return withShareCard(locale, {
     title: t("meta.title"),
     description: t("meta.description"),
     alternates: alternatesFor(locale, "/compare"),
-  };
+  });
 }
 
 // Row keys of the comparison table — content lives in i18n (compare.table.rows.*).
@@ -40,6 +40,30 @@ const ROWS = [
 
 const COLS = ["ibanforge", "abstract", "ibancom", "ibanapi", "libs"] as const;
 const OTHERS = [0, 1, 2, 3, 4] as const;
+
+/** The ten services of the price table, in the order of the catalogue. */
+const ANSWER = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+const ANSWER_COLS = ["service", "smallest", "thousand", "free", "coverage"] as const;
+/** Our own line, set apart the way the capability table does it. */
+const ANSWER_OURS = 3;
+/** The pages the lines were read on, prices then coverage, in the order of the lines (ours left out). */
+const ANSWER_SOURCES = [
+  "https://openiban.com/",
+  "https://github.com/mdomke/schwifty",
+  "https://ibanchecker.cash/pricing",
+  "https://ibanchecker.cash/",
+  "https://marketplace.apilayer.com/bank_data-api",
+  "https://www.ibantest.com/de/preise",
+  "https://www.ibantest.com/de/ibantest-service-abdeckung",
+  "https://ibanapi.com/prices",
+  "https://ibanapi.com/",
+  "https://fincodesapi.com/pricing",
+  "https://fincodesapi.com/",
+  "https://www.iban.com/pricing",
+  "https://www.iban.com/",
+  "https://developer.iban.com/validation-api",
+  "https://www.abstractapi.com/api/iban-validation",
+] as const;
 
 export default async function ComparePage({
   params,
@@ -76,6 +100,68 @@ export default async function ComparePage({
             {t("disclosure")}
           </p>
         </div>
+      </section>
+
+      {/* ── The answer first: what it costs with the bank and the BIC (23/12/2026) ──
+          The question people arrive with, answered before the capability table. */}
+      <section aria-labelledby="compare-answer" className="px-4 pb-14 max-w-6xl mx-auto w-full">
+        <h2 id="compare-answer" className="text-2xl sm:text-3xl font-semibold tracking-tight mb-3 text-center text-balance">
+          {t("answer.heading")}
+        </h2>
+        <p className="text-sm text-muted-foreground text-center mb-7 max-w-3xl mx-auto" style={{ lineHeight: 1.65 }}>
+          {t("answer.body")}
+        </p>
+        <div
+          className="rounded-xl border overflow-x-auto"
+          style={{ borderColor: "var(--ink-4)", background: "var(--ink-1)" }}
+        >
+          <table className="w-full text-sm" style={{ minWidth: "900px" }}>
+            <thead>
+              <tr className="border-b" style={{ borderColor: "var(--ink-4)", background: "var(--ink-2)" }}>
+                {ANSWER_COLS.map((col) => (
+                  <th key={col} scope="col" className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
+                    {t(`answer.cols.${col}`)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {ANSWER.map((i) => (
+                <tr
+                  key={i}
+                  className={i < ANSWER.length - 1 ? "border-b" : ""}
+                  style={{
+                    borderColor: "var(--hairline)",
+                    ...(i === ANSWER_OURS ? { background: "rgba(245, 158, 11, 0.04)" } : {}),
+                  }}
+                >
+                  <th
+                    scope="row"
+                    className={`px-4 py-4 align-top text-left text-xs font-mono font-semibold ${i === ANSWER_OURS ? "text-amber-500" : "text-foreground"}`}
+                  >
+                    {t(`answer.rows.${i}.service`)}
+                  </th>
+                  {(["smallest", "thousand", "free", "coverage"] as const).map((col) => (
+                    <td key={col} className="px-4 py-4 align-top text-xs text-muted-foreground" style={{ lineHeight: 1.6 }}>
+                      {t(`answer.rows.${i}.${col}`)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-muted-foreground/70 mt-4" style={{ lineHeight: 1.6 }}>
+          {t("answer.note")}{" "}
+          {ANSWER_SOURCES.map((url, i) => (
+            <span key={url}>
+              {i > 0 ? " · " : ""}
+              <a href={url} rel="nofollow noopener" className="underline underline-offset-2 hover:text-muted-foreground">
+                {url.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "")}
+              </a>
+            </span>
+          ))}
+        </p>
       </section>
 
       <section aria-labelledby="compare-use-cases" className="px-4 pb-12 max-w-6xl mx-auto w-full">

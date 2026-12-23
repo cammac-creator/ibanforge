@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { GetKeyButton } from "@/components/api-key-dialog";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { localePath } from "@/lib/locale-path";
 
 const SOURCE_URL = "https://github.com/cammac-creator/ibanforge/tree/main/integrations/sheets";
@@ -15,11 +15,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "sheets" });
-  return {
+  return withShareCard(locale, {
     title: t("metaTitle"),
     description: t("metaDescription"),
     alternates: alternatesFor(locale, "/sheets"),
-  };
+  });
 }
 
 // L'installation actuelle est manuelle ; aucun référencement Marketplace n'est annoncé.

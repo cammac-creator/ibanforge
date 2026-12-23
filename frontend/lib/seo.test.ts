@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { SEO_LOCALES, SITE_URL, alternatesFor, urlFor } from '@/lib/seo';
+import { SEO_LOCALES, SITE_URL, alternatesFor, urlFor, withShareCard } from '@/lib/seo';
+import { getDoc } from '@/lib/mdx';
+import { SUPPORTED_COUNTRIES } from '@/lib/landing-stats';
 import { routing } from '@/i18n/routing';
 
 const APP = resolve(__dirname, '../app');
@@ -111,5 +113,72 @@ describe('where canonicals are declared', () => {
     for (const file of ['[locale]/docs/[slug]/page.tsx', '[locale]/blog/[slug]/page.tsx']) {
       expect(read(file)).toContain('ogImageFor(locale)');
     }
+  });
+});
+
+/** What a chat, a social network or an answer engine shows when a page is shared (23/12/2026). */
+describe('withShareCard', () => {
+  const plain = { title: 'Pricing', description: 'What it costs.', alternates: alternatesFor('fr', '/pricing') };
+
+  it('names the page, once with the brand, under its own URL', () => {
+    const card = withShareCard('fr', plain);
+    expect(card.title).toBe('Pricing');
+    expect(card.openGraph).toMatchObject({
+      title: 'Pricing | IBANforge',
+      description: 'What it costs.',
+      url: 'https://ibanforge.com/fr/pricing',
+      locale: 'fr_FR',
+      alternateLocale: ['en_US', 'de_DE'],
+    });
+    expect(card.twitter).toMatchObject({ title: 'Pricing | IBANforge', description: 'What it costs.' });
+  });
+
+  it('leaves an absolute title as it is', () => {
+    const card = withShareCard('en', { ...plain, title: { absolute: 'Pricing, by IBANforge' } });
+    expect(card.openGraph).toMatchObject({ title: 'Pricing, by IBANforge' });
+  });
+
+  it('invents neither a URL nor another language when the page declares none', () => {
+    const card = withShareCard('de', { title: 'Seite' });
+    expect(card.openGraph).not.toHaveProperty('url');
+    expect(card.openGraph).not.toHaveProperty('alternateLocale');
+  });
+
+  it('keeps the card a page wrote, and fills the twitter half it forgot', () => {
+    const own = { type: 'article' as const, title: 'My card' };
+    const card = withShareCard('en', { ...plain, openGraph: own });
+    expect(card.openGraph).toBe(own);
+    expect(card.twitter).toMatchObject({ title: 'Pricing | IBANforge' });
+    const both = withShareCard('en', { ...plain, openGraph: own, twitter: { title: 'Mine' } });
+    expect(both.twitter).toEqual({ title: 'Mine' });
+  });
+
+  it('wraps the two content pages, which write their own openGraph and no twitter', () => {
+    for (const file of ['[locale]/docs/[slug]/page.tsx', '[locale]/blog/[slug]/page.tsx']) {
+      expect(read(file)).toContain('return withShareCard(locale, {');
+    }
+  });
+});
+
+describe('the title a search result shows for a documentation page', () => {
+  it('is metaTitle when the page has one, its short title otherwise', () => {
+    const { meta } = getDoc('iban-validate', 'en');
+    expect(meta.metaTitle).toBeTruthy();
+    expect(meta.metaTitle).not.toBe(meta.title);
+    expect(read('[locale]/docs/[slug]/page.tsx')).toContain('doc.meta.metaTitle ?? doc.meta.title');
+  });
+});
+
+describe('the figures of the home descriptions', () => {
+  it('state the countries and the entry price the code applies', () => {
+    // One kind of space: the French text may use non-breaking ones.
+    const layout = read('[locale]/layout.tsx').replace(/[\u00a0\u202f]/g, ' ');
+    const offers = readFileSync(resolve(__dirname, '../../src/lib/payment-links.ts'), 'utf8');
+    const entry = offers.match(/slug: '1k', credits: 1000, priceUsd: (\d+)/);
+    expect(entry).not.toBeNull();
+    const price = entry![1];
+    expect(layout).toContain(`in ${SUPPORTED_COUNTRIES} IBAN countries. $${price} per 1,000 validations`);
+    expect(layout).toContain(`dans ${SUPPORTED_COUNTRIES} pays de l’IBAN. ${price} $ les 1 000 validations`);
+    expect(layout).toContain(`in ${SUPPORTED_COUNTRIES} IBAN-Ländern. ${price} $ je 1.000 Prüfungen`);
   });
 });

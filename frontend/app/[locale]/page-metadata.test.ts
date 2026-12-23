@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const read = (rel: string) => readFileSync(resolve(__dirname, rel), "utf8");
@@ -130,5 +130,44 @@ function codeOnly(source: string): string {
 describe.each(DEDUPED_TITLE_PAGES)("%s", (file) => {
   it("does not re-append the brand the layout's title template already adds", () => {
     expect(codeOnly(read(file))).not.toMatch(/\|\s*IBANforge["`]/);
+  });
+});
+
+/**
+ * Found on 23/12/2026: a page that set a `title` and no `openGraph` inherited the
+ * layout's, so a link to the prices or the comparison announced the home page.
+ * Every page that builds its own metadata carries its own card, by the helper or
+ * by hand, in the page or in the data file beside it. The home is the one the
+ * layout's card describes.
+ */
+function pagesUnder(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return entry.name === "dashboard" ? [] : pagesUnder(path);
+    return /^(page|layout)\.tsx$/.test(entry.name) ? [path] : [];
+  });
+}
+
+describe("the share card of every page", () => {
+  const own = pagesUnder(__dirname)
+    .map((path) => relative(__dirname, path))
+    .filter((file) => !["page.tsx", "layout.tsx"].includes(file))
+    .filter((file) => /generateMetadata/.test(read(file)))
+    // A page kept out of every index (a private step, a key handover) announces nothing.
+    .filter((file) => !/index:\s*false/.test(read(file)));
+
+  it("finds the pages (this guard would otherwise pass on nothing)", () => {
+    expect(own.length).toBeGreaterThan(35);
+    expect(own).toContain("compare/page.tsx");
+  });
+
+  it.each(own)("%s names its own subject, not the home's", (file) => {
+    const beside = resolve(__dirname, dirname(file));
+    const data = readdirSync(beside)
+      .concat(readdirSync(resolve(beside, "..")).map((name) => join("..", name)))
+      .filter((name) => /page-data\.ts$/.test(name))
+      .map((name) => readFileSync(join(beside, name), "utf8"));
+    const sources = [read(file), ...data].join("\n");
+    expect(sources).toMatch(/withShareCard\(|openGraph:/);
   });
 });

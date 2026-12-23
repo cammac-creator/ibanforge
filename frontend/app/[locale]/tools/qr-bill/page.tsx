@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { QrBillClient } from "@/components/qr-bill-client";
 import { ClientMessages } from "@/components/client-messages"
 import { GetKeyButton } from "@/components/api-key-dialog";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { localePath } from "@/lib/locale-path";
 import { COMBINED_EXAMPLE, REQUEST_EXAMPLE, RESPONSE_EXAMPLE } from "@/lib/qr-bill-examples";
 
@@ -33,11 +33,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "qrBill" });
-  return {
+  return withShareCard(locale, {
     title: t("metaTitle"),
     description: t("metaDescription"),
     alternates: alternatesFor(locale, "/tools/qr-bill"),
-  };
+  });
 }
 
 export default async function QrBillPage({

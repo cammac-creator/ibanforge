@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { ApiReferenceClient } from "./client";
 
 /**
@@ -25,11 +25,11 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "openapi" });
-  return {
+  return withShareCard(locale, {
     title: t("title"),
     description: t("description"),
     alternates: alternatesFor(locale, "/openapi"),
-  };
+  });
 }
 
 export default async function OpenApiPage({

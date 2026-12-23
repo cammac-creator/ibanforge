@@ -3,7 +3,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import { getTranslations } from "next-intl/server";
 import { getPost } from "@/lib/blog";
 import { mdxOptions, mdxComponentsForLocale } from "@/lib/mdx";
-import { alternatesFor, ogImageFor, urlFor } from "@/lib/seo";
+import { alternatesFor, ogImageFor, urlFor, withShareCard } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { localePath } from "@/lib/locale-path";
@@ -27,7 +27,7 @@ export async function generateMetadata({
   const post = tryGetPost(slug, locale);
   if (!post) return { title: { absolute: "Not Found — IBANforge Blog" } };
   const url = urlFor(locale, `/blog/${slug}`);
-  return {
+  return withShareCard(locale, {
     // `absolute` opts out of the layout's "%s | IBANforge" template, so the
     // brand appears exactly once here already (WEB-20 does not bite on this
     // page).
@@ -48,7 +48,7 @@ export async function generateMetadata({
       // articles, the pages most often shared, had no share card (WEB-12).
       images: [ogImageFor(locale)],
     },
-  };
+  });
 }
 
 export default async function BlogPostPage({

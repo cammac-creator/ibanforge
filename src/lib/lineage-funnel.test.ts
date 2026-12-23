@@ -296,6 +296,27 @@ describe('ventilation par porte de naissance', () => {
     expect(web.first_result_24h).toMatchObject({ numerator: 1, denominator: 1, pending: 1 });
   });
 
+  it('le premier résultat se lit en deux moitiés, API directe et autres portes', () => {
+    // Trois clés de robot par l'API directe, une personne par la même porte.
+    lineage({ birth: daysAgo(3), birthSource: 'api-direct' });
+    lineage({ birth: daysAgo(3), birthSource: 'api-direct' });
+    lineage({ birth: daysAgo(3), birthSource: 'api-direct' });
+    lineage({ birth: daysAgo(3), birthSource: 'api-direct', firstSuccess: daysAgo(3, -1) });
+    lineage({ birth: daysAgo(3), birthSource: 'site-signup', firstSuccess: daysAgo(3, -1) });
+    // Sans porte enregistrée, et née il y a deux heures : du côté des autres portes.
+    lineage({ birth: daysAgo(3) });
+    lineage({ birth: daysAgo(0, 2) });
+    const f = funnel();
+    const split = f.first_result_24h_split;
+    expect(split.api_direct).toMatchObject({ numerator: 1, denominator: 4, pending: 0 });
+    expect(split.other_doors).toMatchObject({ numerator: 1, denominator: 2, pending: 1 });
+    // Une partition : rien de perdu, rien de compté deux fois, et l'indicateur ne bouge pas.
+    const whole = f.indicators.first_result_24h;
+    for (const k of ['numerator', 'denominator', 'pending'] as const) {
+      expect(split.api_direct[k] + split.other_doors[k], k).toBe(whole[k]);
+    }
+  });
+
   it('une porte absente devient le seau (none)', () => {
     lineage({ birth: daysAgo(3) });
     const bucket = funnel().by_birth_source.find((b) => b.name === '(none)')!;

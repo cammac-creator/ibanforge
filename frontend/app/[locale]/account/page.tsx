@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { AccountApp } from "@/components/account/account-app";
 import { GetKeyButton } from "@/components/api-key-dialog";
 import { ClientMessages } from "@/components/client-messages"
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 
 /**
  * La page du compte client (« Mon compte »).
@@ -21,7 +21,7 @@ import { alternatesFor } from "@/lib/seo";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "account" });
-  return {
+  return withShareCard(locale, {
     // No "| IBANforge" suffix: the locale layout's title template already
     // appends it (WEB-20, audit 2026-09-01).
     title: t("title"),
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     // Nothing here is indexable — the page is empty without a key, and we do
     // not want a credential form competing with the docs in search results.
     robots: { index: false, follow: true },
-  };
+  });
 }
 
 export default async function AccountPage({ params }: { params: Promise<{ locale: string }> }) {

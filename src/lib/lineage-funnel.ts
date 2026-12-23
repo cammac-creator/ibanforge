@@ -35,6 +35,7 @@
  * depuis le démarrage de la nouvelle mesure ».
  */
 import { getStatsDB } from './db.js';
+import { AUTOMATED_DOOR } from './door-board.js';
 import { registerInternalEmailFn } from './internal-accounts.js';
 import {
   DEVICE_BIRTH_SOURCES,
@@ -173,6 +174,14 @@ export interface LineageFunnel {
     paid_key_delivered: FunnelIndicator;
     paid_use_7d: FunnelIndicator;
   };
+  /**
+   * Le premier résultat sous 24 h, coupé en deux : clés nées par l'API directe (ni
+   * navigateur, ni source déclarée), et toutes les autres (23.12.2026). La première moitié porte les programmes qui lisent la
+   * description de l'API et appellent chaque route, création de clé comprise : mêlés au
+   * reste, ils font bouger `indicators.first_result_24h` sans que rien ne change pour une
+   * personne. Les deux moitiés partitionnent la cohorte ; `indicators` ne change pas.
+   */
+  first_result_24h_split: { api_direct: FunnelIndicator; other_doors: FunnelIndicator };
   /** Part des lignées activées dont le contexte du premier succès reste inconnu. */
   unknown_context_share: FunnelShare;
   /** Part des clés payées remises qui sont reliées à une lignée d'essai. */
@@ -659,6 +668,13 @@ export function getLineageFunnel(opts: FunnelOptions = {}): LineageFunnel {
   );
   const byEntryPage = entryBuckets('entry_page_category(c.entry_landing)', ENTRY_PAGES);
 
+  // La même cohorte en deux moitiés, en une seule lecture. Une naissance sans porte
+  // enregistrée va avec les autres portes.
+  const [apiDirect, otherDoors] = entryBuckets(
+    `CASE WHEN c.birth_source = '${AUTOMATED_DOOR}' THEN 'api_direct' ELSE 'other_doors' END`,
+    ['api_direct', 'other_doors'],
+  );
+
   // ── Ventilation par PORTE de naissance, bornée à la lecture ─────────────
   //
   // La liste des seaux est tirée de la cohorte ADMISSIBLE et non des lignées
@@ -848,6 +864,10 @@ export function getLineageFunnel(opts: FunnelOptions = {}): LineageFunnel {
       paid_key_delivered: indicator(n5, d5, 0),
       paid_use_7d: indicator(n6, d6, p6),
     },
+    first_result_24h_split: {
+      api_direct: apiDirect.first_result_24h,
+      other_doors: otherDoors.first_result_24h,
+    },
     unknown_context_share: share(unknownContext, activated),
     paid_link_coverage: share(paidLinked, paidDelivered),
     by_birth_source: byBirthSource,
@@ -867,6 +887,7 @@ export function getLineageFunnel(opts: FunnelOptions = {}): LineageFunnel {
       "by_first_client vient d'une liste FERMEE de familles derivees de l'User-Agent ; l'User-Agent lui-meme n'entre jamais dans lineage_facts. Deux seaux ne sont pas des familles : (none) = nee et JAMAIS activee, (unknown) = activee AVANT que la famille soit enregistree. Les dix seaux partitionnent la cohorte, leur somme vaut lineages.admissible.",
       "La famille browser est posee quand l'appel porte le marqueur de contexte demo. Ce marqueur est DECLARE par le client, exactement comme l'User-Agent : deux observations, aucune preuve.",
       "L'integration n8n ne pose aucun User-Agent a nous : ses appels tombent dans other, et aucune famille n8n n'existe.",
+      "first_result_24h_split coupe la meme cohorte en deux : api_direct (cle creee sans navigateur ni source declaree, ou avec la source api-direct ; les robots qui essaient chaque route s'y trouvent) et other_doors. Une personne peut aussi arriver par api_direct : lire les deux lignes, ne jamais en retirer une.",
     ],
   };
 }

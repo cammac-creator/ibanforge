@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { allCountryCodes, countriesFile, countryName, isNationalRegister } from "@/lib/countries";
 import { localePath } from "@/lib/locale-path";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "countries" });
-  return { title: t("indexTitle"), description: t("indexIntro", { count: countriesFile().count }), alternates: alternatesFor(locale, "/iban") };
+  return withShareCard(locale, { title: t("indexTitle"), description: t("indexIntro", { count: countriesFile().count }), alternates: alternatesFor(locale, "/iban") });
 }
 
 export default async function CountriesIndexPage({ params }: { params: Promise<{ locale: string }> }) {

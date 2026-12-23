@@ -1,6 +1,6 @@
 ---
 title: "ibanforge sur PyPI : un SDK Python pour IBAN, BIC, BC-Nummer suisse et compliance"
-description: "pip install ibanforge — clients Python sync + async pour l'API IBANforge, avec exceptions typées, fallback x402 automatique quand le quota gratuit est épuisé, et génération de clé API en une ligne. Pensé pour fintech et agents IA."
+description: "pip install ibanforge — clients Python sync + async pour l'API IBANforge, avec exceptions typées, une voie x402 quand le quota gratuit est épuisé, et génération de clé API en une ligne. Pensé pour fintech et agents IA."
 date: "2026-04-29"
 ---
 
@@ -17,14 +17,15 @@ Si vous n'avez pas encore de clé API, générez-la dans le même script :
 ```python
 from ibanforge import IBANforge
 
-key = IBANforge.generate_api_key("vous@company.com")
+key = IBANforge.generate_api_key()  # sans e-mail ; affichée une fois, gardez key["api_key"]
 client = IBANforge(api_key=key["api_key"])
 
-result = client.validate_iban("CH9300762011623852957")
-print(result["valid"], result["bic"]["bank_name"])
+result = client.validate_iban("CH1000230000000012345")
+print(result["valid"], (result.get("bic") or {}).get("bank_name"))
+# True UBS Switzerland AG
 ```
 
-Free tier : 200 appels/mois une fois la clé rattachée à une adresse e-mail que vous pouvez lire, comme dans l'exemple ci-dessus (sans adresse, la clé commence plus bas ; conditions actuelles sur la [page des tarifs](/fr/pricing)), sans captcha, sans formulaire d'inscription. La clé est affichée une seule fois — gardez-la. Une fois les 200 appels passés, la même clé continue de fonctionner via x402 (détaillé plus bas).
+Free tier : 200 appels/mois une fois la clé rattachée à une adresse e-mail que vous pouvez lire. La clé ci-dessus ne demande aucune adresse et commence plus bas (conditions actuelles sur la [page des tarifs](/fr/pricing)) ; [rattachez-la à une adresse](/fr/docs/api-keys) quand vous voulez, sans captcha, sans formulaire d'inscription. La clé est affichée une seule fois — gardez-la. Une fois les 200 appels passés, la même clé continue de fonctionner via x402 (détaillé plus bas).
 
 Si vous avez juste besoin du check de format (mod-97 + structure, sans BIC/SEPA/sanctions), c'est gratuit et sans authentification — voir le post d'hier sur [l'endpoint format gratuit](/blog/2026-04-29-free-iban-format-endpoint) :
 
@@ -35,7 +36,7 @@ client = IBANforge()  # pas de clé
 fmt = client.format_iban("CH9300762011623852957")
 print(fmt["valid"], fmt["bban"]["bank_code"])
 print(fmt["upgrade_to_full_validation"])
-# -> "POST /v1/iban/validate ($0.005) — adds BIC, SEPA, VoP, sanctions, Swiss BC-Nummer."
+# -> "valid: true here means the IBAN is well formed (length, structure, mod-97), nothing more. ..."
 ```
 
 Chaque réponse free embarque ce hint `upgrade_to_full_validation` — un agent qui veut plus de profondeur sait directement où aller, sans passer par la doc.
@@ -48,7 +49,7 @@ Chaque réponse free embarque ce hint `upgrade_to_full_validation` — un agent 
 | `validate_iban(iban)` | `/v1/iban/validate` | 0,005 $ | Enrichissement complet — BIC, pays, SEPA, VoP, risque, BC-Nummer suisse |
 | `validate_batch(ibans)` | `/v1/iban/batch` | 0,002 $/IBAN | Jusqu'à 100 IBAN par appel |
 | `lookup_bic(code)` | `/v1/bic/{code}` | 0,003 $ | plus de 120 000 entrées BIC (38K enrichies LEI via GLEIF) — banque, pays, ville, LEI |
-| `lookup_ch_clearing(iid)` | `/v1/ch/clearing/{iid}` | 0,003 $ | 1 100+ entrées SIX BankMaster — participation complète aux rails + QR-IID, la donnée de clearing suisse la plus profonde de toutes les API publiques |
+| `lookup_ch_clearing(iid)` | `/v1/ch/clearing/{iid}` | 0,003 $ | 1 100+ entrées SIX BankMaster — participation complète aux rails + QR-IID |
 | `check_compliance(iban)` | `/v1/iban/compliance` | 0,02 $ | Sanctions OFAC + FATF + SEPA Instant + VoP + risk score |
 
 Type hints partout via `TypedDict`. Compatible Python 3.9+. 16 tests unitaires qui passent (HTTP mocké via respx).
@@ -76,7 +77,7 @@ out = asyncio.run(validate_many(ibans))
 
 Pour des batches au-delà de quelques dizaines d'IBAN, préférez `validate_batch(ibans)` à `asyncio.gather` : un seul aller-retour HTTP coûte moins que N, et le prix par IBAN tombe à 0,002 $.
 
-## Quota gratuit avec fallback x402 automatique
+## Quota gratuit, puis une voie x402
 
 La plupart des API fintech vous accueillent avec un `HTTP 429 quota_exceeded` dès que le free tier est consommé. Fin du script. L'API IBANforge fait autrement : quand une clé authentifiée atteint sa limite mensuelle, la requête bascule vers le middleware x402 au lieu de retourner 429. La réponse devient `HTTP 402 Payment Required` avec le tarif de l'endpoint, et un agent qui possède un wallet sur Base L2 peut signer une autorisation USDC et compléter l'appel en 1-2 secondes.
 
@@ -99,10 +100,11 @@ client = IBANforge(api_key="ifk_...")
 try:
     out = client.validate_iban("CH9300762011623852957")
 except AuthError:
-    print("Clé absente ou invalide — appelez IBANforge.generate_api_key(email).")
+    print("Clé absente ou invalide — appelez IBANforge.generate_api_key().")
 except PaymentRequiredError as e:
     # 402 = quota épuisé, l'API demande un micropaiement x402
-    price = (e.body or {}).get("accepts", [{}])[0].get("maxAmountRequired")
+    # `amount` est en unités atomiques : l'USDC a 6 décimales
+    price = int((e.body or {})["accepts"][0]["amount"]) / 1_000_000
     print(f"Il faut payer {price} USDC via x402 pour débloquer cet appel.")
 except QuotaExhaustedError:
     # Cas rare — seulement quand l'API renvoie explicitement 429 quota_exceeded
@@ -119,7 +121,7 @@ except IBANforgeError as e:
 
 Voilà l'arbre complet. `IBANforgeError` est la classe de base — attrapez-la si la distinction ne vous intéresse pas.
 
-Le même code marche sans aucune clé API : instanciez `IBANforge()` sans clé, et chaque appel payant remontera immédiatement un `PaymentRequiredError`. Signature x402, nouvelle requête, c'est passé. Pas d'inscription, pas d'humain dans la boucle.
+Le même code marche sans aucune clé API : instanciez `IBANforge()` sans clé. `validate_iban` utilise d'abord l'essai hebdomadaire sans clé ; ensuite, et tout de suite pour les autres appels payants, vous recevez un `PaymentRequiredError`. Signature x402, nouvelle requête, c'est passé. Pas d'inscription, pas d'humain dans la boucle.
 
 ## Pour les agents LangChain / LlamaIndex / CrewAI
 
@@ -147,29 +149,22 @@ C'est tout. Branchez `validate_iban` sur votre `AgentExecutor`, votre Crew CrewA
 `check_compliance` renvoie sanctions, SEPA, VoP, FATF et un risk score 0-100 d'un seul coup :
 
 ```python
-out = client.check_compliance("DE89370400440532013000")
+out = client.check_compliance("GB29NWBK60161331926819")
 
-# {
-#   "iban": "DE89370400440532013000",
-#   "valid": true,
-#   "country": {"code": "DE", "name": "Germany"},
-#   "sanctions": {"ofac": false},
-#   "fatf": {"high_risk": false, "monitored": false},
-#   "sepa": {"reachable": true, "instant": null},
-#   "vop": {"participant": null},
-#   "risk_score": 5,
-#   "recommended_action": "allow"
-# }
+verdict = out["compliance"]
+print(verdict["risk_level"], verdict["risk_score"])
+print(verdict["sanctions"]["matched_lists"])
 
-if out["recommended_action"] == "block":
-    raise PermissionError(f"Compliance block : {out}")
-elif out["recommended_action"] == "review":
-    queue_for_human_review(out)
+# « low » n'autorise pas un paiement. institution_listed vaut None quand la banque n'a pas pu
+# être contrôlée ; « unassessable » : IBAN invalide, rien n'a été contrôlé.
+bank_screened = verdict["sanctions"].get("institution_listed") is False
+if bank_screened and verdict["risk_level"] == "low":
+    continue_with_payee_checks(out)
 else:
-    proceed_with_payout(out)
+    queue_for_human_review(out)
 ```
 
-Un appel à 0,02 $ remplace cinq vérifications vendor séparées. À titre informatif, ce n'est pas un produit AML/CFT régulé — mais c'est exactement ce qu'il faut comme pré-flight avant un payout, une relance ou un démarrage KYC.
+Un appel à 0,02 $. Le contrôle des sanctions porte sur la banque (son BIC), pas sur le nom du bénéficiaire. À titre informatif, ce n'est pas un produit AML/CFT régulé — mais c'est exactement ce qu'il faut comme pré-flight avant un payout, une relance ou un démarrage KYC.
 
 ## Liens
 

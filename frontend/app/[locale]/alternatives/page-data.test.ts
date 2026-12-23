@@ -112,7 +112,7 @@ describe("les faits sur les fournisseurs", () => {
     }
   })
 
-  it("une relecture plus récente date la page de ce fournisseur, et la ligne de /compare", () => {
+  it("une relecture plus récente date la page de ce fournisseur, et la note de /compare", () => {
     // AbstractAPI relu le 09.11.2026, les autres gardent READ_ON.
     for (const slug of VENDOR_SLUGS) {
       const day = vendorReadOn(slug)
@@ -131,7 +131,18 @@ describe("les faits sur les fournisseurs", () => {
       const day = formatDayWords(vendorReadOn("abstractapi"), locale)
       expect(messages[locale].compare.footnote, locale).toContain(day)
       expect(messages[locale].compare.footnote, locale).toContain(formatDayWords(READ_ON, locale))
-      expect(messages[locale].compare.table.rows.pricing.abstract, locale).toContain(day)
+    }
+  })
+
+  it("llms.txt annonce la comparaison avec la date et le nombre de services de la page", () => {
+    // La ligne est recopiée à la main dans deux fichiers : elle suit la page, ou l'essai rougit.
+    const description = en.compare.meta.description
+    const told = description.slice(0, description.indexOf(":"))
+    expect(told).toMatch(/ten services.*\d{1,2} \w+ \d{4}$/)
+    expect(en.compare.answer.rows).toHaveLength(10)
+    for (const file of ["llms.txt", "llms-full.txt"]) {
+      const text = readFileSync(resolve(FRONTEND, "public", file), "utf8")
+      expect(text, file).toContain(`- ${told}: https://ibanforge.com/compare?src=llms`)
     }
   })
 

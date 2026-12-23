@@ -1,12 +1,13 @@
 ---
 title: "Valider un IBAN"
-description: "POST /v1/iban/validate — Valider un IBAN unique avec verification de checksum, analyse BBAN, recherche BIC, informations SEPA, classification emetteur et indicateurs de risque."
+metaTitle: "Valider un IBAN par API : banque, BIC et code bancaire"
+description: "POST /v1/iban/validate — Valider un IBAN unique avec vérification de checksum, analyse BBAN, recherche BIC, informations SEPA, classification émetteur et indicateurs de risque."
 order: 1
 ---
 
 # Valider un IBAN
 
-Validez un IBAN unique avec verification complete du checksum, analyse de la structure BBAN specifique au pays, recherche automatique du BIC et de l'etablissement, donnees de conformite SEPA, classification de l'emetteur (banque vs. EMI/neobanque) et indicateurs de risque pour les agents de conformite. La longueur et le découpage de chaque pays, avec l'exemple officiel et le registre consulté, sont sur [IBAN par pays](/fr/iban).
+Validez un IBAN unique avec vérification complète du checksum, analyse de la structure BBAN spécifique au pays, recherche automatique du BIC et de l'établissement, données de conformité SEPA, classification de l'émetteur (banque vs. EMI/néobanque) et indicateurs de risque pour les agents de conformité. La longueur et le découpage de chaque pays, avec l'exemple officiel et le registre consulté, sont sur [IBAN par pays](/fr/iban).
 
 ## Essayez dans votre navigateur, sans clé
 
@@ -53,11 +54,11 @@ POST https://api.ibanforge.com/v1/iban/validate
 
 | Champ | Type | Description |
 |---|---|---|
-| `iban` | `string` | L'IBAN a valider. Les espaces et tirets sont supprimes automatiquement. Insensible a la casse. |
+| `iban` | `string` | L'IBAN à valider. Les espaces et tirets sont supprimés automatiquement. Insensible à la casse. |
 
-## Reponse
+## Réponse
 
-### Succes (200)
+### Succès (200)
 
 ```json
 {
@@ -130,28 +131,28 @@ POST https://api.ibanforge.com/v1/iban/validate
 }
 ```
 
-### Champs de la reponse
+### Champs de la réponse
 
 **Champs de premier niveau :**
 
-| Champ | Type | Present | Description |
+| Champ | Type | Présent | Description |
 |---|---|---|---|
-| `iban` | `string` | Toujours | IBAN nettoye (majuscules, sans espaces) |
-| `valid` | `boolean` | Toujours | Indique si l'IBAN a passe toutes les verifications |
+| `iban` | `string` | Toujours | IBAN nettoyé (majuscules, sans espaces) |
+| `valid` | `boolean` | Toujours | Indique si l'IBAN a passé toutes les vérifications |
 | `country` | `object` | IBAN valides | Code et nom du pays |
-| `check_digits` | `string` | IBAN valides | Les deux chiffres de controle |
-| `bban` | `object` | IBAN valides | Composants BBAN analyses |
-| `bic` | `object \| null` | IBAN valides | Code BIC/SWIFT et donnees de l'etablissement (null si aucune correspondance trouvee) |
-| `sepa` | `object` | IBAN valides | Adhesion SEPA, schemas et exigence VoP |
-| `issuer` | `object` | IBAN valides avec BIC | Classification de l'etablissement |
+| `check_digits` | `string` | IBAN valides | Les deux chiffres de contrôle |
+| `bban` | `object` | IBAN valides | Composants BBAN analysés |
+| `bic` | `object \| null` | IBAN valides | Code BIC/SWIFT et données de l'établissement (null si aucune correspondance trouvée) |
+| `sepa` | `object` | IBAN valides | Adhésion SEPA, schémas et exigence VoP |
+| `issuer` | `object` | BIC résolu, ou type lu dans un registre officiel | Classification de l'établissement |
 | `bank_code_check` | `object` | IBAN valides | Le code banque se résout-il dans les données de référence — et ce que cette réponse vaut (voir la section « verified » ci-dessous) |
 | `next_steps` | `array` | Selon le cas | Suites recommandées, lisibles par machine (screening conformité, vérification du bénéficiaire…), chacune avec sa raison |
-| `risk_indicators` | `object` | IBAN valides | Signal de risque composite pour la conformite |
-| `clearing` | `object \| null` | IBAN CH/LI valides | Donnees de clearing suisses du SIX BankMaster (BC-Nummer, participation aux rails, QR-IID) ; `null` si l'IID n'y figure pas |
-| `formatted` | `string` | IBAN valides | IBAN formate avec des espaces tous les 4 caracteres |
+| `risk_indicators` | `object` | IBAN valides | Signal de risque composite pour la conformité |
+| `clearing` | `object \| null` | IBAN CH/LI valides | Données de clearing suisses du SIX BankMaster (BC-Nummer, participation aux rails, QR-IID) ; `null` si l'IID n'y figure pas |
+| `formatted` | `string` | IBAN valides | IBAN formaté avec des espaces tous les 4 caractères |
 | `error` | `string` | IBAN invalides | Code d'erreur |
 | `error_detail` | `string` | IBAN invalides | Description de l'erreur lisible par un humain |
-| `cost_usdc` | `number` | Toujours | Cout de cette requete en USDC |
+| `cost_usdc` | `number` | Toujours | Coût de cette requête en USDC |
 | `processing_ms` | `number` | Toujours | Temps de traitement en millisecondes |
 
 **Objet `country` :**
@@ -165,19 +166,19 @@ POST https://api.ibanforge.com/v1/iban/validate
 
 | Champ | Type | Description |
 |---|---|---|
-| `bank_code` | `string` | Identifiant de la banque/l'etablissement extrait du BBAN |
-| `branch_code` | `string?` | Code de l'agence (present pour les pays comme FR, GB, ES, IT) |
-| `account_number` | `string` | Numero de compte extrait du BBAN |
+| `bank_code` | `string` | Identifiant de la banque/l'établissement extrait du BBAN |
+| `branch_code` | `string?` | Code de l'agence (présent pour les pays comme FR, GB, ES, IT) |
+| `account_number` | `string` | Numéro de compte extrait du BBAN |
 
-**Objet `bic`** (present lorsqu'un BIC correspondant est trouve) :
+**Objet `bic`** (présent lorsqu'un BIC correspondant est trouvé) :
 
 | Champ | Type | Description |
 |---|---|---|
-| `code` | `string` | Code BIC/SWIFT tel que la source le publie, 8 ou 11 caracteres ; comparer sur `bic8` |
-| `bic8` | `string` | Les huit caracteres de l'etablissement, et le champ sur lequel comparer un BIC fourni. Le code de branche (les trois derniers caracteres de `code`) est informatif : dans les reseaux cooperatifs il nomme la banque locale et les huit premiers sa centrale de compensation |
-| `redirected_from` | `string?` | Le code de banque demande, quand le registre a repondu pour celui qui a repris sa compensation (CH et LI : SIX redirige un IID concatene). L'IBAN reste valide : une redirection n'est pas un retrait |
-| `bank_name` | `string \| null` | Nom de l'etablissement financier |
-| `city` | `string \| null` | Ville de l'etablissement |
+| `code` | `string` | Code BIC/SWIFT tel que la source le publie, 8 ou 11 caractères ; comparer sur `bic8` |
+| `bic8` | `string` | Les huit caractères de l'établissement, et le champ sur lequel comparer un BIC fourni. Le code de branche (les trois derniers caractères de `code`) est informatif : dans les réseaux coopératifs il nomme la banque locale et les huit premiers sa centrale de compensation |
+| `redirected_from` | `string?` | Le code de banque demandé, quand le registre a répondu pour celui qui a repris sa compensation (CH et LI : SIX redirige un IID concaténé). L'IBAN reste valide : une redirection n'est pas un retrait |
+| `bank_name` | `string \| null` | Nom de l'établissement financier |
+| `city` | `string \| null` | Ville de l'établissement |
 | `basis` | `string` | D'où vient l'appariement code banque → BIC. `national_register` — un registre ou une liste publiés dans le pays impriment ce BIC à côté de ce code banque : aujourd'hui le registre national pour DE, AT, BE, SK, CZ, BG, CH et LI, la liste partielle de la banque centrale pour SM, ME, RS, IL, MN et RU, pour DK, FO et GL la liste IBAN d'e-nettet A/S, la société qui exploite l'infrastructure commune des banques danoises, et pour KZ et GE la liste de la Banque nationale du Kazakhstan et de celle de Géorgie quand elle imprime un BIC de son propre pays ; `curated_map` — notre carte de codes banque maintenue, une clé exacte et non un acte d'attribution ; `directory_prefix` — le repli par préfixe de BIC, qui peut correspondre à plusieurs établissements (voir `bank_code_check.candidates`) |
 | `authoritative` | `boolean` | Ce BIC peut-il être stocké et servir à régler. Dérivé de `basis`, `true` uniquement pour `national_register`. Voir la section « Régler contre ce BIC, ou le traiter comme indicatif ? » ci-dessous |
 
@@ -186,11 +187,11 @@ POST https://api.ibanforge.com/v1/iban/validate
 | Champ | Type | Description |
 |---|---|---|
 | `member` | `boolean` | Indique si ce pays fait partie de la zone SEPA |
-| `schemes` | `string[]` | Schemas SEPA disponibles : `SCT` (virement), `SDD` (prelevement), `SCT_INST` (instantane) |
-| `vop_required` | `boolean` | Indique si la Verification du Beneficiaire (VoP) est obligatoire (reglement UE, depuis oct. 2025 pour la zone euro) |
+| `schemes` | `string[]` | Schémas SEPA disponibles : `SCT` (virement), `SDD` (prélèvement), `SCT_INST` (instantané) |
+| `vop_required` | `boolean` | Indique si la Vérification du bénéficiaire (VoP) est obligatoire (règlement UE, depuis oct. 2025 pour la zone euro) |
 | `vop_participant` | `boolean \| null` | [Préparation VoP](/docs/vop) au niveau banque : `true` quand l'établissement résolu est listé comme prêt au registre du scheme VoP de l'EPC ; `null` quand aucun établissement n'est résolu, ou quand ce registre n'a pas été consulté pour l'appel |
 
-**Objet `issuer`** (present lorsque le BIC est resolu) :
+**Objet `issuer`** (présent quand le BIC est résolu, ou quand un registre officiel donne le type du titulaire du code bancaire, voir `psd_registration`) :
 
 | Champ | Type | Description |
 |---|---|---|
@@ -219,7 +220,7 @@ POST https://api.ibanforge.com/v1/iban/validate
 
 | Champ | Type | Description |
 |---|---|---|
-| `issuer_type` | `string \| null` | Identique a `issuer.type` ; `null` quand aucun établissement n'a été étayé |
+| `issuer_type` | `string \| null` | Identique à `issuer.type` ; `null` quand aucun établissement n'a été étayé |
 | `country_risk` | `string` | `standard`, `elevated` (liste grise FATF) ou `high` (liste noire FATF / haut risque UE) |
 | `test_bic` | `boolean` | Indique si le BIC est un code de test/sandbox |
 | `sepa_reachable` | `boolean` | Indique si le pays du compte est dans la zone SEPA |
@@ -317,7 +318,7 @@ Le bloc allemand porte aussi `method` (le code de méthode de la Bundesbank), `v
 
 ### IBAN invalide (200)
 
-Lorsque l'IBAN est invalide, la reponse renvoie toujours un code 200 mais avec `valid: false` :
+Lorsque l'IBAN est invalide, la réponse renvoie toujours un code 200 mais avec `valid: false` :
 
 ```json
 {

@@ -1,5 +1,6 @@
 ---
 title: "IBAN virtuels et émetteurs de monnaie électronique"
+metaTitle: "IBAN virtuels : banque ou émetteur de monnaie électronique ?"
 description: "Distinguer une banque d’un établissement de monnaie électronique ou de paiement derrière un IBAN, en un appel d’API, et savoir ce qu’aucune API ne peut dire d’un IBAN virtuel."
 order: 7
 ---
@@ -44,7 +45,7 @@ Le bloc à lire dans la réponse :
 - **`classification: "default"`** : il n’y est pas. `type: "bank"` est alors une présomption, parce que la plupart des détenteurs d’un BIC sont des banques.
 - **`classification: "register"`** : le type a été lu dans un registre officiel (aujourd’hui pour l’Espagne).
 - **`type: null`** : le détenteur du BIC est nommé, mais son type n’est pas établi.
-- **Pas de bloc `issuer`** : aucun établissement trouvé pour ce code bancaire.
+- **Pas de bloc `issuer`** : aucun BIC résolu et aucun type lu dans un registre officiel. `bank_code_check.institution` peut tout de même nommer l'établissement.
 - **Un type `curated` est une étiquette, pas un agrément.** Il dit pour quoi l’établissement est connu. Certains fournisseurs de comptes pour des tiers ont un agrément bancaire complet. L’agrément lui-même se lit dans les [registres de l’ABE](https://www.eba.europa.eu/risk-and-data-analysis/data/registers).
 
 ## Ce qu’il ne peut pas dire

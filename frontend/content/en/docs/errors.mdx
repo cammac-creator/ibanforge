@@ -1,5 +1,6 @@
 ---
 title: "Error Reference"
+metaTitle: "IBAN API errors: codes, statuses and what to do"
 description: "The HTTP statuses of the IBANforge API and the error codes its routes share: invalid IBANs, request errors, payment and quota (402), body size (413), rate limit (429), and where to get help."
 order: 6
 ---
@@ -165,7 +166,7 @@ The call can be sent again. If the error persists, please report it with the end
 
 - Without a key, only `POST /v1/iban/validate` has a keyless trial (25 calls a week per source address, reset on Monday at 00:00 UTC). Every other paid route needs a key or a payment
 - Read `cause.reason` in the `402` body when it is there: it names the allowance that ran out
-- For x402: make sure you have USDC on the **Base** network (not Ethereum mainnet), that the wallet private key your client reads (for example `WALLET_PRIVATE_KEY`) is set, and that you use a compatible x402 client SDK
+- For x402: make sure you have USDC on the **Base** network (not Ethereum mainnet), that the wallet private key your client reads (for example `WALLET_KEY`) is set, and that you use a compatible x402 client SDK
 
 ### "Invalid IBAN format" but the IBAN looks correct
 

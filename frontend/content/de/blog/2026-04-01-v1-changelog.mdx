@@ -1,72 +1,72 @@
 ---
-title: "v1.0 — Changelog zur Markteinfuehrung"
-description: "Alles, was in der Erstveroeffentlichung von IBANforge enthalten ist"
+title: "v1.0 — Changelog zur Markteinführung"
+description: "Alles, was in der Erstveröffentlichung von IBANforge enthalten ist"
 date: "2026-04-01"
 ---
 
-> **Ankuendigung vom April 2026.** Die hier beschriebenen Bedingungen galten in diesem Monat und haben sich geaendert. Die aktuellen Bedingungen stehen auf der [Preisseite](/de/pricing) und in der [Dokumentation](/de/docs/api-keys).
+> **Ankündigung vom April 2026.** Die hier beschriebenen Bedingungen galten in diesem Monat und haben sich geändert. Die aktuellen Bedingungen stehen auf der [Preisseite](/de/pricing) und in der [Dokumentation](/de/docs/api-keys).
 
-# v1.0 — Changelog zur Markteinfuehrung
+# v1.0 — Changelog zur Markteinführung
 
-Heute veroeffentlichen wir die erste Version von IBANforge -- eine schnelle, entwicklerfreundliche API zur IBAN-Validierung und BIC/SWIFT-Abfrage, mit x402-Mikrozahlungen und MCP-Unterstuetzung fuer KI-Agenten.
+Heute veröffentlichen wir die erste Version von IBANforge — eine schnelle, entwicklerfreundliche API zur IBAN-Validierung und BIC/SWIFT-Abfrage, mit x402-Mikrozahlungen und MCP-Unterstützung für KI-Agenten.
 
 Hier ist alles, was in v1.0 enthalten ist.
 
 ## IBAN-Validierung
 
-- Deckt **ueber 80 Laender** mit ISO 13616 IBAN-Formaten ab
-- **Mod-97-Pruefsummen**-Verifizierung bei jeder Anfrage
-- **BBAN-Parsing** -- extrahiert Bankleitzahl, Filialnummer und Kontonummer gemaess der Struktur jedes Landes
+- Deckt **über 80 Länder** mit ISO 13616 IBAN-Formaten ab
+- **Mod-97-Prüfsummen**-Verifizierung bei jeder Anfrage
+- **BBAN-Parsing** — extrahiert Bankleitzahl, Filialnummer und Kontonummer gemäss der Struktur jedes Landes
 - Normalisiert Eingaben (Leerzeichen, Grossbuchstaben) vor der Validierung
-- Gibt sowohl formatierte (`CH93 0076 2011 6238 5295 7`) als auch kompakte (`CH9300762011623852957`) Darstellungen zurueck
+- Gibt sowohl formatierte (`CH93 0076 2011 6238 5295 7`) als auch kompakte (`CH9300762011623852957`) Darstellungen zurück
 
 Endpunkt: `POST /v1/iban/validate`
 
 ## BIC/SWIFT-Abfrage
 
-- **Ueber 120.000 BIC-Eintraege** aus oeffentlichen Quellen (GLEIF, SWIFT-Verzeichnis, Bundesbank, SIX, NBP, EBA Step2 SCT)
-- **LEI-Anreicherung** -- die ~38K Eintraege aus GLEIF enthalten den Legal Entity Identifier
-- **Institutsdaten** -- Institutsname, Stadt, Land und Registrierungsstatus
+- **Über 120.000 BIC-Einträge** aus öffentlichen Quellen (GLEIF, SWIFT-Verzeichnis, Bundesbank, SIX, NBP, EBA Step2 SCT)
+- **LEI-Anreicherung** — die ~38K Einträge aus GLEIF enthalten den Legal Entity Identifier
+- **Institutsdaten** — Institutsname, Stadt, Land und Registrierungsstatus
 - BIC-Formatvalidierung (ISO 9362) vor der Datenbankabfrage
-- Unterstuetzt sowohl 8-stellige als auch 11-stellige BIC-Codes
+- Unterstützt sowohl 8-stellige als auch 11-stellige BIC-Codes
 
 Endpunkt: `GET /v1/bic/:code`
 
 ## Batch-Validierung
 
 - Validierung von **bis zu 100 IBANs** in einer einzigen Anfrage
-- Dieselbe Validierungslogik wie beim Einzelendpunkt -- Mod-97, BBAN-Parsing, BIC-Anreicherung
-- Gibt Ergebnisse pro IBAN mit individuellem gueltig/ungueltig-Status zurueck
-- Eine Pauschale fuer den Batch, keine Einzelabrechnung pro IBAN
+- Dieselbe Validierungslogik wie beim Einzelendpunkt — Mod-97, BBAN-Parsing, BIC-Anreicherung
+- Gibt Ergebnisse pro IBAN mit individuellem gültig/ungültig-Status zurück
+- Eine Pauschale für den Batch, keine Einzelabrechnung pro IBAN
 
 Endpunkt: `POST /v1/iban/batch`
 
 ## MCP-Server
 
-IBANforge wird mit einem integrierten **Model Context Protocol (MCP) Server** ausgeliefert, der 4 Tools fuer KI-Agenten bereitstellt:
+IBANforge wird mit einem integrierten **Model Context Protocol (MCP) Server** ausgeliefert, der 4 Tools für KI-Agenten bereitstellt:
 
-- `validate_iban` -- Eine einzelne IBAN validieren und vollstaendig geparste Details erhalten
-- `batch_validate_iban` -- Mehrere IBANs in einem Aufruf validieren
-- `lookup_bic` -- Einen BIC/SWIFT-Code abfragen und Institutsdaten erhalten
-- `compliance_check` -- Vollstaendiger Compliance-Check: Sanktionspruefung, SEPA-Instant-Erreichbarkeit, VoP-Pruefung, Risiko-Score (0-100)
+- `validate_iban` — Eine einzelne IBAN validieren und vollständig geparste Details erhalten
+- `batch_validate_iban` — Mehrere IBANs in einem Aufruf validieren
+- `lookup_bic` — Einen BIC/SWIFT-Code abfragen und Institutsdaten erhalten
+- `compliance_check` — Vollständiger Compliance-Check: Sanktionsprüfung, SEPA-Instant-Erreichbarkeit, VoP-Prüfung, Risiko-Score (0-100)
 
-Verbinden Sie jeden MCP-kompatiblen KI-Agenten (Claude, Cursor usw.) ohne zusaetzlichen Konfigurationsaufwand mit IBANforge.
+Verbinden Sie jeden MCP-kompatiblen KI-Agenten (Claude, Cursor usw.) ohne zusätzlichen Konfigurationsaufwand mit IBANforge.
 
-Lokal ausfuehren: `npm run mcp`
+Lokal ausführen: `npm run mcp`
 
-## x402-Mikrozahlungsunterstuetzung
+## x402-Mikrozahlungsunterstützung
 
-IBANforge verwendet das **x402-Zahlungsprotokoll** -- HTTP-native Mikrozahlungen in USDC. Mit x402 ist kein API-Key noetig: Sie zahlen pro Anfrage, automatisch.
+IBANforge verwendet das **x402-Zahlungsprotokoll** — HTTP-native Mikrozahlungen in USDC. Mit x402 ist kein API-Key nötig: Sie zahlen pro Anfrage, automatisch.
 
 - `POST /v1/iban/validate` — $0.005
 - `POST /v1/iban/batch` — $0.020
 - `GET /v1/bic/:code` — $0.003
 
-Zum Zeitpunkt dieser Ankuendigung lief die API waehrend der Einfuehrungsphase im kostenlosen Modus, vor der Durchsetzung der x402-Zahlungen; diese Phase ist beendet.
+Zum Zeitpunkt dieser Ankündigung lief die API während der Einführungsphase im kostenlosen Modus, vor der Durchsetzung der x402-Zahlungen; diese Phase ist beendet.
 
 ## OpenAPI-Spezifikation
 
-Eine vollstaendige **OpenAPI 3.1-Spezifikation** ist verfuegbar unter:
+Eine vollständige **OpenAPI 3.1-Spezifikation** ist verfügbar unter:
 
 ```
 https://api.ibanforge.com/openapi.json
@@ -76,11 +76,11 @@ Importieren Sie sie in Postman, Insomnia oder jedes OpenAPI-kompatible Tool. Ein
 
 ## Interaktiver Playground
 
-Testen Sie die API direkt in Ihrem Browser unter [ibanforge.com/playground](https://ibanforge.com/playground). Keine Einrichtung erforderlich -- geben Sie eine beliebige IBAN ein und sehen Sie sofort die vollstaendig geparste Antwort.
+Testen Sie die API direkt in Ihrem Browser unter [ibanforge.com/playground](https://ibanforge.com/playground). Keine Einrichtung erforderlich — geben Sie eine beliebige IBAN ein und sehen Sie sofort die vollständig geparste Antwort.
 
 ## Dokumentation
 
-Die vollstaendige Referenzdokumentation ist live unter [ibanforge.com/docs](https://ibanforge.com/docs):
+Die vollständige Referenzdokumentation ist live unter [ibanforge.com/docs](https://ibanforge.com/docs):
 
 - [IBAN-Validierung](/docs/iban-validate)
 - [Batch-Validierung](/docs/iban-batch)
@@ -91,4 +91,4 @@ Die vollstaendige Referenzdokumentation ist live unter [ibanforge.com/docs](http
 
 ---
 
-Fragen oder Feedback? Eroeffnen Sie ein Issue auf GitHub oder kontaktieren Sie uns direkt.
+Fragen oder Feedback? Eröffnen Sie ein Issue auf GitHub oder kontaktieren Sie uns direkt.

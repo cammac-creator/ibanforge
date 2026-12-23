@@ -16,7 +16,7 @@ import {
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { localePath } from "@/lib/locale-path";
 import { OPERATOR_ADDRESS_LINES, TRUST_LINKS, TRUST_PROCESSORS } from "@/lib/trust";
 
@@ -40,11 +40,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "legal.trust" });
-  return {
+  return withShareCard(locale, {
     title: t("meta.title"),
     description: t("meta.description"),
     alternates: alternatesFor(locale, "/trust"),
-  };
+  });
 }
 
 const GLANCE = ["operator", "region", "ibans", "notice"] as const;

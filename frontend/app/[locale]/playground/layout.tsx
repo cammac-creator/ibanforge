@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { ClientMessages } from "@/components/client-messages"
 
 /**
@@ -24,11 +24,11 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "playground" });
-  return {
+  return withShareCard(locale, {
     title: t("metaTitle"),
     description: t("subtitle"),
     alternates: alternatesFor(locale, "/playground"),
-  };
+  });
 }
 
 export default function PlaygroundLayout({ children }: { children: ReactNode }) {

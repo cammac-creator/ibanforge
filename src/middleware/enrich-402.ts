@@ -59,7 +59,7 @@ const PRICING: EndpointPricing[] = [
       // discovery document — it lived only in settled responses. Surfaced.
       // The countries are named since 24/09/2026: "the national registers we
       // mirror" read as every country, and assistants repeated it that way.
-      `Validate a single IBAN (ISO 13616 mod-97) and resolve BIC, country, type of issuer (bank, e-money or payment institution: a virtual-IBAN signal), SEPA and VoP readiness, and Swiss BC-Nummer for CH/LI accounts. Where we read the national register (${codesOf(registerCountries().authoritative)}), the bank code is checked against it, with its as-of date, not just checksummed; elsewhere a partial register or a composite map names the bank without ruling a code out.`,
+      `Validate a single IBAN (ISO 13616 mod-97) and resolve BIC, country, type of issuer (bank, digital bank, e-money or payment institution: a virtual-IBAN signal), SEPA and VoP readiness, and Swiss BC-Nummer for CH/LI accounts. Where we read the national register (${codesOf(registerCountries().authoritative)}), the bank code is checked against it, with its as-of date, not just checksummed; elsewhere a partial register or a composite map names the bank without ruling a code out.`,
     inputSchema: {
       type: 'object',
       required: ['iban'],
@@ -869,15 +869,20 @@ export function enrich402Middleware(): MiddlewareHandler<HonoEnv> {
     // caller learns how to obtain a key or buy credits. A bare `{}` is the
     // dead end this middleware exists to prevent.
     const paywallCause = c.get('paywallCause');
+    // The explanation is written first (23/12/2026). The announcement and its Bazaar
+    // schema run to several kilobytes; a language model that reads a tool result in part
+    // met the payment envelope and never the free key. A key keeps the place of its first
+    // mention and the value of its last, so the ramp is spread twice: first for the order,
+    // last so that nothing in an announcement can replace our words.
+    const readable = {
+      error: 'payment_required',
+      ...paymentErrorField(announcement),
+      ...buildAccessRamp(),
+      ...causeFields(paywallCause),
+      ...accountPageField(c.get('apiKeyPrefix')),
+    };
     const body = stripFreeTierWhenExhausted(
-      {
-        ...(announcement ?? {}),
-        error: 'payment_required',
-        ...paymentErrorField(announcement),
-        ...buildAccessRamp(),
-        ...causeFields(paywallCause),
-        ...accountPageField(c.get('apiKeyPrefix')),
-      },
+      { ...readable, ...(announcement ?? {}), ...readable },
       paywallCause,
     );
     const topupThisKey = topupThisKeyField(c.get('apiKeyHash'), paywallCause?.tier);

@@ -84,7 +84,13 @@ function docsDir(locale: string): string {
 
 export interface DocMeta {
   slug: string;
+  /** The short name, for the sidebar and the breadcrumb. */
   title: string;
+  /**
+   * What a search result shows, when the short name says too little out of
+   * context ("Validate IBAN", "Onboarding"). Optional: `title` otherwise.
+   */
+  metaTitle?: string;
   description: string;
   order: number;
 }
@@ -101,6 +107,7 @@ export function getAllDocs(locale: string = 'en'): DocMeta[] {
       return {
         slug,
         title: data.title || slug,
+        ...(data.metaTitle ? { metaTitle: String(data.metaTitle) } : {}),
         description: data.description || '',
         order: data.order ?? 99,
       };
@@ -124,6 +131,7 @@ export function getDoc(slug: string, locale: string = 'en'): { meta: DocMeta; co
     meta: {
       slug,
       title: data.title || slug,
+      ...(data.metaTitle ? { metaTitle: String(data.metaTitle) } : {}),
       description: data.description || '',
       order: data.order ?? 99,
     },

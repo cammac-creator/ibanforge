@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import {
   REGISTER_INDEX,
   allCountryCodes,
@@ -47,11 +47,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   if (!entry) return { title: "Not Found" };
   const t = await getTranslations({ locale, namespace: "countries" });
   const country = countryName(entry.code, locale, entry.name_en);
-  return {
+  return withShareCard(locale, {
     title: t("metaTitle", { country }),
     description: t("metaDescription", { country, length: entry.length, example: formatIban(entry.example) }),
     alternates: alternatesFor(locale, `/iban/${cc}`),
-  };
+  });
 }
 
 const FIELD_STYLE: Record<string, string> = {

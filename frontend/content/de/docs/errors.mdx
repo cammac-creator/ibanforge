@@ -1,5 +1,6 @@
 ---
 title: "Fehlerreferenz"
+metaTitle: "Fehler der IBAN-API: Codes, Status und was zu tun ist"
 description: "Die HTTP-Statuscodes der IBANforge-API und die Fehlercodes, die ihre Routen teilen: ungültige IBANs, Anfragefehler, Zahlung und Kontingent (402), Grösse des Body (413), Ratenlimit (429), und wo es Hilfe gibt."
 order: 6
 ---
@@ -165,7 +166,7 @@ Der Aufruf kann erneut gesendet werden. Bleibt der Fehler bestehen, melden Sie i
 
 - Ohne Schlüssel hat nur `POST /v1/iban/validate` eine Kostprobe ohne Schlüssel (25 Aufrufe pro Woche und Quelladresse, Rücksetzung am Montag um 00:00 UTC). Jede andere kostenpflichtige Route braucht einen Schlüssel oder eine Zahlung
 - Lesen Sie `cause.reason` im Body des `402`, wenn es dort steht: Es nennt das verbrauchte Kontingent
-- Für x402: Stellen Sie sicher, dass Sie USDC im **Base**-Netzwerk haben (nicht im Ethereum-Mainnet), dass der private Wallet-Schlüssel, den Ihr Client liest (zum Beispiel `WALLET_PRIVATE_KEY`), gesetzt ist und dass Sie ein kompatibles x402-Client-SDK verwenden
+- Für x402: Stellen Sie sicher, dass Sie USDC im **Base**-Netzwerk haben (nicht im Ethereum-Mainnet), dass der private Wallet-Schlüssel, den Ihr Client liest (zum Beispiel `WALLET_KEY`), gesetzt ist und dass Sie ein kompatibles x402-Client-SDK verwenden
 
 ### „Invalid IBAN format", obwohl die IBAN korrekt aussieht
 

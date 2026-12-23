@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { localePath } from "@/lib/locale-path";
 
 /**
@@ -19,11 +19,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "tools.index" });
-  return {
+  return withShareCard(locale, {
     title: t("metaTitle"),
     description: t("metaDescription"),
     alternates: alternatesFor(locale, "/tools"),
-  };
+  });
 }
 
 export default async function ToolsIndexPage({

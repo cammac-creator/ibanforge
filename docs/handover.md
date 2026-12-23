@@ -835,7 +835,9 @@ twelve named doors plus `(other)`), `by_first_client` (ten buckets that partitio
 including `(unknown)` for lineages activated before the family was recorded and `(none)` for
 lineages never activated) and a `device` block (counters, the chain from opened to delivered to
 born lineages, the three indicators, and `mcp_remote` with its note: calls without identity,
-never counted as activations). One dead attribution path was found and repaired on the way:
+never counted as activations). Since 23 December 2026 it also adds `first_result_24h_split`: the same
+cohort in two halves, keys born from a direct API call (where the crawlers that try every route land)
+and every other door. Read the two side by side; a person can arrive through either. One dead attribution path was found and repaired on the way:
 a key born from a verified e-mail code never went through `claimKey`, so its lineage never got
 `claim_method` and a card purchase could not be linked to it; `recordLineageBirth` now reads
 both fields from `api_keys`. On the first production read `device_grant_daily` starts empty

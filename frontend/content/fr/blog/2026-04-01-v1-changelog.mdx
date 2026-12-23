@@ -4,90 +4,90 @@ description: "Tout ce qui est inclus dans la version initiale d'IBANforge"
 date: "2026-04-01"
 ---
 
-> **Annonce d'avril 2026.** Les conditions decrites ici etaient celles de ce mois-la et ont change. Les conditions actuelles figurent sur la [page des tarifs](/fr/pricing) et dans la [documentation](/fr/docs/api-keys).
+> **Annonce d'avril 2026.** Les conditions décrites ici étaient celles de ce mois-là et ont changé. Les conditions actuelles figurent sur la [page des tarifs](/fr/pricing) et dans la [documentation](/fr/docs/api-keys).
 
 # v1.0 — Journal des modifications du lancement
 
-Aujourd'hui, nous publions la version initiale d'IBANforge -- une API rapide et pensee pour les developpeurs, dediee a la validation d'IBAN et a la recherche BIC/SWIFT, avec micropaiements x402 et support MCP pour les agents IA.
+Aujourd'hui, nous publions la version initiale d'IBANforge — une API rapide et pensée pour les développeurs, dédiée à la validation d'IBAN et à la recherche BIC/SWIFT, avec micropaiements x402 et support MCP pour les agents IA.
 
 Voici tout ce qui est inclus dans la v1.0.
 
 ## Validation d'IBAN
 
 - Couvre **plus de 80 pays** au format IBAN ISO 13616
-- Verification de la **somme de controle mod-97** a chaque requete
-- **Analyse du BBAN** -- extrait le code banque, le code agence et le numero de compte selon la structure de chaque pays
-- Normalise l'entree (espaces, majuscules) avant la validation
-- Retourne les representations formatee (`CH93 0076 2011 6238 5295 7`) et compacte (`CH9300762011623852957`)
+- Vérification de la **somme de contrôle mod-97** à chaque requête
+- **Analyse du BBAN** — extrait le code banque, le code agence et le numéro de compte selon la structure de chaque pays
+- Normalise l'entrée (espaces, majuscules) avant la validation
+- Retourne les représentations formatée (`CH93 0076 2011 6238 5295 7`) et compacte (`CH9300762011623852957`)
 
 Endpoint : `POST /v1/iban/validate`
 
 ## Recherche BIC/SWIFT
 
-- **Plus de 120 000 entrees BIC** issues de sources publiques (GLEIF, annuaire SWIFT, Bundesbank, SIX, NBP, EBA Step2 SCT)
-- **Enrichissement LEI** -- les ~38K lignes provenant de GLEIF incluent le Legal Entity Identifier
-- **Donnees institutionnelles** -- nom de l'institution, ville, pays et statut d'enregistrement
+- **Plus de 120 000 entrées BIC** issues de sources publiques (GLEIF, annuaire SWIFT, Bundesbank, SIX, NBP, EBA Step2 SCT)
+- **Enrichissement LEI** — les ~38K lignes provenant de GLEIF incluent le Legal Entity Identifier
+- **Données institutionnelles** — nom de l'institution, ville, pays et statut d'enregistrement
 - Validation du format BIC (ISO 9362) avant la recherche en base
-- Supporte les codes BIC a 8 et 11 caracteres
+- Supporte les codes BIC à 8 et 11 caractères
 
 Endpoint : `GET /v1/bic/:code`
 
 ## Validation par lot
 
-- Validez **jusqu'a 100 IBAN** en une seule requete
-- Meme logique de validation que l'endpoint unitaire -- mod-97, analyse BBAN, enrichissement BIC
-- Retourne les resultats par IBAN avec un statut valide/invalide individuel
+- Validez **jusqu'à 100 IBAN** en une seule requête
+- Même logique de validation que l'endpoint unitaire — mod-97, analyse BBAN, enrichissement BIC
+- Retourne les résultats par IBAN avec un statut valide/invalide individuel
 - Un tarif forfaitaire pour le lot, pas de facturation par IBAN
 
 Endpoint : `POST /v1/iban/batch`
 
 ## Serveur MCP
 
-IBANforge est livre avec un **serveur Model Context Protocol (MCP)** integre, exposant 4 outils pour les agents IA :
+IBANforge est livré avec un **serveur Model Context Protocol (MCP)** intégré, exposant 4 outils pour les agents IA :
 
-- `validate_iban` -- Valider un IBAN unique et obtenir les details complets analyses
-- `batch_validate_iban` -- Valider plusieurs IBAN en un seul appel
-- `lookup_bic` -- Rechercher un code BIC/SWIFT et obtenir les donnees de l'institution
-- `compliance_check` -- Check compliance complet : screening sanctions, accessibilite SEPA Instant, verification VoP, score de risque (0-100)
+- `validate_iban` — Valider un IBAN unique et obtenir les détails complets analysés
+- `batch_validate_iban` — Valider plusieurs IBAN en un seul appel
+- `lookup_bic` — Rechercher un code BIC/SWIFT et obtenir les données de l'institution
+- `compliance_check` — Check compliance complet : screening sanctions, accessibilité SEPA Instant, vérification VoP, score de risque (0-100)
 
-Connectez n'importe quel agent IA compatible MCP (Claude, Cursor, etc.) a IBANforge sans aucune configuration supplementaire.
+Connectez n'importe quel agent IA compatible MCP (Claude, Cursor, etc.) à IBANforge sans aucune configuration supplémentaire.
 
-Execution locale : `npm run mcp`
+Exécution locale : `npm run mcp`
 
 ## Support des micropaiements x402
 
-IBANforge utilise le **protocole de paiement x402** -- des micropaiements natifs HTTP en USDC. Avec x402, aucune cle API n'est necessaire : vous payez par requete, automatiquement.
+IBANforge utilise le **protocole de paiement x402** — des micropaiements natifs HTTP en USDC. Avec x402, aucune clé API n'est nécessaire : vous payez par requête, automatiquement.
 
-- `POST /v1/iban/validate` -- 0,005 $
-- `POST /v1/iban/batch` -- 0,020 $
-- `GET /v1/bic/:code` -- 0,003 $
+- `POST /v1/iban/validate` — 0,005 $
+- `POST /v1/iban/batch` — 0,020 $
+- `GET /v1/bic/:code` — 0,003 $
 
-Au moment de cette annonce, l'API tournait en mode gratuit pendant la periode de lancement, avant l'application des paiements x402 ; cette periode est terminee.
+Au moment de cette annonce, l'API tournait en mode gratuit pendant la période de lancement, avant l'application des paiements x402 ; cette période est terminée.
 
-## Specification OpenAPI
+## Spécification OpenAPI
 
-Une **specification OpenAPI 3.1** complete est disponible a l'adresse :
+Une **spécification OpenAPI 3.1** complète est disponible à l'adresse :
 
 ```
 https://api.ibanforge.com/openapi.json
 ```
 
-Importez-la dans Postman, Insomnia ou tout outil compatible OpenAPI. Une [collection Postman](/integrations/ibanforge-postman-premiers-appels-4036d71e6896.json) est egalement disponible en telechargement direct.
+Importez-la dans Postman, Insomnia ou tout outil compatible OpenAPI. Une [collection Postman](/integrations/ibanforge-postman-premiers-appels-4036d71e6896.json) est également disponible en téléchargement direct.
 
 ## Playground interactif
 
-Essayez l'API directement dans votre navigateur sur [ibanforge.com/playground](https://ibanforge.com/playground). Aucune configuration requise -- entrez n'importe quel IBAN et visualisez instantanement la reponse complete analysee.
+Essayez l'API directement dans votre navigateur sur [ibanforge.com/playground](https://ibanforge.com/playground). Aucune configuration requise — entrez n'importe quel IBAN et visualisez instantanément la réponse complète analysée.
 
 ## Documentation
 
-La documentation de reference complete est en ligne sur [ibanforge.com/docs](https://ibanforge.com/docs) :
+La documentation de référence complète est en ligne sur [ibanforge.com/docs](https://ibanforge.com/docs) :
 
 - [Validation d'IBAN](/docs/iban-validate)
 - [Validation par lot](/docs/iban-batch)
 - [Recherche BIC/SWIFT](/docs/bic-lookup)
 - [Micropaiements x402](/docs/x402)
-- [Integration MCP](/docs/mcp)
-- [Reference des erreurs](/docs/errors)
+- [Intégration MCP](/docs/mcp)
+- [Référence des erreurs](/docs/errors)
 
 ---
 

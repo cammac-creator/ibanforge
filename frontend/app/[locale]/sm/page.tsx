@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { RegisterSearch } from "@/components/register-search";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { localePath } from "@/lib/locale-path";
 
 /*
@@ -15,7 +15,7 @@ import { localePath } from "@/lib/locale-path";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "registers" });
-  return { title: t("sm.indexTitle"), description: t("sm.indexIntro"), alternates: alternatesFor(locale, "/sm") };
+  return withShareCard(locale, { title: t("sm.indexTitle"), description: t("sm.indexIntro"), alternates: alternatesFor(locale, "/sm") });
 }
 
 export default async function SmIndexPage({ params }: { params: Promise<{ locale: string }> }) {
