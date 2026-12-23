@@ -59,7 +59,7 @@ const PRICING: EndpointPricing[] = [
       // discovery document — it lived only in settled responses. Surfaced.
       // The countries are named since 24/09/2026: "the national registers we
       // mirror" read as every country, and assistants repeated it that way.
-      `Validate a single IBAN (ISO 13616 mod-97) and resolve BIC, country, type of issuer (bank, e-money or payment institution: a virtual-IBAN signal), SEPA and VoP readiness, and Swiss BC-Nummer for CH/LI accounts. Where we read the national register (${codesOf(registerCountries().authoritative)}), the bank code is checked against it, with its as-of date, not just checksummed; elsewhere a partial register or a composite map names the bank without ruling a code out.`,
+      `Validate a single IBAN (ISO 13616 mod-97) and resolve BIC, country, type of issuer (bank, digital bank, e-money or payment institution: a virtual-IBAN signal), SEPA and VoP readiness, and Swiss BC-Nummer for CH/LI accounts. Where we read the national register (${codesOf(registerCountries().authoritative)}), the bank code is checked against it, with its as-of date, not just checksummed; elsewhere a partial register or a composite map names the bank without ruling a code out.`,
     inputSchema: {
       type: 'object',
       required: ['iban'],

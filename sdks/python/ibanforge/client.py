@@ -184,7 +184,7 @@ class IBANforge:
     def validate_iban(self, iban: str) -> IBANValidationResult:
         """Validate one IBAN with full enrichment ($0.005 / call with API key).
 
-        Returns BIC, country, type of issuer (bank, e-money or payment institution: a virtual-IBAN signal), SEPA + VoP flags,
+        Returns BIC, country, type of issuer (bank, digital bank, e-money or payment institution: a virtual-IBAN signal), SEPA + VoP flags,
         risk score, Swiss BC-Nummer for CH/LI accounts.
         """
         res = self._client.post("/v1/iban/validate", json={"iban": iban})

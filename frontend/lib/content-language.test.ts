@@ -1,0 +1,49 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const CONTENT = resolve(__dirname, '../content');
+
+/** The prose of a page: no code, no link target, no address, no tag. */
+function prose(file: string): string {
+  return readFileSync(file, 'utf8').replace(/```[\s\S]*?```|`[^`]*`|\]\([^)]*\)|https?:\/\/\S+|<[^>]+>/g, ' ');
+}
+
+const pages = (locale: string) =>
+  ['blog', 'docs'].flatMap((dir) =>
+    readdirSync(join(CONTENT, locale, dir))
+      .filter((name) => name.endsWith('.mdx'))
+      .map((name) => join(CONTENT, locale, dir, name)),
+  );
+
+/**
+ * Nine pages were published without a single accent or umlaut until 23/12/2026
+ * ("pret pour la production des aujourd'hui", "fuer Entwickler"). A reader sees a
+ * machine text, and a search engine reads other words.
+ */
+const BARE = {
+  fr: /(?<!\p{L})(requetes?|reponses?|donnees|etablissements?|numeros?|developpeurs?|verifie[rz]?|beneficiaires?|deja|apres|jusqu'a)(?!\p{L})/giu,
+  de: /(?<!\p{L})(fuer|ueber|koennen|muessen|gueltige?|laender|pruefung|verfuegbar|schluessel|zusaetzliche[nrs]?)(?!\p{L})/giu,
+} as const;
+
+describe('French and German pages are written with their accents', () => {
+  for (const locale of ['fr', 'de'] as const) {
+    it(`finds the ${locale} pages`, () => expect(pages(locale).length).toBeGreaterThan(50));
+
+    it.each(pages(locale).map((file) => [file.slice(CONTENT.length + 1), file]))('%s', (_name, file) => {
+      expect(prose(file).match(BARE[locale]) ?? []).toEqual([]);
+    });
+  }
+});
+
+describe('the x402 page shows a client that exists', () => {
+  // `x402/client` exports no `paymentMiddleware` (that one is for servers): the example
+  // published until 23/12/2026 could not run.
+  it.each(['en', 'fr', 'de'])('%s', (locale) => {
+    const page = readFileSync(join(CONTENT, locale, 'docs/x402.mdx'), 'utf8');
+    expect(page).not.toMatch(/paymentMiddleware|x402\/client/);
+    expect(page).toContain('import { wrapFetchWithPayment, x402Client } from "@x402/fetch";');
+    expect(page).toContain('import { ExactEvmScheme, toClientEvmSigner } from "@x402/evm";');
+    if (locale !== 'en') expect(page).not.toMatch(/The same requirements travel|Older v1 clients/);
+  });
+});

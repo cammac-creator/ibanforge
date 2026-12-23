@@ -1,16 +1,16 @@
 ---
 title: "Wir stellen IBANforge vor"
-description: "Eine neue API zur IBAN-Validierung und BIC/SWIFT-Abfrage, entwickelt fuer KI-Agenten und Entwickler"
+description: "Eine neue API zur IBAN-Validierung und BIC/SWIFT-Abfrage, entwickelt für KI-Agenten und Entwickler"
 date: "2026-04-01"
 ---
 
-Finanzinfrastruktur ist langweilig -- bis sie versagt. Eine falsch eingetippte IBAN verzoegert eine Lieferantenzahlung um drei Tage. Ein veralteter BIC-Code fuehrt dazu, dass eine Ueberweisung zurueckgewiesen wird. Ein Stapel von Onboarding-Formularen ueberspringt die Validierung vollstaendig, weil der Aufruf eines Drittanbieterdiensts pro Anfrage zu teuer ist. Das sind keine Randfaelle -- sie passieren taeglich, in jedem Fintech-Unternehmen, in jeder Buchhaltungsabteilung.
+Finanzinfrastruktur ist langweilig — bis sie versagt. Eine falsch eingetippte IBAN verzögert eine Lieferantenzahlung um drei Tage. Ein veralteter BIC-Code führt dazu, dass eine Überweisung zurückgewiesen wird. Ein Stapel von Onboarding-Formularen überspringt die Validierung vollständig, weil der Aufruf eines Drittanbieterdiensts pro Anfrage zu teuer ist. Das sind keine Randfälle — sie passieren täglich, in jedem Fintech-Unternehmen, in jeder Buchhaltungsabteilung.
 
 IBANforge ist unsere Antwort auf dieses Problem.
 
 ## Was ist IBANforge?
 
-IBANforge ist eine Entwickler-API zur IBAN-Validierung und BIC/SWIFT-Abfrage. Sie deckt **ueber 80 Laender** ab, validiert Struktur und Pruefsumme (Mod-97), parst Bank- und Filialnummern aus der BBAN und gleicht BIC-Codes mit einem **ueber 120.000 BIC-Eintraege umfassenden Datensatz aus oeffentlichen Quellen** (GLEIF, SWIFT-Verzeichnis, Bundesbank, SIX, NBP, EBA Step2 SCT) ab, mit LEI-Anreicherung fuer ~38K Eintraege aus GLEIF.
+IBANforge ist eine Entwickler-API zur IBAN-Validierung und BIC/SWIFT-Abfrage. Sie deckt **über 80 Länder** ab, validiert Struktur und Prüfsumme (Mod-97), parst Bank- und Filialnummern aus der BBAN und gleicht BIC-Codes mit einem **über 120.000 BIC-Einträge umfassenden Datensatz aus öffentlichen Quellen** (GLEIF, SWIFT-Verzeichnis, Bundesbank, SIX, NBP, EBA Step2 SCT) ab, mit LEI-Anreicherung für ~38K Einträge aus GLEIF.
 
 Sie senden eine POST-Anfrage. Sie erhalten eine saubere, strukturierte JSON-Antwort. Das ist alles.
 
@@ -41,48 +41,48 @@ Sie senden eine POST-Anfrage. Sie erhalten eine saubere, strukturierte JSON-Antw
 
 Zwei Entwicklungen sind zusammengekommen, die den richtigen Zeitpunkt geschaffen haben.
 
-Erstens sind KI-Agenten inzwischen Realitaet. Arbeitsprozesse, die frueher einen Menschen erforderten, der sich durch ein Bankportal klickt, laufen jetzt autonom -- aber nur, wenn die zugrunde liegenden Tools zuverlaessig sind. Ein Agent, der ungueltige IBANs an einen Zahlungsdienstleister uebermittelt, verursacht reale Finanzfehler. Die Validierung muss auf Tool-Ebene stattfinden, bevor ein API-Aufruf an eine Bank erfolgt.
+Erstens sind KI-Agenten inzwischen Realität. Arbeitsprozesse, die früher einen Menschen erforderten, der sich durch ein Bankportal klickt, laufen jetzt autonom — aber nur, wenn die zugrunde liegenden Tools zuverlässig sind. Ein Agent, der ungültige IBANs an einen Zahlungsdienstleister übermittelt, verursacht reale Finanzfehler. Die Validierung muss auf Tool-Ebene stattfinden, bevor ein API-Aufruf an eine Bank erfolgt.
 
-Zweitens machen **x402-Mikrozahlungen** ein Pay-per-Call-Modell wirtschaftlich tragfaehig. Anstelle eines monatlichen Abonnements, das bei kleinen Projekten Reibung erzeugt und bei gelegentlicher Nutzung zu teuer ist, berechnet IBANforge Bruchteile eines Cents pro Aufruf in USDC, abgewickelt on-chain ueber das x402-Protokoll. Keine Registrierung und keine Kreditkarte. Das allgemeine Ratenlimit der API gilt pro Client-Adresse. Sie zahlen fuer das, was Sie nutzen, wenn Sie es nutzen.
+Zweitens machen **x402-Mikrozahlungen** ein Pay-per-Call-Modell wirtschaftlich tragfähig. Anstelle eines monatlichen Abonnements, das bei kleinen Projekten Reibung erzeugt und bei gelegentlicher Nutzung zu teuer ist, berechnet IBANforge Bruchteile eines Cents pro Aufruf in USDC, abgewickelt on-chain über das x402-Protokoll. Keine Registrierung und keine Kreditkarte. Das allgemeine Ratenlimit der API gilt pro Client-Adresse. Sie zahlen für das, was Sie nutzen, wenn Sie es nutzen.
 
-Zusammen machen diese beiden Verschiebungen -- agentenbasierte Workflows + On-Chain-Mikrozahlungen -- eine neue Klasse von APIs moeglich. IBANforge ist fuer diese Welt entwickelt worden.
+Zusammen machen diese beiden Verschiebungen — agentenbasierte Workflows + On-Chain-Mikrozahlungen — eine neue Klasse von APIs möglich. IBANforge ist für diese Welt entwickelt worden.
 
 ## Hauptmerkmale
 
-**IBAN-Validierung fuer ueber 80 Laender.** Vollstaendige Mod-97-Pruefsummenverifizierung, laenderspezifische Laengen- und Formatregeln sowie BBAN-Parsing zur Extraktion von Bank-/Filialnummern, wo zutreffend.
+**IBAN-Validierung für über 80 Länder.** Vollständige Mod-97-Prüfsummenverifizierung, länderspezifische Längen- und Formatregeln sowie BBAN-Parsing zur Extraktion von Bank-/Filialnummern, wo zutreffend.
 
-**Ueber 120.000 BIC-Eintraege aus oeffentlichen Quellen.** Die Datenbank vereint GLEIF, das SWIFT-Verzeichnis, die Bundesbank, SIX, NBP und EBA Clearing STEP2 SCT. Die ~38K Eintraege aus GLEIF werden zusaetzlich mit dem Legal Entity Identifier (LEI) angereichert. Wir importieren, indexieren und liefern alles mit Sub-Millisekunden-Abfragen. Kombinierte IBAN- + BIC-Validierung ist in einer einzigen Anfrage verfuegbar.
+**Über 120.000 BIC-Einträge aus öffentlichen Quellen.** Die Datenbank vereint GLEIF, das SWIFT-Verzeichnis, die Bundesbank, SIX, NBP und EBA Clearing STEP2 SCT. Die ~38K Einträge aus GLEIF werden zusätzlich mit dem Legal Entity Identifier (LEI) angereichert. Wir importieren, indexieren und liefern alles mit Sub-Millisekunden-Abfragen. Kombinierte IBAN- + BIC-Validierung ist in einer einzigen Anfrage verfügbar.
 
-**SEPA-Compliance-Daten.** Jede Antwort enthaelt den SEPA-Mitgliedsstatus, verfuegbare Zahlungsverfahren (SCT, SDD, SCT_INST) und ob die Verification of Payee (VoP) gemaess EU-Regulierung erforderlich ist -- unverzichtbar fuer Agenten, die EU-Zahlungsvorschriften navigieren.
+**SEPA-Compliance-Daten.** Jede Antwort enthält den SEPA-Mitgliedsstatus, verfügbare Zahlungsverfahren (SCT, SDD, SCT_INST) und ob die Verification of Payee (VoP) gemäss EU-Regulierung erforderlich ist — unverzichtbar für Agenten, die EU-Zahlungsvorschriften navigieren.
 
 **Art des Instituts und virtuelle IBANs.** IBANforge ordnet das ausgebende Institut ein: traditionelle Bank, Onlinebank (N26, Revolut), E-Geld-Institut (`emi`: Wise, Paysera) oder Zahlungsinstitut. Das ist ein Hinweis auf virtuelle IBANs (vIBANs), kein Beweis: [was er sagen kann und was nicht](/de/docs/virtual-iban).
 
-**Risikoindikatoren.** Ein zusammengesetzter Risikoblock in jeder Antwort: Emittententyp, Laenderrisiko (FATF-basiert), Test-BIC-Erkennung, SEPA-Erreichbarkeit und VoP-Abdeckung. Ein Objekt, fuenf Signale -- entwickelt fuer KI-Compliance-Agenten.
+**Risikoindikatoren.** Ein zusammengesetzter Risikoblock in jeder Antwort: Emittententyp, Länderrisiko (FATF-basiert), Test-BIC-Erkennung, SEPA-Erreichbarkeit und VoP-Abdeckung. Ein Objekt, fünf Signale — entwickelt für KI-Compliance-Agenten.
 
-**MCP-Integration fuer KI-Agenten.** IBANforge wird mit einem Model Context Protocol Server ausgeliefert, sodass jeder MCP-kompatible KI-Agent `validate_iban`, `batch_validate_iban` und `lookup_bic` als native Tools aufrufen kann -- ohne benutzerdefinierte Wrapper. Claude, GPT und Open-Source-Agenten sprechen alle MCP.
+**MCP-Integration für KI-Agenten.** IBANforge wird mit einem Model Context Protocol Server ausgeliefert, sodass jeder MCP-kompatible KI-Agent `validate_iban`, `batch_validate_iban` und `lookup_bic` als native Tools aufrufen kann — ohne benutzerdefinierte Wrapper. Claude, GPT und Open-Source-Agenten sprechen alle MCP.
 
-**x402 Pay-per-Call.** Einzelvalidierung: $0.005 USDC. Batch (bis zu 100): $0.002/IBAN. BIC-Abfrage: $0.003. Kein Konto erforderlich. Funktioniert mit jeder USDC-faehigen Wallet.
+**x402 Pay-per-Call.** Einzelvalidierung: $0.005 USDC. Batch (bis zu 100): $0.002/IBAN. BIC-Abfrage: $0.003. Kein Konto erforderlich. Funktioniert mit jeder USDC-fähigen Wallet.
 
-**Batch-Validierung.** Reichen Sie bis zu 100 IBANs in einer einzigen Anfrage ein fuer Massen-Onboarding, Importprozesse oder Abstimmungsauftraege.
+**Batch-Validierung.** Reichen Sie bis zu 100 IBANs in einer einzigen Anfrage ein für Massen-Onboarding, Importprozesse oder Abstimmungsaufträge.
 
 ## Erste Schritte
 
-Der schnellste Weg ist der [Playground](/playground) -- fuegen Sie eine beliebige IBAN ein, sehen Sie die vollstaendige Validierungsantwort live, kein API-Key erforderlich.
+Der schnellste Weg ist der [Playground](/playground) — fügen Sie eine beliebige IBAN ein, sehen Sie die vollständige Validierungsantwort live, kein API-Key erforderlich.
 
-Fuer die Integration deckt die [Dokumentation](/docs) jeden Endpunkt, jedes Anfrageformat, jedes Antwortschema und jeden Fehlercode ab. Es gibt auch einen kostenlosen `/v1/demo`-Endpunkt, der Beispielantworten fuer eine Handvoll Laender liefert, damit Sie Ihren Parser testen koennen, bevor Sie einen Cent ausgeben.
+Für die Integration deckt die [Dokumentation](/docs) jeden Endpunkt, jedes Anfrageformat, jedes Antwortschema und jeden Fehlercode ab. Es gibt auch einen kostenlosen `/v1/demo`-Endpunkt, der Beispielantworten für eine Handvoll Länder liefert, damit Sie Ihren Parser testen können, bevor Sie einen Cent ausgeben.
 
 ```bash
 # Kostenlose Demo — keine Zahlung erforderlich
 curl https://api.ibanforge.com/v1/demo
 ```
 
-## Was kommt als Naechstes
+## Was kommt als Nächstes
 
 IBANforge ist heute live und produktionsbereit. Hier ist, woran wir arbeiten:
 
-- **API-Keys + kostenloses Kontingent** -- 200 kostenlose Aufrufe/Monat fuer Entwickler, sobald der Schluessel an eine lesbare E-Mail-Adresse gebunden ist, neben x402 Pay-per-Call
-- **Erweiterte Emittenten-Datenbank** -- mehr EMI- und Neobank-Zuordnungen fuer noch bessere vIBAN-Erkennung
-- **Webhook-Validierung** -- IBANs inline bei der Formularuebermittlung ueber ein leichtgewichtiges Embed validieren
-- **Mehrsprachige Landing-Page** -- FR/DE-Versionen fuer den europaeischen Markt
+- **API-Keys + kostenloses Kontingent** — 200 kostenlose Aufrufe/Monat für Entwickler, sobald der Schlüssel an eine lesbare E-Mail-Adresse gebunden ist, neben x402 Pay-per-Call
+- **Erweiterte Emittenten-Datenbank** — mehr EMI- und Neobank-Zuordnungen
+- **Webhook-Validierung** — IBANs inline bei der Formularübermittlung über ein leichtgewichtiges Embed validieren
+- **Mehrsprachige Landing-Page** — FR/DE-Versionen für den europäischen Markt
 
-Wenn Sie etwas mit IBANforge entwickeln, wuerden wir gerne davon erfahren. Die API ist offen -- keine Warteliste, kein Genehmigungsprozess. Beginnen Sie mit der Validierung.
+Wenn Sie etwas mit IBANforge entwickeln, würden wir gerne davon erfahren. Die API ist offen — keine Warteliste, kein Genehmigungsprozess. Beginnen Sie mit der Validierung.

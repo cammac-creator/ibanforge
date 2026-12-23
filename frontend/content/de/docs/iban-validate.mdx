@@ -144,7 +144,7 @@ POST https://api.ibanforge.com/v1/iban/validate
 | `bban` | `object` | Gültige IBANs | Analysierte BBAN-Bestandteile |
 | `bic` | `object \| null` | Gültige IBANs | BIC/SWIFT-Code und Institutsdaten (null, wenn keine Übereinstimmung gefunden) |
 | `sepa` | `object` | Gültige IBANs | SEPA-Mitgliedschaft, Schemata und VoP-Anforderung |
-| `issuer` | `object` | Gültige IBANs mit BIC | Institutsklassifizierung |
+| `issuer` | `object` | Gültige IBANs, Institut gefunden | Institutsklassifizierung |
 | `bank_code_check` | `object` | Gültige IBANs | Ob der Bankcode in Referenzdaten auflöst — und wie viel diese Antwort wert ist (siehe Abschnitt „verified" unten) |
 | `next_steps` | `array` | Fallabhängig | Maschinenlesbare Folgeschritte (Compliance-Screening, Empfängerprüfung …), jeweils mit Begründung |
 | `risk_indicators` | `object` | Gültige IBANs | Zusammengesetztes Risikosignal für Compliance |
@@ -191,7 +191,7 @@ POST https://api.ibanforge.com/v1/iban/validate
 | `vop_required` | `boolean` | Ob die Verification of Payee verpflichtend ist (EU-Verordnung, seit Oktober 2025 für die Eurozone) |
 | `vop_participant` | `boolean \| null` | [VoP-Bereitschaft](/docs/vop) auf Bankebene: `true`, wenn das aufgelöste Institut im EPC-Register des VoP-Schemes als ready gelistet ist; `null`, wenn kein Institut aufgelöst wurde oder dieses Register für den Aufruf nicht abgefragt wurde |
 
-**`issuer`-Objekt** (vorhanden, wenn BIC aufgelöst wurde):
+**`issuer`-Objekt** (vorhanden, wenn ein Institut gefunden wurde):
 
 | Feld | Typ | Beschreibung |
 |---|---|---|

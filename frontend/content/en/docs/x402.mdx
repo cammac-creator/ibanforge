@@ -13,7 +13,7 @@ IBANforge uses the **x402 protocol** for authentication and billing. Instead of 
 
 Think of it like a toll road: each API call costs a fraction of a cent, and the payment happens inline with your HTTP request.
 
-1. **Your client** sends an API request with a `X-PAYMENT` header containing a signed USDC payment
+1. **Your client** sends an API request with a `PAYMENT-SIGNATURE` header containing a signed USDC payment
 2. **IBANforge** verifies the payment through the x402 facilitator
 3. **If valid**, the request is processed and the response is returned
 4. **If missing or invalid**, you receive a `402 Payment Required` response with pricing details
@@ -85,23 +85,34 @@ Any HTTP client that implements the x402 protocol can pay automatically. The pro
 
 The official x402 TypeScript SDK handles payment automatically:
 
-```typescript
-import { paymentMiddleware } from "x402/client";
-
-const client = paymentMiddleware(fetch, {
-  walletPrivateKey: process.env.WALLET_PRIVATE_KEY,
-});
-
-// Payments happen automatically — just use fetch as usual
-const response = await client(
-  "https://api.ibanforge.com/v1/iban/validate",
-  {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ iban: "CH1000230000000012345" }),
-  }
-);
+```bash
+npm install @x402/fetch @x402/evm viem
 ```
+
+```typescript
+import { wrapFetchWithPayment, x402Client } from "@x402/fetch";
+import { ExactEvmScheme, toClientEvmSigner } from "@x402/evm";
+import { createPublicClient, http } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import { base } from "viem/chains";
+
+const account = privateKeyToAccount(process.env.WALLET_KEY as `0x${string}`);
+const publicClient = createPublicClient({ chain: base, transport: http() });
+const client = new x402Client().register(
+  "eip155:8453",
+  new ExactEvmScheme(toClientEvmSigner(account, publicClient)),
+);
+const payingFetch = wrapFetchWithPayment(fetch, client);
+
+// A 402 is signed, paid ($0.005) and retried for you
+const response = await payingFetch("https://api.ibanforge.com/v1/iban/validate", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ iban: "CH1000230000000012345" }),
+});
+```
+
+The wallet, its budget and the cheaper way to pay at volume: [pay as an agent](/docs/pay-as-an-agent).
 
 ### Manual integration
 
@@ -109,8 +120,8 @@ If you prefer to handle payments yourself, the flow is:
 
 1. Make a request to the API endpoint
 2. If you get a `402`, parse the `accepts` object from the response
-3. Create and sign a USDC transfer on Base for the specified amount
-4. Retry your request with the `X-PAYMENT` header containing the signed payment
+3. Sign a USDC transfer authorization (EIP-3009) on Base for the specified amount
+4. Retry your request with the `PAYMENT-SIGNATURE` header containing the signed payment (`X-PAYMENT` for a v1 client)
 
 ## Free testing
 

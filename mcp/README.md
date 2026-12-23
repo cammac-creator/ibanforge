@@ -25,7 +25,7 @@ This README gives no figures on purpose: a published package stays as it is unti
 
 | Tool                  | Description                                                                                                              | Cost (USDC) |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------- |
-| `validate_iban`       | Validate a single IBAN (ISO 13616 mod-97), resolve BIC, type of issuer (bank, e-money or payment institution: a virtual-IBAN signal), SEPA + VoP flags               | 0.005       |
+| `validate_iban`       | Validate a single IBAN (ISO 13616 mod-97), resolve BIC, type of issuer (bank, digital bank, e-money or payment institution: a virtual-IBAN signal), SEPA + VoP flags               | 0.005       |
 | `batch_validate_iban` | Validate up to 100 IBANs in one call                                                                                     | 0.002 each  |
 | `lookup_bic`          | Lookup BIC/SWIFT against 120k+ BIC entries (38k+ LEI-enriched via GLEIF)                                                  | 0.003       |
 | `lookup_ch_clearing`  | Lookup Swiss BC-Nummer / IID against 1,100+ SIX BankMaster entries — full rail participation (SIC, euroSIC, CHF instant) + QR-IID | 0.003       |

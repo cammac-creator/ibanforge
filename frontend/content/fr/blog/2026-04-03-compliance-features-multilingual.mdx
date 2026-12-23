@@ -1,22 +1,22 @@
 ---
-title: "Nouveau : conformite SEPA, detection vIBAN, indicateurs de risque et support multilingue"
-description: "IBANforge retourne desormais l'adhesion SEPA, la classification de l'emetteur, les indicateurs de risque et les donnees VoP avec chaque validation d'IBAN — plus un support complet en francais et en allemand."
+title: "Nouveau : conformité SEPA, détection vIBAN, indicateurs de risque et support multilingue"
+description: "IBANforge retourne désormais l'adhésion SEPA, la classification de l'émetteur, les indicateurs de risque et les données VoP avec chaque validation d'IBAN — plus un support complet en français et en allemand."
 date: "2026-04-03"
 ---
 
-> **Annonce d'avril 2026.** Les conditions decrites ici etaient celles de ce mois-la et ont change. Les conditions actuelles figurent sur la [page des tarifs](/fr/pricing) et dans la [documentation](/fr/docs/api-keys).
+> **Annonce d'avril 2026.** Les conditions décrites ici étaient celles de ce mois-là et ont changé. Les conditions actuelles figurent sur la [page des tarifs](/fr/pricing) et dans la [documentation](/fr/docs/api-keys).
 
-Aujourd'hui, nous livrons la plus grande mise a jour depuis le lancement : **un enrichissement de niveau conformite** sur chaque reponse de validation d'IBAN, et un **support multilingue complet** en anglais, francais et allemand.
+Aujourd'hui, nous livrons la plus grande mise à jour depuis le lancement : **un enrichissement de niveau conformité** sur chaque réponse de validation d'IBAN, et un **support multilingue complet** en anglais, français et allemand.
 
-Ce ne sont pas des ameliorations incrementales — elles changent la nature meme d'IBANforge. Nous sommes passes de "un validateur d'IBAN propre" a **la seule API abordable qui aide les agents IA a naviguer dans la conformite des paiements europeens**.
+Ce ne sont pas des améliorations incrémentales — elles changent la nature même d'IBANforge. Nous sommes passés de "un validateur d'IBAN propre" à **la seule API abordable qui aide les agents IA à naviguer dans la conformité des paiements européens**.
 
 ---
 
-## Ce qui change dans la reponse API
+## Ce qui change dans la réponse API
 
-Chaque appel a `/v1/iban/validate` retourne desormais trois nouveaux objets en complement des donnees IBAN, BIC et BBAN existantes :
+Chaque appel à `/v1/iban/validate` retourne désormais trois nouveaux objets en complément des données IBAN, BIC et BBAN existantes :
 
-### Donnees de conformite SEPA
+### Données de conformité SEPA
 
 ```json
 "sepa": {
@@ -26,14 +26,14 @@ Chaque appel a `/v1/iban/validate` retourne desormais trois nouveaux objets en c
 }
 ```
 
-Pour chaque IBAN, vous savez desormais :
+Pour chaque IBAN, vous savez désormais :
 - Si le pays est **membre SEPA** (36 pays)
-- Quels **schemas de paiement** sont disponibles : SCT (virement), SDD (prelevement), SCT_INST (instantane)
-- Si la **Verification of Payee (VoP)** est obligatoire — la reglementation europeenne qui impose aux PSP de verifier la correspondance entre le nom du beneficiaire et l'IBAN avant d'executer un virement (obligatoire dans la zone euro depuis octobre 2025)
+- Quels **schémas de paiement** sont disponibles : SCT (virement), SDD (prélèvement), SCT_INST (instantané)
+- Si la **Verification of Payee (VoP)** est obligatoire — la réglementation européenne qui impose aux PSP de vérifier la correspondance entre le nom du bénéficiaire et l'IBAN avant d'exécuter un virement (obligatoire dans la zone euro depuis octobre 2025)
 
-Cela compte parce que le support des schemas SEPA determine quels rails de paiement vous pouvez utiliser, et la couverture VoP indique a votre agent de conformite si la verification du nom est legalement requise avant d'envoyer des fonds.
+Cela compte parce que le support des schémas SEPA détermine quels rails de paiement vous pouvez utiliser, et la couverture VoP indique à votre agent de conformité si la vérification du nom est légalement requise avant d'envoyer des fonds.
 
-### Classification de l'emetteur
+### Classification de l'émetteur
 
 ```json
 "issuer": {
@@ -42,15 +42,15 @@ Cela compte parce que le support des schemas SEPA determine quels rails de paiem
 }
 ```
 
-IBANforge classe desormais l'institution derriere chaque IBAN en quatre categories :
+IBANforge classe désormais l'institution derrière chaque IBAN en quatre catégories :
 - `bank` — Banque traditionnelle avec agences physiques
-- `digital_bank` — Neobanque / banque challenger (N26, Monzo, Revolut, Starling, bunq, Qonto...)
-- `emi` — Etablissement de monnaie electronique (Wise, Adyen, Paysera, Banking Circle...)
-- `payment_institution` — Etablissement de paiement agree / fournisseur BaaS (Solarisbank, Stripe, Swan...)
+- `digital_bank` — Néobanque / banque challenger (N26, Monzo, Revolut, Starling, bunq, Qonto...)
+- `emi` — Établissement de monnaie électronique (Wise, Adyen, Paysera, Banking Circle...)
+- `payment_institution` — Établissement de paiement agréé / fournisseur BaaS (Solarisbank, Stripe, Swan...)
 
-**Pourquoi c'est important :** les IBAN virtuels (vIBAN) sont massivement emis par les EMI et les banques numeriques, pas par les banques traditionnelles. Le nouveau reglement europeen anti-blanchiment (AMLR, applicable en juillet 2027) cible specifiquement l'opacite des vIBAN. Si votre workflow de conformite doit signaler les vIBAN potentiels, le champ `issuer.type` fournit un signal structurel sans avoir a maintenir votre propre base de donnees d'EMI.
+**Pourquoi c'est important :** les IBAN virtuels (vIBAN) sont massivement émis par les EMI et les banques numériques, pas par les banques traditionnelles. Le nouveau règlement européen anti-blanchiment (AMLR, applicable en juillet 2027) cible spécifiquement l'opacité des vIBAN. Si votre workflow de conformité doit signaler les vIBAN potentiels, le champ `issuer.type` fournit un signal structurel sans avoir à maintenir votre propre base de données d'EMI.
 
-Nous cartographions actuellement plus de 30 codes BIC connus d'EMI et de neobanques. La liste s'enrichit a chaque actualisation de la base GLEIF.
+Nous cartographions actuellement plus de 30 codes BIC connus d'EMI et de néobanques. La liste s'enrichit à chaque actualisation de la base GLEIF.
 
 ### Indicateurs de risque
 
@@ -64,58 +64,58 @@ Nous cartographions actuellement plus de 30 codes BIC connus d'EMI et de neobanq
 }
 ```
 
-Un signal de risque composite dans un seul objet. Cinq champs, cinq questions auxquelles il est repondu :
+Un signal de risque composite dans un seul objet. Cinq champs, cinq questions auxquelles il est répondu :
 - **issuer_type** — S'agit-il d'une banque traditionnelle ou d'une fintech ? (reprend `issuer.type`)
-- **country_risk** — Le pays figure-t-il sur les listes grises/noires du FATF ou sur les listes europeennes de pays tiers a haut risque ? (`standard`, `elevated` ou `high`)
+- **country_risk** — Le pays figure-t-il sur les listes grises/noires du FATF ou sur les listes européennes de pays tiers à haut risque ? (`standard`, `elevated` ou `high`)
 - **test_bic** — S'agit-il d'un code BIC de test/sandbox ?
 - **sepa_reachable** — Peut-on envoyer un virement SEPA vers ce compte ?
 - **vop_coverage** — La Verification of Payee est-elle obligatoire pour ce pays ?
 
-Un agent IA de conformite peut lire cet objet et prendre une decision de routage en quelques millisecondes — sans recherche externe, sans appel API supplementaire.
+Un agent IA de conformité peut lire cet objet et prendre une décision de routage en quelques millisecondes — sans recherche externe, sans appel API supplémentaire.
 
 ---
 
 ## Support multilingue
 
-IBANforge est desormais disponible en **anglais, francais et allemand**. Le middleware detecte automatiquement l'en-tete `Accept-Language` de votre navigateur et redirige vers la langue appropriee :
+IBANforge est désormais disponible en **anglais, français et allemand**. Le middleware détecte automatiquement l'en-tête `Accept-Language` de votre navigateur et redirige vers la langue appropriée :
 
 - `ibanforge.com/en/` — Anglais
-- `ibanforge.com/fr/` — Francais
+- `ibanforge.com/fr/` — Français
 - `ibanforge.com/de/` — Allemand
 
-Tout est traduit : page d'accueil, documentation (7 pages), articles de blog (5 articles), tarifs, tableau comparatif et playground interactif. Vous pouvez changer de langue manuellement via le selecteur dans l'en-tete.
+Tout est traduit : page d'accueil, documentation (7 pages), articles de blog (5 articles), tarifs, tableau comparatif et playground interactif. Vous pouvez changer de langue manuellement via le sélecteur dans l'en-tête.
 
-L'API elle-meme reste en anglais — les champs de reponse, codes d'erreur et descriptions d'outils MCP ne changent pas selon la langue. C'est un choix delibere : les developpeurs et les agents IA travaillent en anglais quelle que soit la langue de l'utilisateur final.
+L'API elle-même reste en anglais — les champs de réponse, codes d'erreur et descriptions d'outils MCP ne changent pas selon la langue. C'est un choix délibéré : les développeurs et les agents IA travaillent en anglais quelle que soit la langue de l'utilisateur final.
 
 ---
 
 ## Pourquoi nous avons construit cela
 
-Deux echeances reglementaires ont dicte le calendrier :
+Deux échéances réglementaires ont dicté le calendrier :
 
-1. **La VoP est devenue obligatoire** pour les PSP de la zone euro le 9 octobre 2025. Chaque prestataire de paiement dans l'UE doit desormais verifier le nom du beneficiaire avant d'executer un virement SEPA. Les agents qui traitent des paiements doivent savoir si la VoP s'applique a un IBAN donne — notre champ `sepa.vop_required` repond instantanement a cette question.
+1. **La VoP est devenue obligatoire** pour les PSP de la zone euro le 9 octobre 2025. Chaque prestataire de paiement dans l'UE doit désormais vérifier le nom du bénéficiaire avant d'exécuter un virement SEPA. Les agents qui traitent des paiements doivent savoir si la VoP s'applique à un IBAN donné — notre champ `sepa.vop_required` répond instantanément à cette question.
 
-2. **L'AMLR cible les vIBAN** a partir de juillet 2027. L'Autorite bancaire europeenne a identifie les IBAN virtuels comme un risque systemique de blanchiment en 2024. Notre classification des emetteurs fournit aux equipes de conformite un signal structurel sans avoir a construire leur propre base de donnees d'EMI.
+2. **L'AMLR cible les vIBAN** à partir de juillet 2027. L'Autorité bancaire européenne a identifié les IBAN virtuels comme un risque systémique de blanchiment en 2024. Notre classification des émetteurs fournit aux équipes de conformité un signal structurel sans avoir à construire leur propre base de données d'EMI.
 
-Le lancement multilingue cible le marche suisse et DACH — IBANforge est construit en Suisse, et notre documentation doit etre accessible dans les langues que parlent nos utilisateurs principaux.
+Le lancement multilingue cible le marché suisse et DACH — IBANforge est construit en Suisse, et notre documentation doit être accessible dans les langues que parlent nos utilisateurs principaux.
 
 ---
 
 ## Pas de changement de prix
 
-Tous les nouveaux champs sont inclus dans la reponse existante au meme tarif :
+Tous les nouveaux champs sont inclus dans la réponse existante au même tarif :
 - IBAN unitaire : **$0.005** USDC
-- Lot (jusqu'a 100) : **$0.002/IBAN**
+- Lot (jusqu'à 100) : **$0.002/IBAN**
 - Recherche BIC : **$0.003** USDC
 
-Au moment de cette annonce, le service etait gratuit pendant la beta, sans cle API ni abonnement ; ce n'est plus le cas.
+Au moment de cette annonce, le service était gratuit pendant la bêta, sans clé API ni abonnement ; ce n'est plus le cas.
 
 ---
 
 ## Et ensuite
 
-- **Base d'EMI etendue** — Davantage de correspondances d'emetteurs a partir des registres nationaux d'EMI
-- **Cles API + offre gratuite** — 200 appels gratuits/mois une fois la cle rattachee a une adresse e-mail que vous pouvez lire, en complement du paiement a l'appel x402
-- **Distribution** — Referencement sur MCP Registry, Smithery, RapidAPI et les annuaires de developpeurs
+- **Base d'EMI étendue** — Davantage de correspondances d'émetteurs à partir des registres nationaux d'EMI
+- **Clés API + offre gratuite** — 200 appels gratuits/mois une fois la clé rattachée à une adresse e-mail que vous pouvez lire, en complément du paiement à l'appel x402
+- **Distribution** — Référencement sur MCP Registry, Smithery, RapidAPI et les annuaires de développeurs
 
-Testez les nouvelles fonctionnalites dans le [Playground](/fr/playground), ou consultez la [documentation mise a jour](/fr/docs/iban-validate) pour la reference complete champ par champ.
+Testez les nouvelles fonctionnalités dans le [Playground](/fr/playground), ou consultez la [documentation mise à jour](/fr/docs/iban-validate) pour la référence complète champ par champ.

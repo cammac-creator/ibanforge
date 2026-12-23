@@ -1,28 +1,28 @@
 ---
 title: "Paiements x402"
 metaTitle: "Payer chaque contrôle d’IBAN par x402 : USDC sur Base, sans compte"
-description: "Fonctionnement des micropaiements x402 — paiement a la requete en USDC, sans cle API."
+description: "Fonctionnement des micropaiements x402 — paiement à la requête en USDC, sans clé API."
 order: 4
 ---
 
 # Micropaiements x402
 
-IBANforge utilise le **protocole x402** pour l'authentification et la facturation. Au lieu de cles API et d'abonnements mensuels, vous payez un montant infime en USDC par requete — automatiquement.
+IBANforge utilise le **protocole x402** pour l'authentification et la facturation. Au lieu de clés API et d'abonnements mensuels, vous payez un montant infime en USDC par requête — automatiquement.
 
 ## Fonctionnement
 
-Imaginez un peage routier : chaque appel API coute une fraction de centime, et le paiement s'effectue directement dans votre requete HTTP.
+Imaginez un péage routier : chaque appel API coûte une fraction de centime, et le paiement s'effectue directement dans votre requête HTTP.
 
-1. **Votre client** envoie une requete API avec un en-tete `X-PAYMENT` contenant un paiement USDC signe
-2. **IBANforge** verifie le paiement aupres du facilitateur x402
-3. **Si le paiement est valide**, la requete est traitee et la reponse est renvoyee
-4. **S'il est manquant ou invalide**, vous recevez une reponse `402 Payment Required` avec les details de tarification
+1. **Votre client** envoie une requête API avec un en-tête `PAYMENT-SIGNATURE` contenant un paiement USDC signé
+2. **IBANforge** vérifie le paiement auprès du facilitateur x402
+3. **Si le paiement est valide**, la requête est traitée et la réponse est renvoyée
+4. **S'il est manquant ou invalide**, vous recevez une réponse `402 Payment Required` avec les détails de tarification
 
-Pas d'inscription et pas de cle API pour payer a l'appel. La limite generale de debit de l'API s'applique par adresse du client. Vous ne payez que ce que vous utilisez.
+Pas d'inscription et pas de clé API pour payer à l'appel. La limite générale de débit de l'API s'applique par adresse du client. Vous ne payez que ce que vous utilisez.
 
 ## Tarification
 
-| Endpoint | Cout par requete |
+| Endpoint | Coût par requête |
 |---|---|
 | `POST /v1/iban/validate` | $0.005 USDC |
 | `POST /v1/iban/batch` | $0.002 USDC par IBAN (1 IBAN = $0.002, 100 = $0.20) |
@@ -30,12 +30,12 @@ Pas d'inscription et pas de cle API pour payer a l'appel. La limite generale de 
 | `POST /v1/iban/compliance` | $0.02 USDC |
 | `GET /v1/ch/clearing/:iid` | $0.003 USDC |
 
-Le prix du lot est par IBAN et facture sur la taille de la liste envoyee : un
-lot d'un seul IBAN coute $0.002, pas le prix d'un lot complet.
+Le prix du lot est par IBAN et facturé sur la taille de la liste envoyée : un
+lot d'un seul IBAN coûte $0.002, pas le prix d'un lot complet.
 
-## La reponse 402
+## La réponse 402
 
-Lorsque vous appelez un endpoint payant sans en-tete de paiement valide, vous recevez :
+Lorsque vous appelez un endpoint payant sans en-tête de paiement valide, vous recevez :
 
 ```
 HTTP/1.1 402 Payment Required
@@ -64,87 +64,98 @@ HTTP/1.1 402 Payment Required
 }
 ```
 
-The same requirements travel in the `PAYMENT-REQUIRED` response header, base64
-encoded. Clients that read the header and clients that read the body get the
-same terms.
+Les mêmes conditions voyagent dans l'en-tête de réponse `PAYMENT-REQUIRED`, encodées
+en base64. Un client qui lit l'en-tête et un client qui lit le corps obtiennent les
+mêmes conditions.
 
-Amounts are atomic units: USDC has 6 decimals, so `"5000"` is $0.005. The
-network is CAIP-2 — `eip155:8453` is Base mainnet.
+Les montants sont en unités atomiques : l'USDC à 6 décimales, donc `"5000"` vaut
+$0.005. Le réseau est écrit en CAIP-2 : `eip155:8453` est Base mainnet.
 
-> **Older v1 clients still settle.** We announce v2, but the paywall accepts a
-> v1 `X-PAYMENT` signature as readily as a v2 `PAYMENT-SIGNATURE` one, so an
-> integration written against the v1 shape keeps working.
+> **Les anciens clients v1 paient toujours.** Nous annonçons la v2, mais le mur de
+> paiement accepte aussi bien une signature v1 `X-PAYMENT` qu'une signature v2
+> `PAYMENT-SIGNATURE` : une intégration écrite pour la v1 continue de fonctionner.
 
-Cette reponse indique a votre client exactement quoi payer, ou, et sur quel reseau (Base L2).
+Cette réponse indique à votre client exactement quoi payer, où, et sur quel réseau (Base L2).
 
 ## Clients compatibles
 
-Tout client HTTP implementant le protocole x402 peut payer automatiquement. Le protocole est un standard ouvert — voici quelques options :
+Tout client HTTP implémentant le protocole x402 peut payer automatiquement. Le protocole est un standard ouvert — voici quelques options :
 
-### SDK x402 (recommande)
+### SDK x402 (recommandé)
 
-Le SDK TypeScript officiel x402 gere le paiement automatiquement :
+Le SDK TypeScript officiel x402 gère le paiement automatiquement :
 
-```typescript
-import { paymentMiddleware } from "x402/client";
-
-const client = paymentMiddleware(fetch, {
-  walletPrivateKey: process.env.WALLET_PRIVATE_KEY,
-});
-
-// Les paiements se font automatiquement — utilisez fetch normalement
-const response = await client(
-  "https://api.ibanforge.com/v1/iban/validate",
-  {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ iban: "CH1000230000000012345" }),
-  }
-);
+```bash
+npm install @x402/fetch @x402/evm viem
 ```
 
-### Integration manuelle
+```typescript
+import { wrapFetchWithPayment, x402Client } from "@x402/fetch";
+import { ExactEvmScheme, toClientEvmSigner } from "@x402/evm";
+import { createPublicClient, http } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import { base } from "viem/chains";
 
-Si vous preferez gerer les paiements vous-meme, le flux est le suivant :
+const account = privateKeyToAccount(process.env.WALLET_KEY as `0x${string}`);
+const publicClient = createPublicClient({ chain: base, transport: http() });
+const client = new x402Client().register(
+  "eip155:8453",
+  new ExactEvmScheme(toClientEvmSigner(account, publicClient)),
+);
+const payingFetch = wrapFetchWithPayment(fetch, client);
 
-1. Envoyez une requete au endpoint de l'API
-2. Si vous recevez une reponse `402`, analysez l'objet `accepts` de la reponse
-3. Creez et signez un transfert USDC sur Base pour le montant specifie
-4. Renvoyez votre requete avec l'en-tete `X-PAYMENT` contenant le paiement signe
+// Un 402 est signé, payé (0,005 $) et rejoué pour vous
+const response = await payingFetch("https://api.ibanforge.com/v1/iban/validate", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ iban: "CH1000230000000012345" }),
+});
+```
+
+Le portefeuille, son budget et la façon la moins chère de payer en volume : [payer en tant qu'agent](/fr/docs/pay-as-an-agent).
+
+### Intégration manuelle
+
+Si vous préférez gérer les paiements vous-même, le flux est le suivant :
+
+1. Envoyez une requête au endpoint de l'API
+2. Si vous recevez une réponse `402`, analysez l'objet `accepts` de la réponse
+3. Signez une autorisation de transfert USDC (EIP-3009) sur Base pour le montant spécifié
+4. Renvoyez votre requête avec l'en-tête `PAYMENT-SIGNATURE` contenant le paiement signé (`X-PAYMENT` pour un client v1)
 
 ## Test gratuit
 
-Vous n'avez pas besoin d'USDC pour essayer l'API. Utilisez le endpoint de demonstration :
+Vous n'avez pas besoin d'USDC pour essayer l'API. Utilisez le endpoint de démonstration :
 
 ```bash
 curl https://api.ibanforge.com/v1/demo
 ```
 
-Cela renvoie des exemples de validation gratuitement, afin que vous puissiez explorer le format de reponse avant de configurer les paiements.
+Cela renvoie des exemples de validation gratuitement, afin que vous puissiez explorer le format de réponse avant de configurer les paiements.
 
-## Reseau
+## Réseau
 
 Tous les paiements s'effectuent sur **Base** (L2 de Coinbase), ce qui signifie :
 
-- Les frais de transaction sont inferieurs a $0.01
-- Le reglement est quasi instantane (2 secondes)
-- USDC est le stablecoin natif — pas de volatilite des prix
+- Les frais de transaction sont inférieurs à $0.01
+- Le règlement est quasi instantané (2 secondes)
+- USDC est le stablecoin natif — pas de volatilité des prix
 
 ## FAQ
 
-**Dois-je creer un compte ?**
-Non. Le paiement lui-meme constitue votre authentification.
+**Dois-je créer un compte ?**
+Non. Le paiement lui-même constitue votre authentification.
 
 **Que se passe-t-il si je n'ai plus d'USDC ?**
-L'API renvoie `402 Payment Required`. Vos donnees et resultats existants ne sont pas affectes.
+L'API renvoie `402 Payment Required`. Vos données et résultats existants ne sont pas affectés.
 
 **Y a-t-il un solde minimum ?**
-Aucun minimum. Vous avez besoin de suffisamment d'USDC sur Base pour couvrir une requete (aussi peu que $0.003).
+Aucun minimum. Vous avez besoin de suffisamment d'USDC sur Base pour couvrir une requête (aussi peu que $0.003).
 
 **Puis-je utiliser ceci depuis un backend sans exposer mon portefeuille ?**
-Oui. Conservez votre cle privee dans les variables d'environnement de votre serveur. Le SDK x402 gere la signature sans diffuser de transactions on-chain pour chaque requete.
+Oui. Conservez votre clé privée dans les variables d'environnement de votre serveur. Le SDK x402 gère la signature sans diffuser de transactions on-chain pour chaque requête.
 
 ## En savoir plus
 
-- [Specification du protocole x402](https://www.x402.org/) — le standard ouvert
-- [SDK TypeScript x402](https://github.com/coinbase/x402) — bibliotheque client officielle
+- [Spécification du protocole x402](https://www.x402.org/) — le standard ouvert
+- [SDK TypeScript x402](https://github.com/coinbase/x402) — bibliothèque client officielle
