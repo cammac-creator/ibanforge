@@ -23,7 +23,7 @@ export interface BlogPost {
   faq?: FaqItem[];
 }
 
-/** Two hundred words a minute, said in the language of the page. */
+/** Two hundred words a minute, said in the language of the page around the article. */
 export function readingTimeIn(locale: string, words: number): string {
   const minutes = Math.ceil(words / 200);
   if (locale === 'fr') return `${minutes} min de lecture`;
@@ -52,7 +52,11 @@ export function getAllPosts(locale: string = 'en'): BlogPost[] {
   return posts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }
 
-export function getPost(slug: string, locale: string = 'en'): { meta: BlogPost; content: string } {
+/**
+ * `pageLocale` is the language of the page around the text. An article missing in German is
+ * served in English there, and its reading time stays German like the date beside it.
+ */
+export function getPost(slug: string, locale: string = 'en', pageLocale: string = locale): { meta: BlogPost; content: string } {
   // FRT-09 (2026-09-01): same filesystem-path concatenation as getDoc; see the
   // note in lib/content-slug.ts for why the platform is not the guard.
   if (!SLUG_PATTERN.test(slug)) notFound();
@@ -60,7 +64,7 @@ export function getPost(slug: string, locale: string = 'en'): { meta: BlogPost; 
   const file = path.join(dir, `${slug}.mdx`);
 
   if (!fs.existsSync(file) && locale !== 'en') {
-    return getPost(slug, 'en');
+    return getPost(slug, 'en', pageLocale);
   }
 
   const raw = fs.readFileSync(file, 'utf-8');
@@ -73,7 +77,7 @@ export function getPost(slug: string, locale: string = 'en'): { meta: BlogPost; 
       description: data.description || '',
       date: data.date,
       updated: data.updated,
-      readingTime: readingTimeIn(locale, words),
+      readingTime: readingTimeIn(pageLocale, words),
       faq: Array.isArray(data.faq) ? (data.faq as FaqItem[]) : undefined,
     },
     content,

@@ -49,6 +49,9 @@ describe('the reading time', () => {
     expect(readingTimeIn('en', 900)).toBe('5 min read');
     expect(readingTimeIn('fr', 900)).toBe('5 min de lecture');
     expect(readingTimeIn('de', 900)).toBe('5 Min. Lesezeit');
+    expect(getPost('2026-04-01-introducing-ibanforge', 'fr').meta.readingTime).toMatch(/ min de lecture$/);
+    // No German version: the English text, under a German reading time.
+    expect(getPost('2026-05-22-verification-of-payee-guide', 'de').meta.readingTime).toMatch(/ Min\. Lesezeit$/);
     for (const post of getAllPosts('fr')) expect(post.readingTime, post.slug).toMatch(/^\d+ min de lecture$/);
     for (const post of getAllPosts('de')) expect(post.readingTime, post.slug).toMatch(/^\d+ Min\. Lesezeit$/);
   });
