@@ -117,7 +117,8 @@ export default async function ComparePage({
           className="rounded-xl border overflow-x-auto"
           style={{ borderColor: "var(--ink-4)", background: "var(--ink-1)" }}
         >
-          <table className="w-full text-sm max-md:block md:min-w-[900px]">
+          {/* The roles are written out: `display: block` and `flex` can take them away. */}
+          <table role="table" className="w-full text-sm max-md:block md:min-w-[900px]">
             <thead className="max-md:hidden">
               <tr className="border-b" style={{ borderColor: "var(--ink-4)", background: "var(--ink-2)" }}>
                 {ANSWER_COLS.map((col) => (
@@ -127,10 +128,11 @@ export default async function ComparePage({
                 ))}
               </tr>
             </thead>
-            <tbody className="max-md:block">
+            <tbody role="rowgroup" className="max-md:block">
               {ANSWER.map((i) => (
                 <tr
                   key={i}
+                  role="row"
                   className={`max-md:flex max-md:flex-col max-md:gap-2 max-md:px-4 max-md:py-4 ${i < ANSWER.length - 1 ? "border-b" : ""}`}
                   style={{
                     borderColor: "var(--hairline)",
@@ -139,6 +141,7 @@ export default async function ComparePage({
                 >
                   <th
                     scope="row"
+                    role="rowheader"
                     className={`md:px-4 md:py-4 align-top text-left text-sm md:text-xs font-mono font-semibold ${i === ANSWER_OURS ? "text-amber-500" : "text-foreground"}`}
                   >
                     {t(`answer.rows.${i}.service`)}
@@ -146,10 +149,11 @@ export default async function ComparePage({
                   {(["smallest", "thousand", "free", "coverage"] as const).map((col) => (
                     <td
                       key={col}
+                      role="cell"
                       className={`md:px-4 md:py-4 align-top text-xs text-muted-foreground ${col === "thousand" ? "max-md:text-sm max-md:text-foreground" : "max-md:order-1"}`}
                       style={{ lineHeight: 1.6 }}
                     >
-                      <span className="block text-[11px] text-muted-foreground/70 md:hidden">{t(`answer.cols.${col}`)}</span>
+                      <span className="block text-[11px] text-muted-foreground md:hidden">{t(`answer.cols.${col}`)}</span>
                       {t(`answer.rows.${i}.${col}`)}
                     </td>
                   ))}
