@@ -131,6 +131,13 @@ Without the variable nothing changes; switching it on in production is the main 
 step. The old local branches `registre-gr-api`, `registre-gr-site` and `registre-gr-fix`
 (9 September) wrote the codes into the public database and are not to be revived.
 
+**Replacing one of the five private-file registers (LU, GR, EE, ME, RS), since 23 December 2026.** Build the file
+with its `scripts/seed-<country>-register.ts` outside any repository, then `PUT /v1/admin/private-registers/<country>`
+with the full admin key (`railway run`, never printed). The route writes only where the country's variable already
+points, runs the file through the schema the answers use, refuses an older edition, refuses any lost code unless
+`?accept_loss=` gives their exact number, and keeps the previous file beside it. `GET /v1/admin/private-registers`
+gives dates, counts and fingerprints, never a row. No SSH key is needed, and no restart.
+
 **The Estonian, Montenegrin and Serbian registers (8 and 10 October 2026).** Three PARTIAL registers, served
 like the Greek one from PRIVATE files named by `EE_REGISTER_PATH`, `ME_REGISTER_PATH` and `RS_REGISTER_PATH`
 (`src/lib/ee-register.ts`, `me-register.ts`, `rs-register.ts`): the Finantsinspektsioon identity codes (BIC
