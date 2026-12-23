@@ -916,8 +916,8 @@ public n'a pas été demandée (décision de la session principale, 08/10/2026).
   chargeurs y écrivent par défaut ; ils refusent un chemin que git suivrait dans un dépôt.
 - **En production** (étape de la session principale, comme pour `GR_REGISTER_PATH`) : poser les deux
   fichiers sur le volume de l'API (par exemple sous `/app/data/`, hors du dépôt), puis les variables
-  `EE_REGISTER_PATH` et `ME_REGISTER_PATH` avec leurs chemins absolus. Remplacer un fichier par
-  écriture d'un voisin puis `mv` : l'API le relit sans redémarrage. Prouver ensuite une réponse en ligne
+  `EE_REGISTER_PATH` et `ME_REGISTER_PATH` avec leurs chemins absolus. Depuis le 23/12/2026, le remplacement passe par `PUT /v1/admin/private-registers/<pays>`
+  (`docs/consignes/surcouche.md`) : l'API relit le fichier sans redémarrage. Prouver ensuite une réponse en ligne
   (`EE382200221020145685` doit nommer Swedbank AS). Retirer une variable éteint le pays.
 - **Relire à la main** : `npx tsx scripts/seed-ee-register.ts` et `npx tsx scripts/seed-me-register.ts`
   réécrivent le fichier ; avec `--check`, ils comparent sans écrire (sortie 1 si la page a changé, avec les
@@ -1082,7 +1082,7 @@ imprime « list dated 2026-09-01 » et « read by IBANforge on <jour de lecture>
   de la première livraison). À copier avant de retirer la copie de travail, ou à régénérer par
   `npx tsx scripts/seed-rs-register.ts` (poppler requis).
 - **En production** : poser le fichier sur le volume de l'API, hors du dépôt, et la variable
-  `RS_REGISTER_PATH` (chemin absolu), comme pour `GR_REGISTER_PATH`. Prouver ensuite
+  `RS_REGISTER_PATH` (chemin absolu), comme pour `GR_REGISTER_PATH`. Depuis le 23/12/2026, le remplacement passe par `PUT /v1/admin/private-registers/<pays>`. Prouver ensuite
   `RS35160000012345678956` : « BANCA INTESA AKCIONARSKO DRUŠTVO BEOGRAD », `DBDBRSBGXXX`, un `register` qui
   commence par « Source: National Bank of Serbia ».
 - **Relecture à la main** : `npx tsx scripts/seed-rs-register.ts --check` compare sans écrire (sortie 1 si le
@@ -2816,7 +2816,9 @@ requête, aucune clé API ni donnée client dans cet import. Le fichier est écr
 par remplacement atomique, après contrôle des en-têtes, codes, BIC luxembourgeois, doublons,
 date et taille minimale. Un recul de date ou une baisse de plus de 10 % demande une vérification
 manuelle et laisse l'édition précédente intacte. Un fichier local invalide bloque aussi son
-remplacement automatique : l'opérateur doit examiner la situation.
+remplacement automatique : l'opérateur doit examiner la situation. La route d'administration du
+23/12/2026 garde ces règles : un fichier servi illisible se remplace seulement avec `repair=1`, et tout
+code perdu s'annonce par son nombre exact.
 
 La date est celle de publication visible sur la page, pas la date de téléchargement ni
 le `dateModified` technique du site. La mention « published » l'explicite dans le crédit servi.
@@ -2880,6 +2882,7 @@ on », jamais « published » ; `as_of` porte le mois de lecture. Relu le 07/10/
 ### Ce qui reste à la session principale
 
 L'activation : poser le fichier sur le volume de production et la variable `GR_REGISTER_PATH`, puis
-prouver une réponse grecque en ligne. L'import mensuel dans le circuit privé autorisé, jamais dans le
+prouver une réponse grecque en ligne. Depuis le 23/12/2026, le remplacement passe par `PUT /v1/admin/private-registers/<pays>`.
+L'import mensuel dans le circuit privé autorisé, jamais dans le
 workflow public qui régénère et commite les bases. Ni page `/gr`, ni export, ni exemple tiré de HEBIC
 avant une décision sur la portée de la permission (le site n'est pas une « réponse de l'API »).

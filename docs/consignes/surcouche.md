@@ -131,6 +131,18 @@ Without the variable nothing changes; switching it on in production is the main 
 step. The old local branches `registre-gr-api`, `registre-gr-site` and `registre-gr-fix`
 (9 September) wrote the codes into the public database and are not to be revived.
 
+**Replacing one of the five private-file registers (LU, GR, EE, ME, RS), since 23 December 2026.** Build the file
+with its `scripts/seed-<country>-register.ts` outside any repository, then `PUT /v1/admin/private-registers/<country>`
+with the full admin key (`railway run`, never printed). The route writes only beside the path the country's variable
+already names, runs the file through the schema the answers use, and refuses: any date of the file going back
+(publication, edition, page, reading day), a future date, any lost code unless `?accept_loss=` gives their exact
+number (read the reason first: a bank that lost its licence, or a truncated page), and an unreadable served file unless
+`&repair=1`, which then compares with the previous copy (`&unchecked=1` on top when that copy is unreadable too).
+The previous file stays beside it (`.previous`); `POST …/<country>/restore` swaps the two: read `GET` before
+replaying it after a lost answer, a second call swaps back. `GET /v1/admin/private-registers` gives dates, counts and fingerprints. The
+answers name codes, never print them in a public log. No SSH key, no restart. **A register withdrawn at its owner's
+request also loses its `.previous` and `.rejected` files.**
+
 **The Estonian, Montenegrin and Serbian registers (8 and 10 October 2026).** Three PARTIAL registers, served
 like the Greek one from PRIVATE files named by `EE_REGISTER_PATH`, `ME_REGISTER_PATH` and `RS_REGISTER_PATH`
 (`src/lib/ee-register.ts`, `me-register.ts`, `rs-register.ts`): the Finantsinspektsioon identity codes (BIC

@@ -137,6 +137,7 @@ import { adminTrial } from './routes/admin-trial.js';
 import { adminFunnel } from './routes/admin-funnel.js';
 import { adminCohorts } from './routes/admin-cohorts.js';
 import { adminBreaker } from './routes/admin-breaker.js';
+import { adminPrivateRegisters } from './routes/admin-private-registers.js';
 import { adminFailedPayments } from './routes/admin-failed-payments.js';
 import { adminLoginAlert } from './routes/admin-login-alert.js';
 import { adminSearchConsole } from './routes/admin-search-console.js';
@@ -1414,6 +1415,7 @@ export function buildApp(): Hono<HonoEnv> {
   app.route('/', adminFunnel);
   app.route('/', adminCohorts);
   app.route('/', adminBreaker);
+  app.route('/', adminPrivateRegisters);
   app.route('/', adminFailedPayments);
   // Alerte de connexion au tableau de bord (WEB-01, lot C11) : le site prévient le
   // propriétaire par le bot de l'API, voir admin-login-alert.ts.
