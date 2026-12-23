@@ -137,8 +137,9 @@ with the full admin key (`railway run`, never printed). The route writes only be
 already names, runs the file through the schema the answers use, and refuses: any date of the file going back
 (publication, edition, page, reading day), a future date, any lost code unless `?accept_loss=` gives their exact
 number (read the reason first: a bank that lost its licence, or a truncated page), and an unreadable served file unless
-`&repair=1`, which then compares with the previous copy. The previous file stays beside it (`.previous`);
-`POST …/<country>/restore` swaps the two. `GET /v1/admin/private-registers` gives dates, counts and fingerprints. The
+`&repair=1`, which then compares with the previous copy (`&unchecked=1` on top when that copy is unreadable too).
+The previous file stays beside it (`.previous`); `POST …/<country>/restore` swaps the two: read `GET` before
+replaying it after a lost answer, a second call swaps back. `GET /v1/admin/private-registers` gives dates, counts and fingerprints. The
 answers name codes, never print them in a public log. No SSH key, no restart. **A register withdrawn at its owner's
 request also loses its `.previous` and `.rejected` files.**
 

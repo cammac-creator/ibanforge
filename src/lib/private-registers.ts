@@ -15,9 +15,9 @@
  *     toutes les vraies éditions suivantes ;
  *  4. un code qui disparaît est refusé, sauf si l'appel dit exactement combien :
  *     une page tronquée ne se devine pas, elle se confirme ;
- *  5. un fichier servi illisible ne lève AUCUNE de ces protections : le remplacer
- *     demande `repair`, la comparaison se fait alors avec la copie précédente, et la
- *     réponse dit avec quoi elle a comparé ;
+ *  5. un fichier servi illisible ne lève aucune de ces protections : le remplacer
+ *     demande `repair`, la comparaison se fait alors avec la copie précédente ; si elle
+ *     ne se lit pas non plus, il faut `unchecked` en plus, écrit en toutes lettres ;
  *  6. le neuf arrive par un renommage après `fsync`, l'ancien reste en `.previous`,
  *     écrit de la même façon : aucune réponse ne lit un fichier à moitié écrit.
  *
@@ -85,6 +85,11 @@ function datesOf(file: RegisterFile): Record<string, string> {
   return dates;
 }
 
+/** Le trimestre d'un jour, écrit comme une édition grecque : « 2026 Q4 ». */
+function quarterOf(day: string): string {
+  return `${day.slice(0, 4)} Q${Math.ceil(Number(day.slice(5, 7)) / 3)}`;
+}
+
 /** La date à montrer : celle de l'éditeur, sinon le jour de lecture. */
 function mainDate(file: RegisterFile): string {
   return file.published ?? file.read_on ?? '';
@@ -108,21 +113,39 @@ function readRegister(
   }
 }
 
-/** Écrit un voisin, le pousse sur le disque, puis le renomme. */
-function writeAtomically(path: string, text: string): void {
-  const neighbour = `${path}.${randomUUID()}.tmp`;
+/**
+ * Pose plusieurs fichiers : tous les voisins sont écrits et poussés sur le disque
+ * AVANT le premier renommage. Une panne d'écriture ne change donc rien de servi, et
+ * aucune édition ne vit un instant seulement en mémoire.
+ */
+function writeTogether(files: Array<{ path: string; content: string | Buffer }>): void {
+  const staged: Array<{ path: string; neighbour: string }> = [];
   try {
-    const fd = openSync(neighbour, 'wx', 0o600);
-    try {
-      writeFileSync(fd, text);
-      fsyncSync(fd);
-    } finally {
-      closeSync(fd);
+    for (const { path, content } of files) {
+      const neighbour = `${path}.${randomUUID()}.tmp`;
+      staged.push({ path, neighbour });
+      const fd = openSync(neighbour, 'wx', 0o600);
+      try {
+        writeFileSync(fd, content);
+        fsyncSync(fd);
+      } finally {
+        closeSync(fd);
+      }
     }
-    renameSync(neighbour, path);
+    for (const { path, neighbour } of staged) renameSync(neighbour, path);
   } finally {
-    rmSync(neighbour, { force: true });
+    for (const { neighbour } of staged) rmSync(neighbour, { force: true });
   }
+}
+
+/** Où va le fichier qu'on remplace : la copie précédente, ou, illisible, le rebut, à l'octet près. */
+function setAside(
+  path: string,
+  served: RegisterFile | 'missing' | 'unreadable',
+): Array<{ path: string; content: string | Buffer }> {
+  if (served === 'missing') return [];
+  if (served === 'unreadable') return [{ path: `${path}.rejected`, content: readFileSync(path) }];
+  return [{ path: `${path}.previous`, content: serialize(served) }];
 }
 
 /** Les voisins qu'un arrêt au milieu d'une écriture aurait laissés. */
@@ -174,6 +197,7 @@ export type ReplaceRefusal =
   | 'invalid_register'
   | 'future_date'
   | 'served_unreadable'
+  | 'nothing_to_compare'
   | 'older_edition'
   | 'codes_lost'
   | 'no_previous';
@@ -197,8 +221,10 @@ export type ReplaceResult =
 export interface ReplaceOptions {
   /** Le nombre EXACT de codes que l'appelant sait disparus ; zéro par défaut. */
   acceptLoss?: number;
-  /** Remplacer un fichier servi illisible ; sans effet quand il se lit. */
+  /** Remplacer un fichier servi illisible, jugé sur la copie précédente ; sans effet quand il se lit. */
   repair?: boolean;
+  /** Avec `repair`, quand la copie précédente ne se lit pas non plus : poser sans rien comparer. */
+  unchecked?: boolean;
   /** Le jour, pour les essais. */
   today?: string;
 }
@@ -221,12 +247,10 @@ function difference(
 export function replacePrivateRegister(
   country: PrivateRegisterCountry,
   received: unknown,
-  {
-    acceptLoss = 0,
-    repair = false,
-    today = new Date().toISOString().slice(0, 10),
-  }: ReplaceOptions = {},
+  options: ReplaceOptions = {},
 ): ReplaceResult {
+  const { acceptLoss = 0, repair = false, unchecked = false } = options;
+  const today = options.today ?? new Date().toISOString().slice(0, 10);
   const path = pathOf(country);
   if (!path) return { ok: false, reason: 'not_configured' };
 
@@ -237,7 +261,7 @@ export function replacePrivateRegister(
   if (Buffer.byteLength(text) > MAX_BYTES) return { ok: false, reason: 'invalid_register' };
 
   const dates = datesOf(next);
-  if (Object.values(dates).some((date) => date.slice(0, 10) > today && !date.includes(' '))) {
+  if (Object.values(dates).some((date) => date > (date.includes('Q') ? quarterOf(today) : today))) {
     return { ok: false, reason: 'future_date' };
   }
 
@@ -246,6 +270,10 @@ export function replacePrivateRegister(
   // Un fichier servi illisible se juge sur la copie précédente, si elle se lit.
   const previous = typeof served === 'string' ? readRegister(country, `${path}.previous`) : served;
   const before = typeof previous === 'string' ? null : previous;
+  // Rien à comparer : une page tronquée passerait. Il faut le dire en toutes lettres.
+  if (served === 'unreadable' && !before && !unchecked) {
+    return { ok: false, reason: 'nothing_to_compare' };
+  }
 
   const beforeDates = before ? datesOf(before) : {};
   const older = Object.keys(beforeDates).filter((k) => dates[k] && dates[k] < beforeDates[k]);
@@ -267,11 +295,7 @@ export function replacePrivateRegister(
   }
 
   removeOrphans(path);
-  if (typeof served !== 'string') writeAtomically(`${path}.previous`, serialize(served));
-  else if (served === 'unreadable') {
-    writeAtomically(`${path}.rejected`, readFileSync(path, 'utf8'));
-  }
-  writeAtomically(path, text);
+  writeTogether([...setAside(path, served), { path, content: text }]);
   return { ...done, changed: true, sha256: digest(text) };
 }
 
@@ -284,12 +308,14 @@ export function restorePreviousRegister(country: PrivateRegisterCountry): Replac
   const served = readRegister(country, path);
   const before = typeof served === 'string' ? null : served;
   const text = serialize(previous);
-  removeOrphans(path);
-  writeAtomically(path, text);
-  if (before) writeAtomically(`${path}.previous`, serialize(before));
+  const changed = !before || serialize(before) !== text;
+  if (changed) {
+    removeOrphans(path);
+    writeTogether([...setAside(path, served), { path, content: text }]);
+  }
   return {
     ok: true,
-    changed: true,
+    changed,
     compared_with: before ? 'served' : 'nothing',
     date: mainDate(previous),
     codes: previous.entries.length,

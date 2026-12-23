@@ -2,7 +2,7 @@
  * Lire l'âge des cinq registres privés, en remplacer un, revenir en arrière, sans session SSH.
  *
  *   GET  /v1/admin/private-registers
- *   PUT  /v1/admin/private-registers/:country[?accept_loss=N][&repair=1]   corps : le fichier
+ *   PUT  /v1/admin/private-registers/:country[?accept_loss=N][&repair=1[&unchecked=1]]   corps : le fichier
  *   POST /v1/admin/private-registers/:country/restore
  *
  * Clé complète seulement : aucune clé à portée ne nomme ces routes, donc toutes
@@ -28,6 +28,7 @@ const STATUS_OF: Record<ReplaceRefusal, 400 | 409> = {
   future_date: 400,
   not_configured: 409,
   served_unreadable: 409,
+  nothing_to_compare: 409,
   older_edition: 409,
   codes_lost: 409,
   no_previous: 409,
@@ -69,10 +70,11 @@ adminPrivateRegisters.put('/v1/admin/private-registers/:country', async (c) => {
   }
 
   const repair = c.req.query('repair') === '1';
+  const unchecked = c.req.query('unchecked') === '1';
   return answer(
     c,
     country,
-    replacePrivateRegister(country, body, { acceptLoss: Number(rawLoss), repair }),
+    replacePrivateRegister(country, body, { acceptLoss: Number(rawLoss), repair, unchecked }),
   );
 });
 

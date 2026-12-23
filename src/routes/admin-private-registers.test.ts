@@ -10,6 +10,14 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  EE_BIC_PAGE,
+  EE_BIC_SOURCE,
+  EE_CREDIT_PAGE,
+  EE_KINDS,
+  EE_PAYMENT_PAGE,
+  EE_SOURCE,
+} from '../lib/ee-register.js';
 import { GR_PUBLICATION, GR_SOURCE } from '../lib/gr-register.js';
 import { LU_PUBLICATION, LU_SOURCE, lookupLuCode } from '../lib/lu-register.js';
 import { RS_PUBLICATION, RS_SOURCE } from '../lib/rs-register.js';
@@ -138,6 +146,30 @@ describe('remplacer un registre privé', () => {
     const res = await put(file('2999-01-01', ['001', '002']));
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({ error: 'future_date' });
+    vi.stubEnv('GR_REGISTER_PATH', join(dir, 'gr-register.json'));
+    const gr = await put(greek('2099 Q4', '2026-12-23'), '', 'gr');
+    expect(await gr.json()).toMatchObject({ error: 'future_date' });
+  });
+
+  it('refuse le recul d’une seule des deux pages estoniennes', async () => {
+    vi.stubEnv('EE_REGISTER_PATH', join(dir, 'ee-register.json'));
+    const estonian = (credit: string, payment: string) => ({
+      schema: 1,
+      source: EE_SOURCE,
+      pages: {
+        credit_institutions: { url: EE_CREDIT_PAGE, edited: credit },
+        payment_institutions: { url: EE_PAYMENT_PAGE, edited: payment },
+      },
+      bic_source: { name: EE_BIC_SOURCE, url: EE_BIC_PAGE },
+      read_on: '2026-12-23',
+      entries: [{ code: '01', name: 'Alpha Pank', kind: EE_KINDS[0], bic: null }],
+    });
+    expect((await put(estonian('2025-08-25', '2026-09-09'), '', 'ee')).status).toBe(200);
+    const res = await put(estonian('2025-08-25', '2026-01-01'), '', 'ee');
+    expect(await res.json()).toMatchObject({
+      error: 'older_edition',
+      older: ['page:payment_institutions'],
+    });
   });
 
   it('signale un nom ou un BIC changé, à codes égaux', async () => {
@@ -186,19 +218,34 @@ describe('remplacer un registre privé', () => {
     expect(JSON.parse(readFileSync(`${path}.previous`, 'utf8')).published).toBe('2026-08-18');
   });
 
-  it('une écriture impossible laisse le fichier servi et sa copie intacts', async () => {
-    await put(file('2026-12-15', ['001', '002', '003']));
-    const served = readFileSync(path, 'utf8');
-    const previous = readFileSync(`${path}.previous`, 'utf8');
-    chmodSync(dir, 0o500);
-    try {
-      expect((await put(file('2026-12-16', ['001', '002', '003', '004']))).status).toBe(500);
-    } finally {
-      chmodSync(dir, 0o700);
-    }
-    expect(readFileSync(path, 'utf8')).toBe(served);
-    expect(readFileSync(`${path}.previous`, 'utf8')).toBe(previous);
-    expect(readdirSync(dir).filter((name) => name.endsWith('.tmp'))).toEqual([]);
+  // Le compte root écrit malgré les droits : l'essai n'aurait rien prouvé.
+  it.skipIf(process.getuid?.() === 0)(
+    'une écriture impossible laisse le fichier servi et sa copie intacts',
+    async () => {
+      await put(file('2026-12-15', ['001', '002', '003']));
+      const served = readFileSync(path, 'utf8');
+      const previous = readFileSync(`${path}.previous`, 'utf8');
+      chmodSync(dir, 0o500);
+      try {
+        expect((await put(file('2026-12-16', ['001', '002', '003', '004']))).status).toBe(500);
+      } finally {
+        chmodSync(dir, 0o700);
+      }
+      expect(readFileSync(path, 'utf8')).toBe(served);
+      expect(readFileSync(`${path}.previous`, 'utf8')).toBe(previous);
+      expect(readdirSync(dir).filter((name) => name.endsWith('.tmp'))).toEqual([]);
+    },
+  );
+
+  it('sans copie précédente lisible, réparer se dit en toutes lettres', async () => {
+    writeFileSync(path, Buffer.from([0x7b, 0xff, 0xfe]));
+    const next = file('2026-12-16', ['001']);
+    const res = await put(next, '?repair=1');
+    expect(await res.json()).toMatchObject({ error: 'nothing_to_compare' });
+    const done = await put(next, '?repair=1&unchecked=1');
+    expect(await done.json()).toMatchObject({ changed: true, compared_with: 'nothing' });
+    // Le rebut est gardé à l'octet près, pour comprendre ce qui l'a abîmé.
+    expect([...readFileSync(`${path}.rejected`)]).toEqual([0x7b, 0xff, 0xfe]);
   });
 
   it('efface les voisins qu’un arrêt aurait laissés', async () => {
@@ -219,6 +266,12 @@ describe('remplacer un registre privé', () => {
     expect(await (await restore()).json()).toMatchObject({ date: '2026-08-18', lost: ['003'] });
     expect(lookupLuCode('003')).toBeNull();
     expect(await (await restore()).json()).toMatchObject({ date: '2026-12-15', added: ['003'] });
+    // Un fichier servi illisible part au rebut, il n'écrase pas la copie précédente.
+    writeFileSync(path, '{ tronqué');
+    expect(await (await restore()).json()).toMatchObject({ date: '2026-08-18', changed: true });
+    expect(readFileSync(`${path}.rejected`, 'utf8')).toBe('{ tronqué');
+    // Servi et précédente identiques : rien à changer, et la réponse le dit.
+    expect(await (await restore()).json()).toMatchObject({ changed: false });
   });
 });
 
