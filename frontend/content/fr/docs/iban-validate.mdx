@@ -54,7 +54,7 @@ POST https://api.ibanforge.com/v1/iban/validate
 
 | Champ | Type | Description |
 |---|---|---|
-| `iban` | `string` | L'IBAN a valider. Les espaces et tirets sont supprimes automatiquement. Insensible a la casse. |
+| `iban` | `string` | L'IBAN à valider. Les espaces et tirets sont supprimés automatiquement. Insensible à la casse. |
 
 ## Réponse
 
@@ -137,14 +137,14 @@ POST https://api.ibanforge.com/v1/iban/validate
 
 | Champ | Type | Présent | Description |
 |---|---|---|---|
-| `iban` | `string` | Toujours | IBAN nettoye (majuscules, sans espaces) |
+| `iban` | `string` | Toujours | IBAN nettoyé (majuscules, sans espaces) |
 | `valid` | `boolean` | Toujours | Indique si l'IBAN a passé toutes les vérifications |
 | `country` | `object` | IBAN valides | Code et nom du pays |
 | `check_digits` | `string` | IBAN valides | Les deux chiffres de contrôle |
-| `bban` | `object` | IBAN valides | Composants BBAN analyses |
+| `bban` | `object` | IBAN valides | Composants BBAN analysés |
 | `bic` | `object \| null` | IBAN valides | Code BIC/SWIFT et données de l'établissement (null si aucune correspondance trouvée) |
 | `sepa` | `object` | IBAN valides | Adhésion SEPA, schémas et exigence VoP |
-| `issuer` | `object` | IBAN valides, établissement trouvé | Classification de l'établissement |
+| `issuer` | `object` | BIC résolu, ou type lu dans un registre officiel | Classification de l'établissement |
 | `bank_code_check` | `object` | IBAN valides | Le code banque se résout-il dans les données de référence — et ce que cette réponse vaut (voir la section « verified » ci-dessous) |
 | `next_steps` | `array` | Selon le cas | Suites recommandées, lisibles par machine (screening conformité, vérification du bénéficiaire…), chacune avec sa raison |
 | `risk_indicators` | `object` | IBAN valides | Signal de risque composite pour la conformité |
@@ -191,7 +191,7 @@ POST https://api.ibanforge.com/v1/iban/validate
 | `vop_required` | `boolean` | Indique si la Vérification du bénéficiaire (VoP) est obligatoire (règlement UE, depuis oct. 2025 pour la zone euro) |
 | `vop_participant` | `boolean \| null` | [Préparation VoP](/docs/vop) au niveau banque : `true` quand l'établissement résolu est listé comme prêt au registre du scheme VoP de l'EPC ; `null` quand aucun établissement n'est résolu, ou quand ce registre n'a pas été consulté pour l'appel |
 
-**Objet `issuer`** (présent quand un établissement est trouvé) :
+**Objet `issuer`** (présent quand le BIC est résolu, ou quand un registre officiel donne le type du titulaire du code bancaire, voir `psd_registration`) :
 
 | Champ | Type | Description |
 |---|---|---|
@@ -220,7 +220,7 @@ POST https://api.ibanforge.com/v1/iban/validate
 
 | Champ | Type | Description |
 |---|---|---|
-| `issuer_type` | `string \| null` | Identique a `issuer.type` ; `null` quand aucun établissement n'a été étayé |
+| `issuer_type` | `string \| null` | Identique à `issuer.type` ; `null` quand aucun établissement n'a été étayé |
 | `country_risk` | `string` | `standard`, `elevated` (liste grise FATF) ou `high` (liste noire FATF / haut risque UE) |
 | `test_bic` | `boolean` | Indique si le BIC est un code de test/sandbox |
 | `sepa_reachable` | `boolean` | Indique si le pays du compte est dans la zone SEPA |

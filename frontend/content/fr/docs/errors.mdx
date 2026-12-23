@@ -166,7 +166,7 @@ L'appel peut être renvoyé. Si l'erreur persiste, signalez-la avec l'endpoint e
 
 - Sans clé, seule `POST /v1/iban/validate` a un essai sans clé (25 appels par semaine et par adresse source, remis à zéro le lundi à 00:00 UTC). Toute autre route payante demande une clé ou un paiement
 - Lisez `cause.reason` dans le corps du `402` quand il y figure : il nomme la franchise épuisée
-- Pour x402 : assurez-vous d'avoir des USDC sur le réseau **Base** (et non sur le mainnet Ethereum), que la clé privée du portefeuille que lit votre client (par exemple `WALLET_PRIVATE_KEY`) est définie, et que vous utilisez un SDK client x402 compatible
+- Pour x402 : assurez-vous d'avoir des USDC sur le réseau **Base** (et non sur le mainnet Ethereum), que la clé privée du portefeuille que lit votre client (par exemple `WALLET_KEY`) est définie, et que vous utilisez un SDK client x402 compatible
 
 ### « Invalid IBAN format » alors que l'IBAN semble correct
 

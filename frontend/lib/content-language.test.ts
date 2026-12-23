@@ -22,7 +22,7 @@ const pages = (locale: string) =>
  * machine text, and a search engine reads other words.
  */
 const BARE = {
-  fr: /(?<!\p{L})(requetes?|reponses?|donnees|etablissements?|numeros?|developpeurs?|verifie[rz]?|beneficiaires?|deja|apres|jusqu'a)(?!\p{L})/giu,
+  fr: /(?<!\p{L})(requetes?|reponses?|donnees|etablissements?|numeros?|developpeurs?|verifie[rz]?|beneficiaires?|deja|apres|jusqu'a|supprimes|nettoye|(?:insensible|identique|jusqu'|l'IBAN) a (?:la|un|valider)|côté à côté)(?!\p{L})/giu,
   de: /(?<!\p{L})(fuer|ueber|koennen|muessen|gueltige?|laender|pruefung|verfuegbar|schluessel|zusaetzliche[nrs]?)(?!\p{L})/giu,
 } as const;
 
