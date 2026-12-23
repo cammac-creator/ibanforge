@@ -124,7 +124,7 @@ export function replacePrivateRegister(
   const next: RegisterFile = parsed.data;
 
   // Un fichier servi illisible n'a rien à protéger : le neuf le répare.
-  let served: RegisterFile | null = null;
+  let served: RegisterFile | null;
   try {
     served = schema.parse(JSON.parse(readFileSync(path, 'utf8')));
   } catch {
