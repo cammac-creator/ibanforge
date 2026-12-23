@@ -60,3 +60,17 @@ describe('an example that shows a bank uses an IBAN that has one', () => {
     }
   });
 });
+
+describe('no example treats a low score as permission to pay', () => {
+  // docs/compliance: "A `low` result is not permission to release a payment", and a bank that
+  // could not be screened still scores low: `institution_listed` is then null.
+  it.each(['en', 'fr', 'de'])('%s', (locale) => {
+    for (const file of pages(locale)) {
+      const blocks = readFileSync(file, 'utf8').match(/```[\s\S]*?```/g) ?? [];
+      for (const block of blocks.filter((b) => /risk_level["'\]]*\s*={2,3}\s*["']low/.test(b))) {
+        expect(block, file).toContain('institution_listed');
+        expect(block, file).not.toMatch(/proceed_with_payout|release_payment|pay\(/);
+      }
+    }
+  });
+});

@@ -155,9 +155,11 @@ verdict = out["compliance"]
 print(verdict["risk_level"], verdict["risk_score"])
 print(verdict["sanctions"]["matched_lists"])
 
-# « unassessable » : rien n'a pu être contrôlé, donc aucun verdict, jamais un feu vert
-if verdict["risk_level"] == "low":
-    proceed_with_payout(out)
+# « low » n'autorise pas un paiement. institution_listed vaut None quand la banque n'a pas pu
+# être contrôlée ; « unassessable » : IBAN invalide, rien n'a été contrôlé.
+bank_screened = verdict["sanctions"].get("institution_listed") is False
+if bank_screened and verdict["risk_level"] == "low":
+    continue_with_payee_checks(out)
 else:
     queue_for_human_review(out)
 ```
