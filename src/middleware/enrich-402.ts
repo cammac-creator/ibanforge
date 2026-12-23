@@ -869,15 +869,20 @@ export function enrich402Middleware(): MiddlewareHandler<HonoEnv> {
     // caller learns how to obtain a key or buy credits. A bare `{}` is the
     // dead end this middleware exists to prevent.
     const paywallCause = c.get('paywallCause');
+    // The explanation is written first (23/12/2026). The announcement and its Bazaar
+    // schema run to several kilobytes; a language model that reads a tool result in part
+    // met the payment envelope and never the free key. A key keeps the place of its first
+    // mention and the value of its last, so the ramp is spread twice: first for the order,
+    // last so that nothing in an announcement can replace our words.
+    const readable = {
+      error: 'payment_required',
+      ...paymentErrorField(announcement),
+      ...buildAccessRamp(),
+      ...causeFields(paywallCause),
+      ...accountPageField(c.get('apiKeyPrefix')),
+    };
     const body = stripFreeTierWhenExhausted(
-      {
-        ...(announcement ?? {}),
-        error: 'payment_required',
-        ...paymentErrorField(announcement),
-        ...buildAccessRamp(),
-        ...causeFields(paywallCause),
-        ...accountPageField(c.get('apiKeyPrefix')),
-      },
+      { ...readable, ...(announcement ?? {}), ...readable },
       paywallCause,
     );
     const topupThisKey = topupThisKeyField(c.get('apiKeyHash'), paywallCause?.tier);

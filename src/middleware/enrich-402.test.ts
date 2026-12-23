@@ -522,6 +522,26 @@ describe('every 402 carries a card link a machine can follow', () => {
   });
 
   /**
+   * Un modèle de langage lit souvent le début d'une réponse, pas ses onze kilo-octets :
+   * l'explication et la clé gratuite viennent avant l'enveloppe x402 (23.12.2026).
+   */
+  it('écrit l’explication avant l’enveloppe de paiement, sans rien changer à celle-ci', async () => {
+    const text = await (await anonymous402()).text();
+    const body = JSON.parse(text) as Record<string, unknown>;
+    const keys = Object.keys(body);
+    expect(keys.slice(0, 3)).toEqual(['error', 'message', 'free_tier']);
+    for (const envelope of ['x402Version', 'resource', 'accepts', 'extensions']) {
+      expect(keys, envelope).toContain(envelope);
+      expect(keys.indexOf(envelope), envelope).toBeGreaterThan(keys.indexOf('llms'));
+    }
+    // La clé gratuite se lit dans les premiers caractères du corps.
+    expect(text.slice(0, 1500)).toContain('/v1/keys/generate');
+    // L'enveloppe garde ses valeurs : un client de paiement lit des noms, pas un ordre.
+    expect(body.x402Version).toBe(2);
+    expect(body.accepts).toHaveLength(1);
+  });
+
+  /**
    * 🚨 Le rail carte n'est PAS un rail de réclamation, et ce test le rend
    * opposable.
    *
