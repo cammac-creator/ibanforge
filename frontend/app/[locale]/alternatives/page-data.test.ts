@@ -134,6 +134,18 @@ describe("les faits sur les fournisseurs", () => {
     }
   })
 
+  it("llms.txt annonce la comparaison avec la date et le nombre de services de la page", () => {
+    // La ligne est recopiée à la main dans deux fichiers : elle suit la page, ou l'essai rougit.
+    const description = en.compare.meta.description
+    const told = description.slice(0, description.indexOf(":"))
+    expect(told).toMatch(/ten services.*\d{1,2} \w+ \d{4}$/)
+    expect(en.compare.answer.rows).toHaveLength(10)
+    for (const file of ["llms.txt", "llms-full.txt"]) {
+      const text = readFileSync(resolve(FRONTEND, "public", file), "utf8")
+      expect(text, file).toContain(`- ${told}: https://ibanforge.com/compare?src=llms`)
+    }
+  })
+
   it("renvoient chacun à ses sources publiques, en https", () => {
     for (const slug of VENDOR_SLUGS) {
       expect(VENDORS[slug].sources.length).toBeGreaterThan(0)
