@@ -97,7 +97,7 @@ The German register also says when a code ends. Bank code 10060198, allocated to
 }
 ```
 
-The status stays `verified`: the code was allocated, the institution is known, the IBAN is not an invention. But `retired: true` says the Bundesbank has announced the deletion, and `superseded_by` names the code that takes over. For a creditor file this is the most valuable line of the whole answer: a payment to the old code may still go through today and come back in a few months. `next_steps` turns the verdict into an action, `bank_code_retired`, with the field it follows from. A program can branch on the code; a person can read the sentence.
+The status stays `verified`: the code was allocated, the institution is known, the IBAN is not an invention. But `retired: true` says the Bundesbank has announced the deletion, and `superseded_by` names the code that takes over. For a creditor file this is the most valuable line of the whole answer: a payment to the old code may still go through today, and no register says for how long. `next_steps` turns the verdict into an action, `bank_code_retired`, with the field it follows from. A program can branch on the code; a person can read the sentence.
 
 How many such codes there are changes with every file; in September 2026 there are 75. We described [what moves in the registers from month to month](/blog/2026-09-04-what-changes-in-bank-registers-each-month) elsewhere.
 

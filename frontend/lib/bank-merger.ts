@@ -98,7 +98,8 @@ export function swissBankOf(iid: string, r: MergerRegisters): string | null {
 
 /** Read the bank code of an IBAN, complete or cut after its bank code. */
 export function readCode(input: string, r: MergerRegisters): BankCodeReading | { error: ReadError; country?: string } {
-  const iban = normaliseIban(input);
+  // Copied with its label: "IBAN DE89 …".
+  const iban = normaliseIban(input).replace(/^IBAN:?/, '');
   // One letter so far: nothing to say yet.
   if (iban === '' || /^[A-Z]$/.test(iban)) return { error: 'empty' };
   if (!/^[A-Z0-9]+$/.test(iban)) return { error: 'characters' };

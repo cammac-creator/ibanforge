@@ -52,6 +52,8 @@ export interface MergedCopy {
     >;
     /** Said under a verdict when one IBAN is cut short. */
     unchecked: string;
+    /** Said beside the code read, when the check digits of a complete IBAN fail. */
+    wrongDigits: string;
     open: string;
   };
   steps: { heading: string; intro: string; items: string[]; source: string };
@@ -114,32 +116,32 @@ const EN: MergedCopy = {
         body: 'The Italian register is partial: Poste Italiane and the branches of European payment institutions are not in it. {new} may be real, but this page cannot confirm it. Ask the supplier which bank it is, on a number you already had.',
       },
       'new-retired': {
-        title: 'The new IBAN carries a code that is itself being retired',
-        body: '{new} is on its way out as well. A new account does not normally start there. Ask the supplier, on a number you already had.',
+        title: 'The new IBAN carries a code that is itself on its way out',
+        body: 'The register has retired or redirected {new}, or is about to delete it. A new account does not normally start there. Ask the supplier, on a number you already had.',
       },
       'same-code': {
         title: 'Both IBANs carry the same bank code',
-        body: 'A merger does not explain this change: the account changed, the bank code did not. Treat it as a new account, and have it confirmed by phone, on a number you already had.',
+        body: 'If the account changes, a merger does not explain it: the bank code stays the same. Have it confirmed by phone, on a number you already had.',
       },
       'other-code': {
         title: 'The new IBAN carries another code',
-        body: 'The register names {successor}, {name}, but the new IBAN carries {new}. It can be legitimate: branches are sometimes sold to another bank, and one bank can hold several codes. Ask before changing anything.',
+        body: 'The register names {successor}, {name}, but the new IBAN carries {new}. It can be legitimate: branches are sometimes sold to another bank, and one bank can hold several codes. Change nothing before the supplier confirms, on a number you already had.',
       },
       'no-successor': {
         title: 'The old code is retired, and no successor is named',
-        body: 'The register retires {old} without naming who took over, so the new IBAN cannot be compared. Ask the supplier which bank now holds the account.',
+        body: 'The register retires {old} without naming who took over, so the new IBAN cannot be compared. Ask the supplier which bank now holds the account, on a number you already had.',
       },
       'old-in-force': {
         title: 'The register shows no takeover',
-        body: 'The code {old} is still in force. Some mergers reach the register months after the announcement, so this is a question to ask, not proof of a fraud.',
+        body: 'The code {old} is still in force. Either the merger has not reached the register yet, or the story does not hold. Change nothing before the supplier confirms, on a number you already had.',
       },
       'old-not-listed': {
         title: 'The old code is not in the register we read',
-        body: 'It may have been deleted long ago or typed wrong: in Germany, a deleted code leaves the file. In Italy the register is partial, and does not list Poste Italiane or the branches of European payment institutions.',
+        body: 'It may have been deleted long ago or typed wrong: in Germany, a deleted code leaves the file. In Italy the register is partial, and does not list Poste Italiane or the branches of European payment institutions. Change nothing before the supplier confirms, on a number you already had.',
       },
       'other-country': {
         title: 'The two IBANs are in different countries',
-        body: 'A merger alone does not usually move an account to another country. Confirm with the supplier before changing anything.',
+        body: 'A merger alone does not usually move an account to another country. Change nothing before the supplier confirms, on a number you already had.',
       },
       checksum: {
         title: 'One of the two IBANs has a typing error',
@@ -147,6 +149,7 @@ const EN: MergedCopy = {
       },
     },
     unchecked: 'One of the two IBANs is incomplete: its check digits were not verified.',
+    wrongDigits: 'Its check digits are wrong: copy it again.',
     open: 'Record of code {code}',
   },
   steps: {
@@ -245,31 +248,31 @@ const FR: MergedCopy = {
       },
       'new-retired': {
         title: 'Le nouvel IBAN porte un code lui-même sur le départ',
-        body: '{new} est en cours de retrait, lui aussi. Un nouveau compte ne commence normalement pas là. Demandez au fournisseur, sur un numéro que vous aviez déjà.',
+        body: 'Le registre a retiré ou redirigé {new}, ou va le supprimer. Un nouveau compte ne commence normalement pas là. Demandez au fournisseur, sur un numéro que vous aviez déjà.',
       },
       'same-code': {
         title: 'Les deux IBAN portent le même code bancaire',
-        body: 'Une fusion n’explique pas ce changement : le compte a changé, pas le code bancaire. Traitez-le comme un nouveau compte, et faites-le confirmer par téléphone, sur un numéro que vous aviez déjà.',
+        body: 'Si le compte change, une fusion ne l’explique pas : le code bancaire reste le même. Faites-le confirmer par téléphone, sur un numéro que vous aviez déjà.',
       },
       'other-code': {
         title: 'Le nouvel IBAN porte un autre code',
-        body: 'Le registre nomme {successor}, {name}, mais le nouvel IBAN porte {new}. Cela peut être normal : des agences sont parfois vendues à une autre banque, et une banque peut avoir plusieurs codes. Demandez avant de changer quoi que ce soit.',
+        body: 'Le registre nomme {successor}, {name}, mais le nouvel IBAN porte {new}. Cela peut être normal : des agences sont parfois vendues à une autre banque, et une banque peut avoir plusieurs codes. Ne changez rien avant la confirmation du fournisseur, sur un numéro que vous aviez déjà.',
       },
       'no-successor': {
         title: 'L’ancien code est retiré, sans successeur nommé',
-        body: 'Le registre retire {old} sans nommer qui a repris : le nouvel IBAN ne peut pas être comparé. Demandez au fournisseur quelle banque tient désormais le compte.',
+        body: 'Le registre retire {old} sans nommer qui a repris : le nouvel IBAN ne peut pas être comparé. Demandez au fournisseur quelle banque tient désormais le compte, sur un numéro que vous aviez déjà.',
       },
       'old-in-force': {
         title: 'Le registre ne montre aucune reprise',
-        body: 'Le code {old} est toujours en vigueur. Certaines fusions n’arrivent au registre que des mois après l’annonce : c’est une question à poser, pas la preuve d’une fraude.',
+        body: 'Le code {old} est toujours en vigueur. Soit la fusion n’est pas encore arrivée au registre, soit l’histoire ne tient pas. Ne changez rien avant la confirmation du fournisseur, sur un numéro que vous aviez déjà.',
       },
       'old-not-listed': {
         title: 'L’ancien code n’est pas dans le registre que nous lisons',
-        body: 'Il a pu être supprimé il y a longtemps ou être mal recopié : en Allemagne, un code supprimé quitte le fichier. En Italie, le registre est partiel : Poste Italiane et les succursales d’établissements de paiement européens n’y sont pas.',
+        body: 'Il a pu être supprimé il y a longtemps ou être mal recopié : en Allemagne, un code supprimé quitte le fichier. En Italie, le registre est partiel : Poste Italiane et les succursales d’établissements de paiement européens n’y sont pas. Ne changez rien avant la confirmation du fournisseur, sur un numéro que vous aviez déjà.',
       },
       'other-country': {
         title: 'Les deux IBAN sont dans des pays différents',
-        body: 'Une fusion seule ne déplace d’ordinaire pas un compte dans un autre pays. Confirmez avec le fournisseur avant de changer quoi que ce soit.',
+        body: 'Une fusion seule ne déplace d’ordinaire pas un compte dans un autre pays. Ne changez rien avant la confirmation du fournisseur, sur un numéro que vous aviez déjà.',
       },
       checksum: {
         title: 'L’un des deux IBAN contient une faute de frappe',
@@ -277,6 +280,7 @@ const FR: MergedCopy = {
       },
     },
     unchecked: 'L’un des deux IBAN est incomplet : ses chiffres de contrôle n’ont pas été vérifiés.',
+    wrongDigits: 'Ses chiffres de contrôle sont faux : recopiez-le.',
     open: 'Fiche du code {code}',
   },
   steps: {
@@ -375,31 +379,31 @@ const DE: MergedCopy = {
       },
       'new-retired': {
         title: 'Die neue IBAN trägt eine Bankleitzahl, die selbst ausläuft',
-        body: '{new} wird ebenfalls stillgelegt. Ein neues Konto beginnt normalerweise nicht dort. Fragen Sie den Lieferanten, unter einer Nummer, die Sie schon hatten.',
+        body: 'Das Register hat {new} gelöscht oder umgeleitet oder wird es löschen. Ein neues Konto beginnt normalerweise nicht dort. Fragen Sie den Lieferanten, unter einer Nummer, die Sie schon hatten.',
       },
       'same-code': {
         title: 'Beide IBANs tragen dieselbe Bankleitzahl',
-        body: 'Eine Fusion erklärt diesen Wechsel nicht: Das Konto hat sich geändert, die Bankleitzahl nicht. Behandeln Sie es als neues Konto und lassen Sie es sich telefonisch bestätigen, unter einer Nummer, die Sie schon hatten.',
+        body: 'Ändert sich das Konto, erklärt eine Fusion das nicht: Die Bankleitzahl bleibt dieselbe. Lassen Sie es sich telefonisch bestätigen, unter einer Nummer, die Sie schon hatten.',
       },
       'other-code': {
         title: 'Die neue IBAN trägt eine andere Bankleitzahl',
-        body: 'Das Register nennt {successor}, {name}, die neue IBAN trägt aber {new}. Das kann in Ordnung sein: Filialen werden manchmal an eine andere Bank verkauft, und eine Bank kann mehrere Bankleitzahlen haben. Fragen Sie nach, bevor Sie etwas ändern.',
+        body: 'Das Register nennt {successor}, {name}, die neue IBAN trägt aber {new}. Das kann in Ordnung sein: Filialen werden manchmal an eine andere Bank verkauft, und eine Bank kann mehrere Bankleitzahlen haben. Ändern Sie nichts, bevor der Lieferant es bestätigt, unter einer Nummer, die Sie schon hatten.',
       },
       'no-successor': {
         title: 'Die alte Bankleitzahl läuft aus, ein Nachfolger ist nicht genannt',
-        body: 'Das Register legt {old} still, ohne zu nennen, wer übernommen hat. Die neue IBAN lässt sich daher nicht vergleichen. Fragen Sie den Lieferanten, welche Bank das Konto jetzt führt.',
+        body: 'Das Register legt {old} still, ohne zu nennen, wer übernommen hat. Die neue IBAN lässt sich daher nicht vergleichen. Fragen Sie den Lieferanten, welche Bank das Konto jetzt führt, unter einer Nummer, die Sie schon hatten.',
       },
       'old-in-force': {
         title: 'Das Register zeigt keine Übernahme',
-        body: '{old} ist weiterhin gültig. Manche Fusion erscheint erst Monate nach der Ankündigung im Register: Das ist ein Grund nachzufragen, kein Beweis für einen Betrug.',
+        body: '{old} ist weiterhin gültig. Entweder ist die Fusion noch nicht im Register angekommen, oder die Geschichte stimmt nicht. Ändern Sie nichts, bevor der Lieferant es bestätigt, unter einer Nummer, die Sie schon hatten.',
       },
       'old-not-listed': {
         title: 'Die alte Bankleitzahl steht nicht in dem Register, das wir lesen',
-        body: 'Sie kann vor längerer Zeit gelöscht oder falsch abgeschrieben worden sein: In Deutschland verlässt eine gelöschte Bankleitzahl die Datei. In Italien ist das Register unvollständig: Poste Italiane und die Filialen europäischer Zahlungsinstitute fehlen darin.',
+        body: 'Sie kann vor längerer Zeit gelöscht oder falsch abgeschrieben worden sein: In Deutschland verlässt eine gelöschte Bankleitzahl die Datei. In Italien ist das Register unvollständig: Poste Italiane und die Filialen europäischer Zahlungsinstitute fehlen darin. Ändern Sie nichts, bevor der Lieferant es bestätigt, unter einer Nummer, die Sie schon hatten.',
       },
       'other-country': {
         title: 'Die beiden IBANs stammen aus verschiedenen Ländern',
-        body: 'Eine Fusion allein verlegt ein Konto in der Regel nicht in ein anderes Land. Lassen Sie sich die Änderung vom Lieferanten bestätigen, bevor Sie etwas ändern.',
+        body: 'Eine Fusion allein verlegt ein Konto in der Regel nicht in ein anderes Land. Ändern Sie nichts, bevor der Lieferant es bestätigt, unter einer Nummer, die Sie schon hatten.',
       },
       checksum: {
         title: 'Eine der beiden IBANs enthält einen Tippfehler',
@@ -407,6 +411,7 @@ const DE: MergedCopy = {
       },
     },
     unchecked: 'Eine der beiden IBANs ist unvollständig: Ihre Prüfziffern wurden nicht geprüft.',
+    wrongDigits: 'Die Prüfziffern stimmen nicht: bitte neu übernehmen.',
     open: 'Eintrag zu {code}',
   },
   steps: {

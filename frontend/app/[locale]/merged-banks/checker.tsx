@@ -134,7 +134,9 @@ function Field({
 
 /** A mistake in what was typed; an unfinished IBAN is not one. */
 const isWrong = (r: Reading) =>
-  "error" in r ? r.error !== "empty" && r.error !== "short" : r.checksum === "fail"
+  "error" in r
+    ? r.error !== "empty" && r.error !== "short" && !(r.error === "country" && r.country !== undefined)
+    : r.checksum === "fail"
 
 const register = (c: MergerCountry) => (c === "LI" ? "CH" : c)
 
@@ -184,6 +186,7 @@ function ReadingLine({
         {" · "}
         {parts.join(" ")}
       </p>
+      {reading.checksum === "fail" && <p className="text-amber-500">{copy.wrongDigits}</p>}
       {path && (
         <Link href={`${base}${path}`} prefetch={false} className="inline-flex w-fit items-center gap-1.5 text-amber-500 hover:text-amber-400 underline underline-offset-4">
           {fillTemplate(copy.open, { code: reading.code })}
@@ -221,7 +224,7 @@ function Verdict({
   const verdict: MergerVerdict = "error" in next ? "other-country" : compareAfterMerger(old, next, registers)
   const { title, body } = copy.verdict[verdict]
   // No green tick, on purpose: a match is plausible, it is not a permission to pay.
-  const calm = verdict === "match" || verdict === "old-in-force" || verdict === "no-successor"
+  const calm = verdict === "match" || verdict === "no-successor"
   const Icon = calm ? Info : CircleAlert
   const tone = calm ? "text-sky-400" : "text-amber-500"
   const unchecked = old.checksum === "incomplete" || (!("error" in next) && next.checksum === "incomplete")

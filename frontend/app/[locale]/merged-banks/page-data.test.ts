@@ -141,6 +141,9 @@ describe('what the page promises', () => {
     expect(FRAUD_SOURCE[locale]).toMatch(/^https:\/\/www\.bacs\.admin\.ch\//);
     // A new code nobody holds is a refusal, in plain words, as the API says it.
     expect(copy.tool.verdict['new-not-listed'].body).toMatch({ en: /Do not pay/, fr: /Ne payez pas/, de: /Zahlen Sie nicht/ }[locale]);
+    // Every verdict but a typing error ends on the same instruction: a number already known.
+    const known = { en: /on a number you already had\.$/, fr: /sur un numéro que vous aviez déjà\.$/, de: /unter einer Nummer, die Sie schon hatten\.$/ }[locale];
+    for (const [name, { body }] of Object.entries(copy.tool.verdict)) if (name !== 'checksum') expect(body, name).toMatch(known);
     // No figure of the registers is typed: a list that grows would make it false.
     const typed = strings(copy).filter((s) => /\b\d{2,4}\b/.test(s.replace(/04835|\b100\b/g, '')));
     expect(typed).toEqual([]);

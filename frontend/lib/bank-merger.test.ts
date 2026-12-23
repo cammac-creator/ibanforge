@@ -27,6 +27,9 @@ describe('reading a bank code', () => {
   it('refuses what it cannot read, without a guess', () => {
     expect(readCode('', REG)).toEqual({ error: 'empty' });
     expect(readCode('I', REG)).toEqual({ error: 'empty' });
+    // Copied with its label, as invoices print it.
+    expect(read('IBAN CH83 0483 5')).toMatchObject({ country: 'CH', code: '04835' });
+    expect(read('IBAN: IT60 X031 11')).toMatchObject({ country: 'IT', code: '03111' });
     // Without its letter, an Italian IBAN would be read one digit off.
     expect(readCode('IT60 0311 1110 1600', REG)).toEqual({ error: 'characters', country: 'IT' });
     expect(readCode('FR7630006000011234567890189', REG)).toEqual({ error: 'country', country: 'FR' });
@@ -75,6 +78,8 @@ describe('does the new IBAN fit the story', () => {
     // The Italian register is partial: an absence settles nothing.
     expect(verdict('IT60X03111', 'IT60X07601')).toBe('new-unknown');
     expect(verdict('DE1213061078', 'DE1213061088')).toBe('new-retired');
+    expect(verdict('IT60X05387', 'IT60X03111')).toBe('new-retired');
+    expect(verdict('CH8308999', 'CH8304835')).toBe('new-retired');
     // A successor the register names and no longer lists is never a match.
     expect(verdict('DE1220099999', 'DE1288888888')).toBe('new-not-listed');
   });

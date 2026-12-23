@@ -97,7 +97,7 @@ Das deutsche Register sagt auch, wann eine Bankleitzahl endet. Die Bankleitzahl 
 }
 ```
 
-Der Status bleibt `verified`: Der Code war vergeben, das Institut ist bekannt, die IBAN ist keine Erfindung. Aber `retired: true` sagt, dass die Bundesbank die Löschung angekündigt hat, und `superseded_by` nennt den Code, der übernimmt. Für einen Kreditorenstamm ist das die wertvollste Zeile der ganzen Antwort: Eine Zahlung an den alten Code geht heute vielleicht noch durch und kommt in einigen Monaten zurück. `next_steps` übersetzt das Urteil in eine Handlung, `bank_code_retired`, mit dem Feld, aus dem sie folgt. Eine Software kann auf den Code verzweigen, ein Mensch den Satz lesen.
+Der Status bleibt `verified`: Der Code war vergeben, das Institut ist bekannt, die IBAN ist keine Erfindung. Aber `retired: true` sagt, dass die Bundesbank die Löschung angekündigt hat, und `superseded_by` nennt den Code, der übernimmt. Für einen Kreditorenstamm ist das die wertvollste Zeile der ganzen Antwort: Eine Zahlung an den alten Code geht heute vielleicht noch durch, und kein Register sagt, wie lange noch. `next_steps` übersetzt das Urteil in eine Handlung, `bank_code_retired`, mit dem Feld, aus dem sie folgt. Eine Software kann auf den Code verzweigen, ein Mensch den Satz lesen.
 
 Wie viele solcher Codes es gibt, ändert sich mit jeder Datei; im September 2026 sind es 75. Was sich [im Register von Monat zu Monat bewegt](/de/blog/2026-09-04-what-changes-in-bank-registers-each-month), haben wir an anderer Stelle beschrieben.
 

@@ -97,7 +97,7 @@ Le registre allemand dit aussi quand un code prend fin. Le code banque 10060198,
 }
 ```
 
-Le statut reste `verified` : le code a été attribué, l'établissement est connu, l'IBAN n'est pas une invention. Mais `retired: true` dit que la Bundesbank a annoncé la suppression, et `superseded_by` nomme le code qui prend le relais. Pour un fichier de créanciers, c'est la ligne la plus précieuse de toute la réponse : un paiement vers l'ancien code passe peut-être encore aujourd'hui et reviendra dans quelques mois. `next_steps` traduit le verdict en action, `bank_code_retired`, avec le champ dont elle découle. Un programme branche sur le code ; une personne lit la phrase.
+Le statut reste `verified` : le code a été attribué, l'établissement est connu, l'IBAN n'est pas une invention. Mais `retired: true` dit que la Bundesbank a annoncé la suppression, et `superseded_by` nomme le code qui prend le relais. Pour un fichier de créanciers, c'est la ligne la plus précieuse de toute la réponse : un paiement vers l'ancien code passe peut-être encore aujourd'hui, et aucun registre ne dit pour combien de temps. `next_steps` traduit le verdict en action, `bank_code_retired`, avec le champ dont elle découle. Un programme branche sur le code ; une personne lit la phrase.
 
 Le nombre de ces codes change à chaque fichier ; en septembre 2026, il y en a 75. Nous avons décrit ailleurs [ce qui bouge dans les registres d'un mois à l'autre](/fr/blog/2026-09-04-what-changes-in-bank-registers-each-month).
 
