@@ -219,6 +219,7 @@ Read the score at `compliance.risk_score` / `compliance.risk_level`. Sanctions l
 - SDKs, Java and .NET: https://ibanforge.com/docs/recipes?src=llms
 - Telling a bank from an e-money or payment institution behind an IBAN (real answers for Wise, Paysera, Revolut, N26), and what no API can say about virtual IBANs: https://ibanforge.com/docs/virtual-iban?src=llms
 - Moving from openiban, field by field: https://ibanforge.com/alternatives/openiban?src=llms
+- What 1,000 IBAN checks cost at ten services, and which return the bank name and the BIC, read on 23 December 2026: https://ibanforge.com/compare?src=llms
 
 ## Errors, limits and support
 
