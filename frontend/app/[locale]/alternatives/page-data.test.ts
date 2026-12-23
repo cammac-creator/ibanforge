@@ -77,7 +77,10 @@ describe("les pages « alternative » : métadonnées", () => {
     const meta = indexMetadata(locale)
     expect(meta.alternates?.canonical).toBe(url(locale, ALTERNATIVES_PATH))
     expect(Object.keys(meta.alternates?.languages ?? {})).toEqual(["en", "fr", "de", "x-default"])
-    for (const slug of VENDOR_SLUGS) expect(String(meta.title)).toContain(VENDORS[slug].name)
+    // The title holds the four services people compare; a closed one is named in the description.
+    const shown = `${meta.title} ${meta.description}`
+    for (const slug of VENDOR_SLUGS) expect(shown).toContain(VENDORS[slug].name)
+    expect(String(meta.description).length).toBeLessThanOrEqual(170)
   })
 
   it("le plan du site liste l'index et chaque page, dans les trois langues", () => {

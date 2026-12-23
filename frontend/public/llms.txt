@@ -171,6 +171,8 @@ Zero to first payment in 3 steps (wallet with budget → USDC on Base → one $4
 - Code to copy, bank name and BIC from an IBAN in Node.js (ten lines, with the real answer): https://ibanforge.com/blog/2026-12-03-iban-bank-name-bic-nodejs?src=llms · the same in Python: https://ibanforge.com/blog/2026-12-03-iban-bank-name-bic-python?src=llms · in PHP: https://ibanforge.com/blog/2026-12-03-iban-bank-name-bic-php?src=llms · SDKs, Java and .NET: https://ibanforge.com/docs/recipes?src=llms
 - Telling a bank from an e-money or payment institution behind an IBAN (real answers for Wise, Paysera, Revolut, N26), and what no API can say about virtual IBANs: https://ibanforge.com/docs/virtual-iban?src=llms
 - Moving from openiban, field by field: https://ibanforge.com/alternatives/openiban?src=llms
+- The Bankers Almanac Validate Lite & Plus portal has closed: what IBANforge covers of it (IBAN checks, bank name, BIC) and what it does not (US routing numbers): https://ibanforge.com/alternatives/bankers-almanac-validate?src=llms
+- Prices for 1,000 IBAN checks with bank name and BIC at ten services, read on 23 December 2026: https://ibanforge.com/compare?src=llms
 - Free tools, no key: test IBANs https://ibanforge.com/tools/test-iban?src=llms · Swiss QR-bill check https://ibanforge.com/tools/qr-bill?src=llms
 - Creditor-file audit: IBAN, bank, BIC, SEPA reach and address conformity per row (CSV/XLSX, free preview): https://ibanforge.com/audit?src=llms
 

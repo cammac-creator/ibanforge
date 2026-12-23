@@ -16,7 +16,7 @@
 /** The day the providers' public pages were re-read (the /compare footnote says the same). */
 export const READ_ON = '2026-09-24';
 
-export const VENDOR_SLUGS = ['ibanapi', 'iban-com', 'abstractapi', 'openiban'] as const;
+export const VENDOR_SLUGS = ['ibanapi', 'iban-com', 'abstractapi', 'openiban', 'bankers-almanac-validate'] as const;
 
 export type VendorSlug = (typeof VENDOR_SLUGS)[number];
 
@@ -75,6 +75,22 @@ export const VENDORS: Record<VendorSlug, Vendor> = {
     sources: [
       { url: 'https://www.abstractapi.com/api/iban-validation', label: 'abstractapi.com/api/iban-validation' },
       { url: 'https://docs.abstractapi.com/api/iban-validation', label: 'docs.abstractapi.com/api/iban-validation' },
+    ],
+  },
+  'bankers-almanac-validate': {
+    slug: 'bankers-almanac-validate',
+    // The short name of the self-service portal its own page calls "Bankers Almanac
+    // Validate Lite & Plus Portal". That page says "retired as of June 30" and gives no
+    // year; its announcement appeared in the web archive between April and June 2026.
+    // The Enterprise product of the same family is still sold: the page says so first.
+    name: 'Bankers Almanac Validate',
+    readOn: '2026-12-23',
+    sources: [
+      { url: 'https://solutions.risk.lexisnexis.com/validate', label: 'solutions.risk.lexisnexis.com/validate' },
+      {
+        url: 'https://lexisnexisrisk.com/en/business-services/products/bankers-almanac-validate',
+        label: 'lexisnexisrisk.com, Bankers Almanac Validate',
+      },
     ],
   },
   openiban: {

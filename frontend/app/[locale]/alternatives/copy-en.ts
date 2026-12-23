@@ -56,7 +56,7 @@ export const COPY_EN: AlternativesCopy = {
     meta: {
       title: 'IBAN API alternatives: IBANAPI, iban.com, AbstractAPI, openiban',
       description:
-        'Alternatives to IBANAPI, iban.com, AbstractAPI and openiban for IBAN validation: what each does well, what IBANforge does differently, with dated sources.',
+        'Alternatives to IBANAPI, iban.com, AbstractAPI, openiban and the closed Bankers Almanac Validate portal: what each does well, what differs, dated sources.',
     },
     h1: 'Alternatives to IBAN validation APIs',
     lead:
@@ -68,7 +68,7 @@ export const COPY_EN: AlternativesCopy = {
   },
   fromCompare: {
     heading: 'One page per provider',
-    body: 'IBANAPI, iban.com, AbstractAPI and openiban, each next to IBANforge: strengths, prices or sources, and when to choose which.',
+    body: 'IBANAPI, iban.com, AbstractAPI, openiban and the closed Bankers Almanac Validate portal, each next to IBANforge: strengths, prices or sources, and when to choose which.',
   },
   vendors: {
     ibanapi: {
@@ -165,6 +165,34 @@ export const COPY_EN: AlternativesCopy = {
         'You only need to know whether an IBAN is well formed, at a high rate of single calls: Standard lists 25 requests per second. IBANforge accepts 100 requests a minute per IP address, with up to 100 IBANs in one batch call.',
         'You want an Enterprise plan whose card lists a 99.99% uptime SLA.',
       ],
+    },
+    'bankers-almanac-validate': {
+      meta: {
+        title: 'Bankers Almanac Validate Lite alternative for IBAN and BIC',
+        description:
+          'The Bankers Almanac Validate Lite & Plus portal has closed. What its owner offers now, and what IBANforge covers of it: IBAN checks, bank name and BIC.',
+      },
+      h1: 'An alternative to Bankers Almanac Validate Lite and Plus',
+      lead:
+        'The Validate Lite & Plus portal of LexisNexis Risk Solutions is closed: its page says it was retired as of June 30. If you used it to check IBANs and find the bank and its BIC, IBANforge does that part online, paid by card, with no contract. It is not a replacement for the rest: US routing numbers and account formats outside IBAN are not covered.',
+      summary: 'A self-service portal closed on June 30, an Enterprise product that continues.',
+      strengths: [
+        'The Enterprise product goes on: its page announces banking data across 195 countries and 65,000+ institutions, through an API or a portal.',
+        'It fills in IBAN, BIC, ABA routing numbers, bank and national clearing codes, and guides users through each country’s format.',
+        'Payment controls, alerts and sanctions screening are set up without code, according to the same page.',
+        'For former users of the closed portal, two ways are offered: ask for access to the upcoming replacement, or move to the Enterprise solution with the help of its team.',
+      ],
+      prices: [
+        'Lite & Plus: no longer sold. The page of the closed portal gives no price for the replacement, announced as available soon.',
+        'Enterprise: the product page shows no public price; it offers a contact.',
+      ],
+      betterFor: [
+        'You check payment details outside the IBAN countries, US routing numbers included.',
+        'You want one supplier for a whole payment operation, with controls, screening and an account team.',
+        'You prefer to wait for the replacement its owner has announced.',
+      ],
+      note:
+        'IBANforge is not affiliated with LexisNexis Risk Solutions. Bankers Almanac and Validate are its names, used here only to say which service closed and whose pages were read. Its page gives the day, June 30, without the year.',
     },
     openiban: {
       meta: {
