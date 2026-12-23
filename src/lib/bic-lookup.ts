@@ -335,6 +335,30 @@ function pruneRetiredItalianCodes(
 }
 
 /**
+ * Les codes d'une banque dont l'autorité de surveillance a retiré la licence par une
+ * décision publiée : quelle que soit la source qui le porterait, la carte ne nomme
+ * plus personne. Un registre partiel qui cesse de lister une banque ne dit pas
+ * pourquoi, et la carte prenait alors le relais en confirmant le code.
+ *
+ * Élaguer, et rien de plus : la réponse devient celle d'un code que la carte ne
+ * connaît pas (jamais « non attribué »), avec `bank_code_unverified` à la conformité. Dire « licence retirée, depuis tel
+ * jour » demanderait un sens neuf de `retired` dans le contrat, la conformité et les
+ * réponses des assistants (relecture du 23/12/2026) : à part, si le besoin vient.
+ *
+ * Une entrée se fonde sur le communiqué de l'autorité elle-même, ouvert et lu.
+ */
+const REVOKED_BANK_CODES: readonly string[] = [
+  // « NBS delicenses ALTA banka a.d. Beograd », lu le 23/12/2026 :
+  // https://nbs.rs/sr_RS/scripts/showcontent/index.html?id=21850
+  'RS:190',
+];
+
+function pruneRevokedBanks(data: Record<string, BicDataEntry>): Record<string, BicDataEntry> {
+  for (const key of REVOKED_BANK_CODES) delete data[key];
+  return data;
+}
+
+/**
  * Add the Dutch providers the curated map does not carry.
  *
  * The other direction of the same finding: our Dutch keys are derived from the
@@ -491,7 +515,9 @@ function getBicData(): Record<string, BicDataEntry> {
       pruneRetiredItalianCodes(
         pruneStaleNationalCodes(
           pruneStaleFinnishCodes(
-            pruneStaleGermanCodes(pruneStaleSwissCodes(addCuratedRows({ ...raw }))),
+            pruneStaleGermanCodes(
+              pruneStaleSwissCodes(pruneRevokedBanks(addCuratedRows({ ...raw }))),
+            ),
           ),
         ),
       ),
