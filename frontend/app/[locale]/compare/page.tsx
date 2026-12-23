@@ -41,7 +41,7 @@ const ROWS = [
 const COLS = ["ibanforge", "abstract", "ibancom", "ibanapi", "libs"] as const;
 const OTHERS = [0, 1, 2, 3, 4] as const;
 
-/** The ten services of the price table, cheapest way in first; the order is the catalogue's. */
+/** The ten services of the price table, in the order of the catalogue. */
 const ANSWER = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 const ANSWER_COLS = ["service", "smallest", "thousand", "free", "coverage"] as const;
 /** Our own line, set apart the way the capability table does it. */
@@ -51,6 +51,7 @@ const ANSWER_SOURCES = [
   "https://openiban.com/",
   "https://github.com/mdomke/schwifty",
   "https://ibanchecker.cash/pricing",
+  "https://ibanchecker.cash/",
   "https://marketplace.apilayer.com/bank_data-api",
   "https://www.ibantest.com/de/preise",
   "https://www.ibantest.com/de/ibantest-service-abdeckung",
