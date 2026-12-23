@@ -27,6 +27,7 @@ export function SiteFooter() {
         // free tools were linked from almost nowhere: a reader who lands on a
         // code page, and a crawler, had no way to them (10/11/2026).
         { href: localePath(locale, '/iban-welche-bank'), label: t("link.bankFinder") },
+        { href: localePath(locale, '/merged-banks'), label: t("link.mergedBanks") },
         { href: localePath(locale, '/tools'), label: t("link.tools") },
         // The closing days of SIC, euroSIC and T2 (18/11/2026): a footer link
         // is how a crawler that knows any page of the site reaches it.

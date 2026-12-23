@@ -41,6 +41,7 @@ export const PAGE_TEMPLATES = [
   '/it/:code',
   '/legal',
   '/legal/:slug',
+  '/merged-banks',
   '/openapi',
   '/playground',
   '/pricing',

@@ -53,6 +53,7 @@
       "at": "Österreichische BLZ",
       "be": "Belgische Bankcodes",
       "bankFinder": "Welche Bank gehört zur IBAN?",
+      "mergedBanks": "Fusionierte Banken",
       "tools": "Kostenlose Tools",
       "clearingCalendar": "TARGET- und SIC-Feiertage {year}",
       "countries": "IBAN nach Land",
@@ -174,6 +175,7 @@
       "addsItems": [
         "Ob die Bankleitzahl vergeben ist, wo das nationale Register gelesen wird",
         "Die Bank und ihr BIC, mit der Quelle der Antwort und, wenn bekannt, mit Datum",
+        "Die Nachfolgebank, wenn eine Fusion die Bankleitzahl beendet hat (Deutschland, Schweiz, Italien)",
         "Den nationalen Prüfschlüssel in der Kontonummer, wo einer veröffentlicht ist und geprüft wird",
         "SEPA-Erreichbarkeit und Bereitschaft für die Empfängerüberprüfung, aus den EPC-Registern, wo sie die Bank führen",
         "Sanktionsprüfung auf Bankebene (OFAC, EU, UN)",

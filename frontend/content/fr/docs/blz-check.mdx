@@ -1,6 +1,6 @@
 ---
 title: "Contrôle de BLZ allemande (Bankleitzahl)"
-description: "Vérifier une Bankleitzahl allemande contre le registre de la Deutsche Bundesbank : les 8 chiffres présents dans tout IBAN DE, ce que publie la Bankleitzahlendatei, et ce que l'Allemagne est la seule à dire — une BLZ retirée et le code qui lui succède."
+description: "Vérifier une Bankleitzahl allemande contre le registre de la Deutsche Bundesbank : les 8 chiffres présents dans tout IBAN DE, ce que publie la Bankleitzahlendatei, et une BLZ retirée avec le code qui lui succède."
 order: 8
 ---
 
@@ -53,16 +53,16 @@ Pour une BLZ attribuée, ce que le registre porte sur l'établissement est servi
 
 Un `null` est ici un fait sur le registre, pas une lacune de la recherche. Remplir cette rue depuis un annuaire BIC produirait une adresse que la Bundesbank n'a jamais publiée.
 
-## Les retraits — ce que seule l'Allemagne dit
+## Les retraits : quand une BLZ prend fin
 
-La Bankleitzahlendatei est le seul de nos registres nationaux à publier la **fin** d'un code aussi clairement que son début. Quand une BLZ est marquée pour suppression — le plus souvent après une fusion — la réponse porte deux champs supplémentaires :
+La Bankleitzahlendatei publie la **fin** d'un code aussi clairement que son début. L'Italie et la Suisse le disent aussi, chacune à sa façon. Quand une BLZ est marquée pour suppression — le plus souvent après une fusion — la réponse porte deux champs supplémentaires :
 
 | Champ | Signification |
 |---|---|
 | `retired: true` | le registre marque ce code pour suppression. Le code **a bien été** attribué : le statut reste donc `verified` — c'est un avertissement, pas un refus |
 | `superseded_by` | la BLZ successeur qui prend le relais, quand le registre en nomme une |
 
-C'est ce qui rend l'information utile au moment du paiement. Une BLZ retirée continue de valider et continue de nommer un établissement réel : aucun contrôle de format ne la signalera. Pourtant les coordonnées bancaires bâties dessus ont une date de péremption, et le registre indique ce qui les remplace.
+C'est ce qui rend l'information utile au moment du paiement. Une BLZ retirée continue de valider et continue de nommer un établissement réel : aucun contrôle de format ne la signalera. Pourtant les coordonnées bancaires bâties dessus ont une date de péremption, et le registre indique ce qui les remplace. Pour comparer l'ancien IBAN à celui qu'annonce un fournisseur : [banques fusionnées](/fr/merged-banks).
 
 ## Ce que `not_in_register` signifie ici
 

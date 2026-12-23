@@ -2,10 +2,10 @@
 title: "Bankverbindungen vor einer ERP-Migration prüfen"
 description: "Einen Lieferantenstamm mit IBAN- und BIC-Prüfungen zur Durchsicht vorbereiten, ohne Bankdaten zu überschreiben. Mit Python-Beispiel zur Stapelverarbeitung und geprüfter Zuordnung."
 date: "2026-09-02"
-updated: "2026-11-04"
+updated: "2026-12-23"
 ---
 
-*Aktualisiert am 4. November 2026.*
+*Aktualisiert am 23. Dezember 2026.*
 
 Eine ERP-Migration bietet Gelegenheit, Bankverbindungen im Lieferantenstamm zu prüfen: Das Zielsystem kann bisher optionale Felder verlangen, und ein Export kann Eingabefehler oder alte Bankleitzahlen enthalten. Das Ziel ist ein nachvollziehbarer Importvorschlag, kein automatischer Austausch von Bankkonten.
 
@@ -32,6 +32,12 @@ Bewahren Sie Quellen, Quellenhinweise und Datenstände mit der Prüfdatei auf. `
 **Nachweise prüfen.** Fehlende IBANs, zurückgezogene Codes, nicht verfügbare Abfragen, Fehltreffer in Teilregistern und abweichende vorhandene BICs kommen in die Prüfliste. Ein unbekanntes Ergebnis ist weder Freigabe noch Ablehnung. `superseded_by` kann den Nachfolger einer Bank nennen; setzen Sie diesen Code niemals in eine IBAN ein und leiten Sie daraus nicht das aktuelle Konto des Lieferanten ab.
 
 **Fehlende Felder vorschlagen.** Das Beispiel schlägt BIC oder Bankname nur vor, wenn ein nationales Register sowohl die Bankleitzahl als auch die BIC-Zuordnung stützt, Quellen mit Datenstand vorliegen und kein vorhandener BIC widerspricht. Bestehende Werte bleiben erhalten. Diese vorsichtige Auswahl lässt manche nützlichen Ergebnisse aus Teilregistern für die manuelle Prüfung offen. **Ein Vorschlag ist keine Zahlungsfreigabe.** Prüfen Sie vor dem Import die Datenstände, die Anforderungen des ERP und Ihren Freigabeprozess.
+
+## Wenn die Bank eines Lieferanten fusioniert hat
+
+Eine IBAN, deren Bank übernommen wurde, besteht weiterhin die Prüfziffer: Eine Formatprüfung findet sie nie. Die Bankleitzahl schon: `bank_code_check.retired: true` sagt, dass das nationale Register sie schliesst, und `superseded_by` nennt den Code, der übernommen hat. Die API liest das in drei Ländern. Deutschland kennzeichnet Bankleitzahlen, die die Datei der Bundesbank bald verlassen. Italien nennt das Datum (`retired_on`) und den Rechtsnachfolger. In der Schweiz nennt die Antwort bereits die übernehmende Bank, und `bic.redirected_from` behält die alte Nummer: `04835`, früher eine Nummer der Credit Suisse, antwortet heute UBS Switzerland AG.
+
+Legen Sie diese Zeilen in eine Prüfliste und fragen Sie den Lieferanten nach seiner aktuellen IBAN. Eine gelöschte Bankleitzahl heisst nicht, dass Zahlungen scheitern: Banken leiten sie eine Zeit lang weiter, die kein Register veröffentlicht. Kommt die neue IBAN, [vergleichen Sie sie mit der alten](/de/merged-banks): Trägt sie den Code des Nachfolgers, ist der Wechsel plausibel. Ein Anruf bleibt nötig, unter einer Nummer, die Sie schon hatten.
 
 ## Beispiel herunterladen
 

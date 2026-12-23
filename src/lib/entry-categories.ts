@@ -114,7 +114,20 @@ export function entryPageCategory(raw: unknown): (typeof ENTRY_PAGES)[number] {
   if (typeof raw !== 'string' || !/^\/[A-Za-z0-9._~\-/%]{0,119}$/.test(raw)) return 'unknown';
   const path = raw.replace(/^\/(?:fr|en|de)(?=\/|$)/, '') || '/';
   const first = path.split('/')[1];
-  if (['blz', 'iid', 'be', 'at', 'sk', 'sm', 'it', 'iban', 'iban-welche-bank'].includes(first))
+  if (
+    [
+      'blz',
+      'iid',
+      'be',
+      'at',
+      'sk',
+      'sm',
+      'it',
+      'iban',
+      'iban-welche-bank',
+      'merged-banks',
+    ].includes(first)
+  )
     return 'bank_lookup';
   if (['tools', 'playground', 'sheets'].includes(first)) return 'tool';
   if (['docs', 'blog', 'vendors', 'audit', 'pricing'].includes(first))

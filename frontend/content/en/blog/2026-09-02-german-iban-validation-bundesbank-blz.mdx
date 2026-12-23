@@ -39,7 +39,7 @@ Four things to read in that block.
 
 The Bankleitzahlendatei carries the full eleven-character BIC per BLZ. That is why a Sparkasse resolves to its own BIC rather than to the shared BIC8 of its Landesbank: the pairing is published, we only relay it. In the response, `bic` carries the code and the bank name, and `bic.basis: "national_register"` tells you the BIC was read from the register and not inferred. For a payout system that stores the BIC next to the IBAN, this is the value to store.
 
-## Retirements: the part only Germany tells you
+## Retirements: when a bank code ends
 
 Bank codes end. After a merger the absorbed institution's BLZ is marked for deletion, and for a while it still validates, still names a real bank, and still passes every format check on the market. The Bundesbank register publishes that end as clearly as the beginning, and the response carries it:
 
@@ -47,14 +47,14 @@ Bank codes end. After a merger the absorbed institution's BLZ is marked for dele
 "bank_code_check": {
   "value": "...",
   "status": "verified",
-  "authoritative": false,
+  "authoritative": true,
   "retired": true,
   "superseded_by": "...",
   "as_of": "2026-08"
 }
 ```
 
-`retired: true` is a warning, not a denial: the code was allocated, so the status stays `verified`, but `authoritative` drops to `false` because the register itself no longer stands behind it. `superseded_by` names the successor code when the register gives one. Beneficiary details built on a retired code have a shelf life, and this is the field that says how long.
+`retired: true` is a warning, not a denial: the code is still in the register, so the status stays `verified`. The `bic` block beside it carries `authoritative: false`, because the BIC leaves with the code. `superseded_by` names the successor code when the register gives one. Beneficiary details built on a retired code have a shelf life; no register says how long, so ask the beneficiary. A supplier announces a new IBAN after a merger? [Compare the old and the new one](/merged-banks).
 
 ## What `not_in_register` means for Germany
 

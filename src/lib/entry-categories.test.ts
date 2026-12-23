@@ -72,6 +72,7 @@ describe('catégories d’arrivée sans identifiant libre', () => {
     ['/audit?email=alpha', 'unknown'],
     ['/fr/blz/37040044', 'bank_lookup'],
     ['/de/iban-welche-bank', 'bank_lookup'],
+    ['/de/merged-banks', 'bank_lookup'],
     ['/en/iban/DE', 'bank_lookup'],
     ['/it/12345', 'bank_lookup'],
     ['/fr/tools/generator', 'tool'],

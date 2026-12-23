@@ -1,6 +1,6 @@
 ---
 title: "German BLZ Check (Bankleitzahl)"
-description: "Check a German Bankleitzahl against the Deutsche Bundesbank register: the 8 digits inside every DE IBAN, what the Bankleitzahlendatei publishes, and the one thing only Germany tells you — a retired BLZ and the code that succeeds it."
+description: "Check a German Bankleitzahl against the Deutsche Bundesbank register: the 8 digits inside every DE IBAN, what the Bankleitzahlendatei publishes, and a retired BLZ with the code that succeeds it."
 order: 8
 ---
 
@@ -53,16 +53,16 @@ For an allocated BLZ, what the register holds about the institution is served in
 
 A `null` here is a fact about the register, not a gap in the lookup. Filling that street from a BIC directory would produce an address the Bundesbank never published.
 
-## Retirements — the part only Germany tells you
+## Retirements: when a BLZ ends
 
-The Bankleitzahlendatei is the only one of our national registers that publishes the **end** of a code as clearly as its beginning. When a BLZ is marked for deletion — usually after a merger — the answer carries two extra fields:
+The Bankleitzahlendatei publishes the **end** of a code as clearly as its beginning. Italy and Switzerland say it too, each in its own way. When a BLZ is marked for deletion — usually after a merger — the answer carries two extra fields:
 
 | Field | Meaning |
 |---|---|
 | `retired: true` | the register marks this code for deletion. The code **was** allocated, so the status stays `verified` — this is a warning, not a denial |
 | `superseded_by` | the successor BLZ that takes over, when the register names one |
 
-That distinction is what makes it useful at payout time. A retired BLZ still validates and still names a real institution, so nothing in a format check will flag it — yet beneficiary details built on it have a shelf life, and the register tells you what replaces them.
+That distinction is what makes it useful at payout time. A retired BLZ still validates and still names a real institution, so nothing in a format check will flag it — yet beneficiary details built on it have a shelf life, and the register tells you what replaces them. To compare the old IBAN with the one a supplier announces, see [merged banks](/merged-banks).
 
 ## What `not_in_register` means here
 
