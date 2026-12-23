@@ -46,16 +46,21 @@ const ANSWER = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 const ANSWER_COLS = ["service", "smallest", "thousand", "free", "coverage"] as const;
 /** Our own line, set apart the way the capability table does it. */
 const ANSWER_OURS = 3;
-/** The page each line was read on, in the order of the lines (ours left out). */
+/** The pages the lines were read on, prices then coverage, in the order of the lines (ours left out). */
 const ANSWER_SOURCES = [
   "https://openiban.com/",
   "https://github.com/mdomke/schwifty",
   "https://ibanchecker.cash/pricing",
   "https://marketplace.apilayer.com/bank_data-api",
   "https://www.ibantest.com/de/preise",
+  "https://www.ibantest.com/de/ibantest-service-abdeckung",
   "https://ibanapi.com/prices",
+  "https://ibanapi.com/",
   "https://fincodesapi.com/pricing",
+  "https://fincodesapi.com/",
   "https://www.iban.com/pricing",
+  "https://www.iban.com/",
+  "https://developer.iban.com/validation-api",
   "https://www.abstractapi.com/api/iban-validation",
 ] as const;
 
@@ -97,8 +102,7 @@ export default async function ComparePage({
       </section>
 
       {/* ── The answer first: what it costs with the bank and the BIC (23/12/2026) ──
-          The question people and assistants arrive with. A bench of that day showed
-          this page in their results and nobody opening it, or leaving without a price. */}
+          The question people arrive with, answered before the capability table. */}
       <section aria-labelledby="compare-answer" className="px-4 pb-14 max-w-6xl mx-auto w-full">
         <h2 id="compare-answer" className="text-2xl sm:text-3xl font-semibold tracking-tight mb-3 text-center text-balance">
           {t("answer.heading")}

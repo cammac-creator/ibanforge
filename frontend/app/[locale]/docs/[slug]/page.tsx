@@ -3,7 +3,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import { getTranslations } from "next-intl/server";
 import { getDoc, mdxOptions, mdxComponentsForLocale } from "@/lib/mdx";
 import { GetKeyButton } from "@/components/api-key-dialog";
-import { alternatesFor, ogImageFor, urlFor } from "@/lib/seo";
+import { alternatesFor, ogImageFor, urlFor, withShareCard } from "@/lib/seo";
 import { notFound } from "next/navigation";
 
 export const dynamicParams = true;
@@ -35,7 +35,7 @@ export async function generateMetadata({
   if (!doc) return { title: "Not Found" };
   const url = urlFor(locale, `/docs/${slug}`);
   const title = doc.meta.metaTitle ?? doc.meta.title;
-  return {
+  return withShareCard(locale, {
     // No brand here: the locale layout's title template already appends
     // "| IBANforge". Written out, this page used to render
     // "… | IBANforge Docs | IBANforge" (WEB-20, audit 2026-09-01).
@@ -58,7 +58,7 @@ export async function generateMetadata({
       // all (WEB-12).
       images: [ogImageFor(locale)],
     },
-  };
+  });
 }
 
 export default async function DocPage({

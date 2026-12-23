@@ -173,7 +173,7 @@
       "addsTitle": "Was IBANforge hinzufügt",
       "addsItems": [
         "Ob die Bankleitzahl vergeben ist, wo das nationale Register gelesen wird",
-        "Die Bank und ihr BIC, jeweils mit Quelle und, wenn bekannt, mit Datum",
+        "Die Bank und ihr BIC, mit der Quelle der Antwort und, wenn bekannt, mit Datum",
         "Den nationalen Prüfschlüssel in der Kontonummer, wo einer veröffentlicht ist und geprüft wird",
         "SEPA-Erreichbarkeit und Bereitschaft für die Empfängerüberprüfung, aus den EPC-Registern, wo sie die Bank führen",
         "Sanktionsprüfung auf Bankebene (OFAC, EU, UN)",
@@ -2703,7 +2703,7 @@
   "compare": {
     "meta": {
       "title": "IBAN-Prüf-APIs im Vergleich: Preise, Bankname und BIC",
-      "description": "Was 1.000 IBAN-Prüfungen mit Bankname und BIC bei zehn Diensten kosten, gelesen am 23. Dezember 2026: openiban, schwifty, ibanchecker.cash, IBANforge, apilayer, IBANTEST, IBANAPI, fincodesapi, iban.com, AbstractAPI. Gratis-Kontingente und Abdeckung."
+      "description": "Was 1.000 IBAN-Prüfungen bei zehn Diensten kosten und welche Bankname und BIC liefern, gelesen am 23. Dezember 2026: openiban, schwifty, ibanchecker.cash, IBANforge, apilayer, IBANTEST, IBANAPI, fincodesapi, iban.com, AbstractAPI. Gratis-Kontingente und Abdeckung."
     },
     "eyebrow": "Vergleich",
     "hero": {
@@ -2753,8 +2753,8 @@
         {
           "service": "apilayer Bank Data",
           "smallest": "39,99 $ im Monat für 2.500 Anfragen",
-          "thousand": "16 $, wenn der Monat ausgeschöpft ist",
-          "free": "100 im Monat, ohne Karte",
+          "thousand": "16 $, wenn der Monat ausgeschöpft ist, 39,99 $ bei nur 1.000",
+          "free": "100 im Monat mit Konto, ohne Karte",
           "coverage": "Auf der Seite nicht angegeben"
         },
         {
@@ -2767,33 +2767,33 @@
         {
           "service": "IBANAPI",
           "smallest": "15 $ für 400 Bankabfragen, 60 Tage gültig",
-          "thousand": "37,50 $ bei diesem Paket, 23 $ beim Paket für 115 $ (5.000, ein Jahr)",
+          "thousand": "40 $, das kleinste Paket, das sie enthält (1.500, 180 Tage gültig); 23 $, wenn das Paket für 115 $ ausgeschöpft ist (5.000, ein Jahr)",
           "free": "20 Bankabfragen je 30 Tage, ohne Karte",
-          "coverage": "Bank und BIC „where available“ (soweit verfügbar)"
+          "coverage": "90 IBAN-Länder angekündigt; Bank und BIC „where available“ (soweit verfügbar)"
         },
         {
           "service": "fincodesapi.com",
           "smallest": "39 $ im Monat für 1.000 „unique requests“",
           "thousand": "39 $",
           "free": "14 Tage Test, ohne Karte",
-          "coverage": "Bank und BIC „where available“ (soweit verfügbar)"
+          "coverage": "192 Länder angekündigt, alle Codearten zusammen; Bank und BIC „where available“ (soweit verfügbar)"
         },
         {
           "service": "iban.com (IBAN Suite)",
           "smallest": "530 € im Jahr für 2.000 Abfragen, zzgl. USt.",
-          "thousand": "265 €",
+          "thousand": "265 €, wenn das Jahr ausgeschöpft ist, 530 € bei nur 1.000",
           "free": "100 Abfragen über 30 Tage",
           "coverage": "89 Länder geprüft, Filialangaben für 40, BIC-Daten unter SWIFT-Lizenz"
         },
         {
           "service": "AbstractAPI",
-          "smallest": "69 $ im Monat für 5.000 Anfragen",
+          "smallest": "69 $ im Monat für 5.000 Anfragen, ohne Bank und BIC",
           "thousand": "Nicht vergleichbar: Die dokumentierte Antwort enthält weder Bankname noch BIC",
           "free": "100 Anfragen, ohne Karte",
-          "coverage": "Sagt, ob die IBAN gültig ist"
+          "coverage": "„Coverage for the EU and 90+ countries beyond“ (die EU und mehr als 90 weitere Länder); die Antwort sagt nur, ob die IBAN gültig ist"
         }
       ],
-      "note": "Gelesen auf den öffentlichen Seiten der Anbieter am 23. Dezember 2026. Der Preis für 1.000 ist unsere Rechnung, beim kleinsten Kauf, sofern die Zelle nichts anderes sagt. Wir haben keinen dieser Online-Dienste aufgerufen: Es ist, was ihre Seiten angeben. Wir verkaufen IBANforge; ist eine Zeile falsch, schreiben Sie an support@ibanforge.com, und wir berichtigen sie."
+      "note": "Gelesen auf den öffentlichen Seiten der Anbieter am 23. Dezember 2026. Der Preis für 1.000 ist unsere Rechnung; enthält der Kauf mehr, sagt die Zelle auch, was 1.000 Prüfungen allein kosten würden. „zzgl. USt.“ steht nur dort, wo die Seite es sagt. Wir haben keinen dieser Online-Dienste aufgerufen: Es ist, was ihre Seiten angeben. Wir verkaufen IBANforge; ist eine Zeile falsch, schreiben Sie an support@ibanforge.com, und wir berichtigen sie."
     },
     "table": {
       "heading": "Nebeneinander",
@@ -2832,7 +2832,7 @@
         },
         "bankData": {
           "label": "Bankidentifikation (BIC, Name)",
-          "ibanforge": "Bankname und BIC, jeweils mit Quelle. Aus einer IBAN wird der BIC zuerst im nationalen Register gelesen (Deutschland, Österreich, Belgien, Slowakei, Tschechien, Bulgarien, Schweiz, Liechtenstein), dann in einem Teilregister oder einer gepflegten Bankcode-Karte; bic.basis sagt, wo. Das Verzeichnis dahinter enthält auch eine öffentliche Kopie des SWIFT-Verzeichnisses vom Januar 2018, etwa zwei Drittel der Zeilen: bic.listed_in_current_source sagt, ob eine aktuelle Quelle den BIC noch führt. Ein gefundener BIC beweist nicht, dass das Konto existiert.",
+          "ibanforge": "Bankname und BIC, mit der Quelle der Antwort. Aus einer IBAN kommt der BIC auf einem von drei Wegen, und bic.basis sagt, auf welchem: aus einem im Land veröffentlichten Register oder einer Liste, aus unserer eigenen Bankcode-Karte oder über eine Präfixsuche in unserem Verzeichnis. Dieses Verzeichnis enthält auch eine öffentliche Kopie des SWIFT-Verzeichnisses vom Januar 2018, etwa zwei Drittel der Zeilen, und die beiden letzten Wege können darauf stoßen. bank_code_check.authoritative sagt, ob das gelesene Register vollständig ist, wie in Deutschland, Österreich, Belgien, der Slowakei, Tschechien, Bulgarien, der Schweiz und Liechtenstein. bic.listed_in_current_source ist true, wenn eine aktuelle Quelle den BIC noch führt; null beweist nicht, dass er weggefallen ist. Ein gefundener BIC beweist nicht, dass das Konto existiert.",
           "ibancom": "Ja: IBAN Suite ermittelt BIC und Bankdaten, mit BIC-Daten unter Lizenz von S.W.I.F.T.",
           "ibanapi": "BIC „where available“ (soweit verfügbar) laut ihrer Startseite.",
           "libs": "Je nach Bibliothek: schwifty kann den BIC einer IBAN anhand seiner Bankcodedaten ermitteln.",
@@ -2913,7 +2913,7 @@
       "getKey": "Kostenlosen Schlüssel holen",
       "playground": "Playground öffnen"
     },
-    "footnote": "IBANforge-Zugangswege und Prüfumfang am 4. November 2026 geprüft. Für die anderen Dienste wurden Preise, Kontingente, kostenlose Angebote und die hier genannten Leistungen am 23. Dezember 2026 auf ihren öffentlichen Seiten im Browser erneut gelesen: Kein Preis hatte sich seit der Prüfung vom 24. September 2026 geändert. Von den Bibliotheken wurde an diesem Tag nur schwifty erneut gelesen. Die Zellen zu Rechtsdokumenten von IBANAPI und AbstractAPI stammen aus der ersten Prüfung am 10. September 2026. Die Seiten je Anbieter tragen ihr eigenes Datum: 24. September 2026, 9. November 2026 für AbstractAPI, 3. Dezember 2026 für openiban. Eine stumme Seite beweist nichts: Wo wir eine Leistung nicht geprüft haben, sagt es die Tabelle. Abrechnungszeiträume und Bankdatenkontingente werden getrennt ausgewiesen. Mehrwertsteuer, Lizenzen und die beim Kauf geltenden Bedingungen bestimmt der jeweilige Anbieter.",
+    "footnote": "IBANforge-Zugangswege und Prüfumfang am 4. November 2026 geprüft. Für die anderen Dienste wurden Preise, Kontingente, kostenlose Angebote und die hier genannten Leistungen am 23. Dezember 2026 auf ihren öffentlichen Seiten im Browser gelesen. ibanchecker.cash, IBANTEST und fincodesapi.com wurden an diesem Tag zum ersten Mal gelesen; bei den anderen hatte sich seit der Prüfung vom 24. September 2026 kein Preis geändert. Von den Bibliotheken wurde an diesem Tag nur schwifty erneut gelesen. Auch DPA und SLA von iban.com wurden an diesem Tag geöffnet. Die Zellen zu Rechtsdokumenten von IBANAPI und AbstractAPI stammen aus der ersten Prüfung am 10. September 2026. Die Seiten je Anbieter tragen ihr eigenes Datum: 24. September 2026, 9. November 2026 für AbstractAPI, 3. Dezember 2026 für openiban. Eine stumme Seite beweist nichts: Wo wir eine Leistung nicht geprüft haben, sagt es die Tabelle. Abrechnungszeiträume und Bankdatenkontingente werden getrennt ausgewiesen. Mehrwertsteuer, Lizenzen und die beim Kauf geltenden Bedingungen bestimmt der jeweilige Anbieter.",
     "honest": {
       "heading": "Wo wir verlieren, klar gesagt",
       "items": [

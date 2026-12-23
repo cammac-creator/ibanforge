@@ -101,10 +101,10 @@ const OG_LOCALE: Record<SeoLocale, string> = { en: 'en_US', fr: 'fr_FR', de: 'de
  *
  * Wrap the object `generateMetadata` returns. The URL is read from the canonical
  * the page already declares, so the two cannot disagree. A page that writes its
- * own `openGraph` keeps it.
+ * own `openGraph` keeps it, and gets the `twitter` half when it forgot it: left out,
+ * the layout's stays, under the home page's title.
  */
 export function withShareCard<T extends Metadata>(locale: string, meta: T): Metadata {
-  if (meta.openGraph) return meta;
   const known = (SEO_LOCALES as readonly string[]).includes(locale) ? (locale as SeoLocale) : 'en';
   const raw = meta.title;
   // A plain title goes through the layout's template ("%s | IBANforge"); an absolute one does not.
@@ -117,17 +117,22 @@ export function withShareCard<T extends Metadata>(locale: string, meta: T): Meta
   const description = meta.description ?? undefined;
   const canonical = meta.alternates?.canonical;
   const image = ogImageFor(known);
+  const twitter: Metadata['twitter'] = { card: 'summary_large_image', title, description, images: [image.url] };
+  if (meta.openGraph) return { ...meta, twitter: meta.twitter ?? twitter };
+  // Only the languages the page really has: a German page alone announces no other.
+  const others = SEO_LOCALES.filter((l) => l !== known && meta.alternates?.languages?.[l]).map((l) => OG_LOCALE[l]);
   return {
     ...meta,
     openGraph: {
       type: 'website',
       locale: OG_LOCALE[known],
+      ...(others.length > 0 ? { alternateLocale: others } : {}),
       siteName: 'IBANforge',
       ...(typeof canonical === 'string' ? { url: canonical } : {}),
       title,
       description,
       images: [image],
     },
-    twitter: { card: 'summary_large_image', title, description, images: [image.url] },
+    twitter,
   };
 }

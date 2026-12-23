@@ -26,8 +26,7 @@ const SEARCH_HOSTS = new Set([
   'google.de',
   'google.at',
   'google.co.uk',
-  // Les autres pays des visiteurs (23/12/2026) : leurs clics de recherche comptaient
-  // comme « site externe ». Aucune donnée neuve : la même valeur, mieux rangée.
+  // Les autres domaines nationaux de Google, puis d'autres moteurs (23/12/2026).
   'google.it',
   'google.be',
   'google.nl',

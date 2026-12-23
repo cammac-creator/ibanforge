@@ -49,6 +49,13 @@ describe('catégories d’arrivée sans identifiant libre', () => {
     ['WWW.GOOGLE.CH', 'search'],
     ['www.bing.com', 'search'],
     ['duckduckgo.com', 'search'],
+    ['www.google.it', 'search'],
+    ['google.be', 'search'],
+    ['search.yahoo.com', 'search'],
+    ['www.qwant.com', 'search'],
+    ['kagi.com', 'search'],
+    // Une page de Yahoo qui n'est pas son moteur reste un autre site.
+    ['finance.yahoo.com', 'external'],
     ['google.com.alpha.example.net', 'external'],
     ['github.com', 'developer_platform'],
     ['alpha.example.net', 'external'],
