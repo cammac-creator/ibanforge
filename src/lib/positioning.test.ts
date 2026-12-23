@@ -518,7 +518,7 @@ describe('the BIC paywall description dates the frozen copy', () => {
  * visual review; both are listed as follow-ups rather than exempted here.
  */
 const RETIRED: Array<[RegExp, string]> = [
-  [/121k\+ institutions/i, 'rows, not institutions'],
+  [/12\dk\+ institutions/i, 'rows, not institutions'],
   [/GLEIF-sourced/i, 'GLEIF is one source among several'],
   [/Data sourced from GLEIF/i, 'GLEIF is one source among several'],
   [/EBA RT1 \/ SCT Inst/i, 'the VoP readiness comes from the EPC VoP register'],
@@ -625,7 +625,7 @@ describe('the retired sentences stay retired', () => {
   it.each(['en', 'fr', 'de'] as const)('the comparison page (%s)', (lang) => {
     const text = compareText(lang);
     expect(text).not.toMatch(/deepest|plus profondes|tiefsten/i);
-    expect(text).not.toMatch(/121k\+ BICs, 3[89]k\+/);
+    expect(text).not.toMatch(/12\dk\+ BICs, 3[89]k\+/);
     // AbstractAPI's "$99 ... 3 requests/second" lives only in hidden HTML; no
     // visitor sees it (re-read on 24/09/2026 in a real browser).
     // Bounded on both sides: "39,99 $" is a price of another vendor, not this one.

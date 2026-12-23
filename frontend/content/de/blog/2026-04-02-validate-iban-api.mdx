@@ -1,13 +1,26 @@
 ---
-title: "IBAN prüfen und Bank nachschlagen: erste API-Aufrufe"
-description: "Beispiele mit curl, Python und TypeScript: IBAN prüfen, Bankquellen lesen und unbekannte Ergebnisse vor der Integration behandeln."
+title: "IBAN-Prüfung per API: Bankname, BIC, Preis und erste Aufrufe"
+description: "Was die IBANforge API zu einer IBAN liefert (Bankname, BIC, Quelle, Art des Instituts), was sie kostet, und erste Aufrufe mit curl, Python und Node.js."
 date: "2026-04-02"
-updated: "2026-11-04"
+updated: "2026-12-23"
 ---
 
 Ein Lieferantenformular, eine per OCR erfasste Rechnung und eine Datenmigration können eine IBAN enthalten. Unterscheiden Sie zuerst zwischen einem Strukturfehler, einer verfügbaren Bankreferenz und einer Information, die unbekannt bleibt. Diese Ergebnisse erfordern unterschiedliche Schritte.
 
 IBANforge prüft die IBAN-Struktur und sucht verfügbare Bankreferenzen. Die API bestätigt **weder die Existenz des Kontos noch dessen Inhaber und gibt keine Zahlung frei**. Die folgenden Werte dienen der Entwicklung und sind keine Zahlungsanweisungen.
+
+## Kurz gesagt
+
+| Frage | Antwort |
+|---|---|
+| Was für eine IBAN zurückkommt | `valid`, der **Bankname** und der **BIC** mit Quelle (und deren Datum, wenn die Quelle eines trägt), die **Art des Instituts** (Bank, Onlinebank, E-Geld-Institut, Zahlungsinstitut), die SEPA-Verfahren, der Eintrag im VoP-Register und ein Befund zum Bankcode |
+| Abdeckung | 89 IBAN-Länder. Das nationale Register wird vollständig gelesen für Deutschland, Österreich, Belgien, die Slowakei, Tschechien, Bulgarien, die Schweiz und Liechtenstein: Dort wird ein nicht vergebener Bankcode als solcher gemeldet. In den übrigen Ländern nennt ein Teilregister oder eine zusammengesetzte Karte die Bank, und die Antwort sagt es |
+| Preis | Prepaid-Pakete: **4 $ für 1.000 Prüfungen**, 20 $ für 5.000, 80 $ für 25.000; Guthaben verfällt nicht. Pro: 29 $ im Monat für 10.000 |
+| Kostenlos | Ein Test ohne Schlüssel auf dieser Route. Danach ein Schlüssel ohne Karte: 200 Anfragen im Monat, sobald er mit einem Code per E-Mail bestätigt ist |
+| Für KI-Agenten | MCP-Server unter `https://api.ibanforge.com/mcp`, oder Zahlung je Aufruf mit x402 (0,005 USDC je Prüfung), ohne Konto |
+| Was nicht geprüft wird | Der Name des Kontoinhabers und ob das Konto existiert |
+
+Eine echte Antwort ohne Code lesen: [api.ibanforge.com/v1/demo/DE](https://api.ibanforge.com/v1/demo/DE). Zum Vergleich mit anderen Anbietern: der [Vergleich](/de/compare) und der [Wechsel von openIBAN](/de/alternatives/openiban).
 
 ## 1. Einen ersten Aufruf ohne Schlüssel ausführen
 
@@ -103,6 +116,59 @@ console.log({
 ```
 
 Diese Beispiele stoppen bei HTTP-Fehlern und wiederholen Aufrufe nicht automatisch. Ein Netzwerkfehler oder Zeitlimit ist von einem Ergebnis «IBAN ungültig» zu unterscheiden.
+
+### In einer Node.js-Anwendung, mit `ibantools`
+
+Eine Prüfbibliothek und eine Banksuche erledigen zwei verschiedene Aufgaben. `ibantools` weist Tippfehler auf Ihrem Rechner ab; danach nennt die API die Bank und ihren BIC. Diese Funktion wurde am 23. Dezember 2026 mit ibantools 4.5.4 ausgeführt:
+
+```javascript
+import { electronicFormatIBAN, isValidIBAN } from 'ibantools';
+
+export async function bankOf(input) {
+  const iban = electronicFormatIBAN(input);
+  // Tippfehler enden hier, auf Ihrem Rechner, ohne Netzaufruf.
+  if (!iban || !isValidIBAN(iban)) return { valid: false };
+
+  const response = await fetch('https://api.ibanforge.com/v1/iban/validate', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${process.env.IBANFORGE_API_KEY}`,
+    },
+    body: JSON.stringify({ iban }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  // Eine Ablehnung oder ein Ausfall ist keine ungültige IBAN.
+  if (!response.ok) return { valid: true, lookup: `HTTP ${response.status}` };
+
+  const { valid, bic, issuer, bank_code_check: check } = await response.json();
+  return {
+    valid,
+    bank: bic?.bank_name ?? null,
+    bic: bic?.code ?? null,
+    source: bic?.source ?? null,
+    issuerType: issuer?.type ?? null,
+    bankCode: check?.status ?? null,
+  };
+}
+```
+
+`await bankOf('DE89 3704 0044 0532 0130 00')` ergab:
+
+```text
+{
+  valid: true,
+  bank: 'Commerzbank',
+  bic: 'COBADEFFXXX',
+  source: 'Deutsche Bundesbank Bankleitzahlendatei',
+  issuerType: 'bank',
+  bankCode: 'verified'
+}
+```
+
+### Eine Bank oder ein E-Geld-Institut?
+
+`issuer.type` antwortet `bank`, `digital_bank`, `emi` oder `payment_institution`. Bei IBANs aus öffentlichen Bankcodes antwortet die API `emi` für Wise in Litauen und `digital_bank` für N26 in Deutschland. Das hilft, ein Konto bei einem E-Geld-Institut zu erkennen, beweist aber nicht, dass eine IBAN virtuell ist: Nichts in der Nummer sagt es. [Virtuelle IBANs und E-Geld-Institute](/de/docs/virtual-iban) zeigt die echten Antworten und die Grenzen.
 
 ## 4. Einen bereits angegebenen BIC nachschlagen
 

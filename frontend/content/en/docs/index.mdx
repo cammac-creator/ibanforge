@@ -12,6 +12,10 @@ IBANforge checks **IBAN structure** and looks up **available bank references**: 
 
 The service confirms neither account existence nor the account holder. Sanctions indicators concern the institution and country, not the named payee. A valid response is not payment authorisation.
 
+## What the API returns for an IBAN
+
+One call to `POST /v1/iban/validate` returns the **bank name** and the **BIC** with their source (and its date when the source carries one), a verdict on the bank code, SEPA schemes, the VoP register status, and the **type of issuer** in `issuer.type`: `bank`, `digital_bank`, `emi` (e-money institution) or `payment_institution`. That last field helps to spot an account at an e-money institution; it does not prove an IBAN is virtual ([what it can and cannot say](/docs/virtual-iban)). It covers 89 IBAN countries. Prepaid validations cost **$4 per 1,000**, and a key claimed with a mailed code gives 200 requests a month at no cost.
+
 ## Choose a path for your use case
 
 | Your need | Start here |
@@ -20,6 +24,8 @@ The service confirms neither account existence nor the account holder. Sanctions
 | Prepare a supplier file for migration | [File review with separate proposals](/blog/2026-09-02-missing-bank-details-before-an-erp-migration) |
 | Check an IBAN extracted by OCR | [Use cases, limits and review cases](/blog/2026-04-02-iban-validation-use-cases) |
 | Automate without building a complete client | [Python, SDK, Sheets and n8n recipes](/docs/recipes) |
+| Tell a bank from an e-money institution | [Virtual IBANs and e-money issuers](/docs/virtual-iban) |
+| Replace openIBAN | [Moving from openIBAN, field by field](/alternatives/openiban) |
 | Give an agent access to tools | [MCP and access by transport](/docs/mcp) |
 
 The [playground](/playground) lets you inspect a response in your browser. For a complete file without an integration, the [audit page](/audit) provides a sample report and a free preview before any purchase.

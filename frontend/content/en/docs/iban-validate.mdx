@@ -12,8 +12,8 @@ Validate a single IBAN with full checksum verification, country-specific BBAN st
 
 No key and no account are needed. Two addresses open with a plain GET, so you can paste them in a browser or let an assistant fetch them:
 
-- [https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000](https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000): free check of the structure and the mod-97 checksum of any IBAN you put in the address. It does not name the bank.
 - [https://api.ibanforge.com/v1/demo/DE](https://api.ibanforge.com/v1/demo/DE): A real full validation of a fixed example IBAN, with its date. The answer names the bank and its BIC, with the source, when the bank code of the example resolves. Replace `DE` by another two-letter country code: some official example IBANs carry a bank code that the national register allocates to nobody, and the answer then says so (not_allocated) instead of naming a bank.
+- [https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000](https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000): free check of the structure and the mod-97 checksum of any IBAN you put in the address. It does not name the bank.
 
 To validate the IBAN of your choice with the bank and its BIC, send it in a POST with no key (the keyless trial described below):
 
@@ -194,12 +194,12 @@ POST https://api.ibanforge.com/v1/iban/validate
 
 | Field | Type | Description |
 |---|---|---|
-| `type` | `string \| null` | `bank` (traditional), `digital_bank` (neobank), `emi` (Electronic Money Institution), `payment_institution` — or `null` when no institution could be substantiated (for example, the bank code is not a listed IBAN issuer) |
+| `type` | `string \| null` | `bank` (traditional), `digital_bank` (neobank), `emi` (Electronic Money Institution), `payment_institution` — or `null` when the holder of the BIC is named but its type is not established (today: a Dutch code outside the list of IBAN issuers). When no institution is found at all, the whole `issuer` block is absent |
 | `name` | `string` | Institution name — who holds the matching BIC. May be stated even when `type` is `null`: naming the BIC holder is a fact, calling it your counterparty's bank would be a guess |
-| `classification` | `string` | `curated` — the type is a positive identification from maintained EMI/neobank/payment-institution lists; `default` — the type falls back to `bank` because most BIC holders are banks. Count on `curated`; treat `default` as a presumption |
+| `classification` | `string` | `curated` — the type is a positive identification from maintained EMI/neobank/payment-institution lists; `register` — the type was read in an official register (today for Spain); `default` — the type falls back to `bank` because most BIC holders are banks. Count on `curated` and `register`; treat `default` as a presumption |
 | `iban_issuer` | `string?` | Only for countries that publish a list of IBAN-issuing providers (today: NL). `confirmed` — the code is on that list; `not_listed` — it is not, `type` drops to `null`, and `next_steps` tells you the account may not exist |
 
-> **vIBAN detection:** If `issuer.type` is `emi`, `digital_bank`, or `payment_institution`, the IBAN is more likely to be a virtual IBAN (vIBAN). This is useful for AML/CFT compliance under the EU AMLR regulation (July 2027).
+> **Virtual IBANs:** `emi`, `digital_bank` or `payment_institution` says what kind of institution holds the bank code. Many virtual IBANs are issued by such institutions, but classic banks issue them too, and nothing in the number marks them. Read [what the field can and cannot say](/docs/virtual-iban).
 
 **`bank_code_check` object:**
 

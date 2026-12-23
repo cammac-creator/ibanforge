@@ -347,7 +347,7 @@
         "method": "GET",
         "path": "/v1/bic/:code",
         "costLabel": "per call",
-        "description": "Lookup BIC/SWIFT code (121K BIC database, LEI-enriched via GLEIF)"
+        "description": "Lookup BIC/SWIFT code (120K BIC database, LEI-enriched via GLEIF)"
       },
       "3": {
         "method": "POST",
@@ -464,6 +464,11 @@
         "cardLabel": "Pay by card",
         "rechargeExisting": "Already have a key? Recharge it from <account>your account page</account>: the credits land on that same key, nothing to change in your integration."
       }
+    },
+    "migrate": {
+      "label": "Coming from openIBAN?",
+      "text": "See what changes, field by field, before you move an integration.",
+      "cta": "Moving from openIBAN"
     },
     "oem": {
       "label": "Editor / OEM",

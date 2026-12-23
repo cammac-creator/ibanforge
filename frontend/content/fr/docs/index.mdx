@@ -12,6 +12,10 @@ IBANforge contrôle la **structure d’un IBAN** et recherche les **références
 
 Le service ne confirme ni l’existence du compte ni son titulaire. Les indicateurs de sanctions portent sur l’établissement et le pays, pas sur le bénéficiaire nommé. Une réponse valide ne constitue pas une autorisation de paiement.
 
+## Ce que l’API rend pour un IBAN
+
+Un appel à `POST /v1/iban/validate` rend le **nom de la banque** et le **BIC** avec leur source (et sa date quand elle en porte une), un verdict sur le code bancaire, les schémas SEPA, l’état au registre VoP, et le **type d’émetteur** dans `issuer.type` : `bank`, `digital_bank`, `emi` (établissement de monnaie électronique) ou `payment_institution`. Ce dernier champ aide à repérer un compte chez un établissement de monnaie électronique ; il ne prouve pas qu’un IBAN est virtuel ([ce qu’il peut dire et ce qu’il ne peut pas](/fr/docs/virtual-iban)). L’API couvre 89 pays de l’IBAN. Les validations prépayées coûtent **4 $ les 1 000**, et une clé réclamée avec un code reçu par e-mail donne 200 requêtes par mois sans frais.
+
 ## Choisir le parcours adapté
 
 | Votre besoin | Point de départ |
@@ -20,6 +24,8 @@ Le service ne confirme ni l’existence du compte ni son titulaire. Les indicate
 | Reprendre un fichier fournisseurs avant migration | [Revue de fichier avec propositions séparées](/fr/blog/2026-09-02-missing-bank-details-before-an-erp-migration) |
 | Contrôler un IBAN après extraction OCR | [Usages, limites et cas à revoir](/fr/blog/2026-04-02-iban-validation-use-cases) |
 | Automatiser sans développer un client complet | [Recettes Python, SDK, Sheets et n8n](/fr/docs/recipes) |
+| Distinguer une banque d’un établissement de monnaie électronique | [IBAN virtuels et émetteurs de monnaie électronique](/fr/docs/virtual-iban) |
+| Remplacer openIBAN | [Passer d’openIBAN à IBANforge, champ par champ](/fr/alternatives/openiban) |
 | Fournir des outils à un agent | [MCP et accès par transport](/fr/docs/mcp) |
 
 Le [playground](/fr/playground) permet d’examiner une réponse dans le navigateur. Pour un fichier entier sans intégration, la [page d’audit](/fr/audit) présente un rapport d’exemple et un aperçu gratuit avant tout achat.

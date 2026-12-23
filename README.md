@@ -16,10 +16,10 @@ Not a name check (VoP, BAV, CoP), not proof that an account exists or is open, n
 
 For business software and AI agents alike: a REST API, a native **MCP** server, prepaid packs by card, and **x402 micropayments** with no signup.
 
-Try it without signing up, no key and no account: open https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000 for a free check of the structure and mod-97 of any IBAN (it does not name the bank), or https://api.ibanforge.com/v1/demo/DE for a real full validation of a fixed example IBAN, bank and BIC included. The IBAN of your choice, with its bank and BIC, is one `POST /v1/iban/validate` with no key (the keyless trial, described below).
+Try it without signing up, no key and no account: open https://api.ibanforge.com/v1/demo/DE for a real full validation of a fixed example IBAN, bank and BIC included, or https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000 for a free check of the structure and mod-97 of any IBAN (it does not name the bank). The IBAN of your choice, with its bank and BIC, is one `POST /v1/iban/validate` with no key (the keyless trial, described below).
 
 ```
-89 IBAN countries · bank codes checked against the national registers of DE, AT, BE, SK, CZ, BG, CH, LI · 121k+ BIC entries (38k+ LEI via GLEIF; about two thirds a public copy of the SWIFT directory frozen in January 2018) · 1,100+ Swiss BC-Nummern (SIX)
+89 IBAN countries · bank codes checked against the national registers of DE, AT, BE, SK, CZ, BG, CH, LI · 120k+ BIC entries (38k+ LEI via GLEIF; about two thirds a public copy of the SWIFT directory frozen in January 2018) · 1,100+ Swiss BC-Nummern (SIX)
 ```
 
 ---
@@ -68,7 +68,7 @@ Standard JSON-RPC `initialize` + `tools/list` + `tools/call` flow. Use this when
 | --------------------- | ----------------------------------------------------------------------------------------- | -------- |
 | `validate_iban`       | User mentions an IBAN, a bank account, or a SEPA payment                                  | $0.005   |
 | `batch_validate_iban` | List of IBANs, CSV cleanup, customer DB dedup, payout list triage                         | $0.002/each in USDC via x402; 1 credit each on a key |
-| `lookup_bic`          | User already has a BIC/SWIFT — backed by 121k+ BIC entries (38k+ LEI-enriched via GLEIF) | $0.003   |
+| `lookup_bic`          | User already has a BIC/SWIFT — backed by 120k+ BIC entries (38k+ LEI-enriched via GLEIF) | $0.003   |
 | `lookup_ch_clearing`  | Swiss BC-Nummer / IID: every IID of the SIX BankMaster with its rail participation (SIC, euroSIC, CHF instant) and its QR-IID where SIX allocates one | $0.003   |
 | `check_compliance`    | Pre-flight risk triage before a SEPA / cross-border payment (OFAC, EU, UN lists on the payee's bank, the country against a fixed sanctions list, FATF, VoP readiness) | $0.02    |
 | `validate_payment_reference` | RF/ISO 11649, Swiss QRR, Belgian OGM/VCS or Finnish viitenumero checksum, plus the QRR ↔ QR-IBAN pairing verdict | **free** |
@@ -248,7 +248,7 @@ Push to `main` — Railway auto-deploys via Dockerfile.
 
 ## Data Sources
 
-- **121k+ BIC/SWIFT entries** (entries, not institutions). GLEIF and the national registers are refreshed monthly; the SwiftCodes rows are a public copy of the SWIFT directory frozen in January 2018 (MIT), re-imported monthly without changing, and still about two thirds of the directory. Exact counts drift at every refresh; the live numbers are served at [`/llms.txt`](https://api.ibanforge.com/llms.txt) and `/health`. Breakdown as of the 2026-07 refresh (121,610 total):
+- **120k+ BIC/SWIFT entries** (entries, not institutions). GLEIF and the national registers are refreshed monthly; the SwiftCodes rows are a public copy of the SWIFT directory frozen in January 2018 (MIT), re-imported monthly without changing, and still about two thirds of the directory. Exact counts drift at every refresh; the live numbers are served at [`/llms.txt`](https://api.ibanforge.com/llms.txt) and `/health`. Breakdown as of the 2026-07 refresh (121,610 total):
   - 81,949 from [PeterNotenboom/SwiftCodes](https://github.com/PeterNotenboom/SwiftCodes) (MIT-licensed public copy of the SWIFT directory, data frozen in January 2018)
   - 39,288 from [GLEIF BIC-LEI mapping](https://www.gleif.org/en/lei-data/lei-mapping/download-bic-to-lei-relationship-files) (the only rows with LEI)
   - 189 from [EBA Clearing STEP2 SCT](https://www.ebaclearing.eu/services/step2/) (official SEPA Reachable PSPs directory)
@@ -257,7 +257,7 @@ Push to `main` — Railway auto-deploys via Dockerfile.
   - 19 from [SIX Group BankMaster](https://www.six-group.com/en/products-services/banking-services/bank-master-data.html) Swiss BICs not covered elsewhere
 - **LEI enrichment** for the GLEIF rows: [GLEIF API](https://api.gleif.org)
 - **1,100+ Swiss BC-Nummern / IIDs** (1,165 as of 2026-07): Official [SIX BankMaster](https://www.six-group.com/en/products-services/banking-services/bank-master-data.html) CSV
-- **EMI / vIBAN classification**: Curated set of 900+ non-bank issuer classifications — EMI, payment institutions, digital banks (Wise, Revolut, N26, Mercury, Modulr, etc.); the live count is served at `/llms.txt`
+- **Type of issuer**: Curated set of 900+ non-bank issuer classifications — EMI, payment institutions, digital banks (Wise, Revolut, N26, Mercury, Modulr, etc.); the live count is served at `/llms.txt`
 - **Bank-code verdict**: national registers of Germany (Bundesbank), Austria (OeNB), Belgium (NBB), Slovakia (NBS), Czech Republic (ČNB), Bulgaria (BNB, bank code) and Switzerland and Liechtenstein (SIX BankMaster), where a code the register does not hold is `not_allocated`; partial lists for Finland (Finance Finland), Italy (Banca d'Italia, with the codes it has struck off and their legal successor), San Marino (BCSM), Israel (Bank of Israel), Mongolia (Mongolbank), Russia (Bank of Russia BIC directory, credit institutions and their branches), Denmark, the Faroe Islands and Greenland (e-nettet IBAN list of registration numbers), Kazakhstan (National Bank of Kazakhstan), Georgia (National Bank of Georgia), Moldova (National Bank of Moldova), Ukraine (National Bank of Ukraine, with the banks it gives as in liquidation), Luxembourg (ABBL), Greece (HEBIC index of the Hellenic Bank Association, credit institutions only), Estonia (Finantsinspektsioon), Montenegro (Central Bank of Montenegro, banks only) and Serbia (National Bank of Serbia), where a miss is not a refusal
 - **VoP readiness**: EPC Verification of Payee scheme register (`vop.csv`), refreshed weekly with the other compliance lists
 - **Country names**: Node.js `Intl.DisplayNames` API

@@ -13,7 +13,7 @@ name: Re-read the German register (Bundesbank), weekly
 # (refresh-bic.yml), qui reconstruit l'annuaire entier.
 #
 # Il ne lit pas GLEIF et, dans bic_entries, ne fait qu'ajouter des lignes (de_blz,
-# elle, est réécrite) : les planchers des textes servis (« 121k+ ») ne peuvent
+# elle, est réécrite) : les planchers des textes servis (« 120k+ ») ne peuvent
 # pas l'arrêter.
 #
 # La Bundesbank est publique, hors de la famille sous conditions

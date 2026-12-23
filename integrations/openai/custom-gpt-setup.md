@@ -58,7 +58,7 @@ IBANforge — IBAN & BIC Verifier
 **Description**
 ```
 Verify IBANs and BIC/SWIFT codes, check SEPA/VoP reachability, Swiss clearing,
-and sanctions/risk before you send funds. Powered by IBANforge (121k+ BICs, 89
+and sanctions/risk before you send funds. Powered by IBANforge (120k+ BICs, 89
 countries).
 ```
 

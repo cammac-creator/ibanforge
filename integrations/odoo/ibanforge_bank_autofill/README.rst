@@ -13,7 +13,7 @@ bank account the moment an IBAN is entered, using the `IBANforge
 <https://ibanforge.com/?utm_source=odoo>`_ API.
 
 No manual bank pre-configuration is required: IBANforge resolves the BIC and
-bank name from a database of 121,000+ BIC entries across 89 IBAN countries, and this
+bank name from a database of 120,000+ BIC entries across 89 IBAN countries, and this
 module creates (or reuses) the matching ``res.bank`` record for you.
 
 What it does
@@ -44,13 +44,13 @@ Value vs. native Odoo
 +-------------------------------+----------------------+-----------------------------+----------------------------+
 | Fill the bank name            | No                   | Only if bank pre-configured | Yes (find-or-create)       |
 +-------------------------------+----------------------+-----------------------------+----------------------------+
-| Worldwide BIC database        | No                   | No (manual local mapping)   | Yes (121k+ BIC entries)    |
+| Worldwide BIC database        | No                   | No (manual local mapping)   | Yes (120k+ BIC entries)    |
 +-------------------------------+----------------------+-----------------------------+----------------------------+
 | SEPA / risk / CH clearing     | No                   | No                          | Yes (info badge)           |
 +-------------------------------+----------------------+-----------------------------+----------------------------+
 
 The gap: ``base_bank_from_iban`` can only match a bank if you have already
-created it with its code. Nobody pre-configures 121,000 BIC entries. IBANforge
+created it with its code. Nobody pre-configures 120,000 BIC entries. IBANforge
 does it in one call, with no setup.
 
 Installation

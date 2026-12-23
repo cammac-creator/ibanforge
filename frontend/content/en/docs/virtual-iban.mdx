@@ -1,0 +1,64 @@
+---
+title: "Virtual IBANs and e-money issuers"
+description: "Tell a bank from an e-money institution or a payment institution behind an IBAN with one API call, and know what no API can say about virtual IBANs."
+order: 7
+---
+
+# Detect a virtual IBAN or an e-money issuer
+
+**Short answer.** Nothing in the number marks an IBAN as virtual, so no API can read it from the number alone. What an API can do is name the institution behind the bank code and say what kind of institution it is. IBANforge returns that in `issuer.type`, in the same answer as the bank name, the BIC and their source: `bank`, `digital_bank`, `emi` (e-money institution) or `payment_institution`.
+
+## Which API recognises providers like Wise or Revolut before paying a supplier?
+
+One call to `POST /v1/iban/validate` is enough. These are real answers of the API, retrieved on 23 December 2026. The first four IBANs are built from a public bank code and an account number of zeros, the last one is the documentation example for Germany; none is a customer account.
+
+| IBAN | `issuer.name` | `issuer.type` | `bic.code` |
+|---|---|---|---|
+| `LT963007300000000000` | Wise | `emi` | TRWIBEB1XXX |
+| `LT803500000000000000` | Paysera | `emi` | EVIULT2VXXX |
+| `LT203250000000000000` | Revolut | `digital_bank` | REVOLT21XXX |
+| `DE22100110010000000000` | N26 | `digital_bank` | NTSBDEB1XXX |
+| `DE89370400440532013000` | Commerzbank | `bank` | COBADEFFXXX |
+
+The call needs no key for a first try (the keyless trial, a weekly allowance per source address):
+
+```bash
+curl -s -X POST https://api.ibanforge.com/v1/iban/validate \
+  -H "Content-Type: application/json" \
+  -d '{"iban":"LT963007300000000000"}'
+```
+
+The block to read in the answer:
+
+```json
+"issuer": {
+  "type": "emi",
+  "name": "Wise",
+  "classification": "curated"
+}
+```
+
+## How to read `issuer`
+
+- **`classification: "curated"`**: the institution is on the list IBANforge maintains. The type is a positive identification.
+- **`classification: "default"`**: it is not on that list. `type: "bank"` is then a presumption, because most holders of a BIC are banks.
+- **`classification: "register"`**: the type was read in an official register (today for Spain).
+- **`type: null`**: the holder of the BIC is named, but its type is not established.
+- **No `issuer` block**: no institution was found for this bank code.
+- **A curated type is a label, not a licence.** It says what the institution is known for. Some providers of accounts for third parties hold a full banking licence. The licence itself is in the [EBA registers](https://www.eba.europa.eu/risk-and-data-analysis/data/registers).
+
+## What it cannot tell you
+
+- **A classic bank issues virtual IBANs too**, for instance to a company that wants one number per customer. Those answer `bank`. "Not flagged" does not mean "not virtual".
+- **An e-money account is not a sign of fraud.** Many companies are paid there in good faith.
+- **Neither the account holder nor the account itself is checked.** For a euro credit transfer, the name check is Verification of Payee: the payer's bank or payment provider asks, the payee's bank answers.
+
+## Use it before you pay
+
+1. Validate the IBAN when a supplier's bank details are created or changed.
+2. If the details move from a classic bank to an `emi`, a `payment_institution` or a `digital_bank`, hold the change and confirm it with a contact you already had, never the one given in the message.
+3. Keep `issuer.name`, `issuer.type`, `bic.source` and the date with the decision.
+
+## From an AI agent
+
+The MCP tool `validate_iban` returns the same `issuer` block. The hosted server is `https://api.ibanforge.com/mcp`; the [MCP guide](/docs/mcp) gives the setup for each assistant. To check a whole file, [batch validation](/docs/iban-batch) takes up to 100 IBANs per call. The other fields are in the [validation reference](/docs/iban-validate), and the prices on the [pricing page](/pricing).

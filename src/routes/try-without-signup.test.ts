@@ -70,12 +70,13 @@ describe('the three keyless doors, written out in full', () => {
       try_without_signing_up: { doors: Array<{ method: string; url: string; limit: string }> };
     };
     expect(body.try_without_signing_up.doors.map((d) => `${d.method} ${d.url}`)).toEqual([
+      // The address that names the bank first: a reader that keeps a copy keeps this one.
+      `GET ${TRY_DEMO_COUNTRY_URL}`,
       `GET ${TRY_FORMAT_URL}`,
-      `GET ${TRY_DEMO_URL}`,
       `POST ${TRY_VALIDATE_URL}`,
     ]);
     expect(raw.indexOf('"try_without_signing_up"')).toBeLessThan(raw.indexOf('"trial"'));
-    expect(raw).toContain(TRY_DEMO_COUNTRY_URL);
+    expect(raw).toContain(TRY_DEMO_URL);
     expect(raw).not.toMatch(OVERSELL);
   });
 

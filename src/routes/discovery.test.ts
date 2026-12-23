@@ -124,7 +124,7 @@ describe('discovery — 404s measured on real crawler traffic (2026-07-28)', () 
     expect(types).toContain('OpenAPI');
     expect(types).toContain('MCP-Server');
     // The description carries the rounded live claims, not frozen counts.
-    expect(root.description).toMatch(/121(k\+|,000\+)/);
+    expect(root.description).toMatch(/120(k\+|,000\+)/);
   });
 
   it('serves /.well-known/agent-directory.json, not only the bare path (a handful of distinct IPs)', async () => {

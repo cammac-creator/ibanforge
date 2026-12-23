@@ -16,7 +16,7 @@ import { ANONYMOUS_MONTHLY_LIMIT, FREE_TIER_MONTHLY_LIMIT } from '../lib/tiers.j
  * buffet of variants.
  *
  * Canonical wording, chosen to stay true across monthly refreshes:
- *   121k+ BIC entries · 38k+ LEI-enriched · 1,100+ Swiss entries · 89 countries
+ *   120k+ BIC entries · 38k+ LEI-enriched · 1,100+ Swiss entries · 89 countries
  * (live counts remain available at /llms.txt and /health).
  *
  * The LEI figure was "39k+" until 01/12/2026: the November 2026 edition of the
@@ -144,11 +144,11 @@ const BANNED: Array<{ pattern: RegExp; wanted: string }> = [
   { pattern: /\b7[05]\+?\s+(countries|pays|Länder)/, wanted: '89 countries' },
   { pattern: /~\s?1[,.'\u00a0\u202f ]?200\b/, wanted: '1,100+ Swiss entries' },
   { pattern: /\b1[,.']190\b/, wanted: '1,100+ Swiss entries' },
-  // 121,000+ / 38,000+ are the long spellings datasetFacts() itself emits on
-  // live surfaces — same value as 121k+/38k+, so they are not banned. Only
+  // 120,000+ / 38,000+ are the long spellings datasetFacts() itself emits on
+  // live surfaces — same value as 120k+/38k+, so they are not banned. Only
   // wrong or stale VALUES are.
   { pattern: /\b39[Kk]\+/, wanted: '38k+ LEI-enriched' },
-  { pattern: /\b121,(197|610|716)\b/, wanted: '121k+ (or a dated snapshot line)' },
+  { pattern: /\b121,(197|610|716)\b/, wanted: '120k+ (or a dated snapshot line)' },
   { pattern: /\b39,265\b/, wanted: '38k+ (or a dated snapshot line)' },
 ];
 

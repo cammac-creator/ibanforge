@@ -523,6 +523,8 @@ export function cannotCallJson(): {
  *
  * ## Rules
  *
+ *   - The demo comes first (23/12/2026): readers that keep a copy keep the first
+ *     address, and it should be the one whose answer names the bank.
  *   - Full addresses, written out: some readers open only an address that
  *     already appeared in what they read.
  *   - Honest about each door. The format check never names the bank or the BIC,
@@ -549,7 +551,7 @@ export const TRY_FORMAT_LINE =
   'It does not name the bank and does not look up the BIC, and it stays under the general rate limit of the API.';
 
 export const TRY_DEMO_LINE =
-  `Real full validations on fixed example IBANs: ${TRY_DEMO_URL} (several examples) and ${TRY_DEMO_COUNTRY_URL} (replace DE by another two-letter country code). ` +
+  `Real full validations on fixed example IBANs: ${TRY_DEMO_COUNTRY_URL} (replace DE by another two-letter country code) and ${TRY_DEMO_URL} (several examples). ` +
   'Each answer carries its date. It names the bank and its BIC, with the source, when the bank code of the example resolves; some official example IBANs carry a bank code that the national register allocates to nobody, and the answer then says so (not_allocated) instead of naming a bank. ' +
   'These addresses never take an IBAN of your own.';
 
@@ -559,15 +561,15 @@ export const TRY_VALIDATE_LINE =
 
 /** The block as lines of text: llms.txt of the API. */
 export function tryWithoutSigningUpLines(): string[] {
-  return [TRY_INTRO, '', `- ${TRY_FORMAT_LINE}`, `- ${TRY_DEMO_LINE}`, `- ${TRY_VALIDATE_LINE}`];
+  return [TRY_INTRO, '', `- ${TRY_DEMO_LINE}`, `- ${TRY_FORMAT_LINE}`, `- ${TRY_VALIDATE_LINE}`];
 }
 
 /** The same block as one paragraph: the opening of the OpenAPI description. */
 export function tryWithoutSigningUpSentence(): string {
   return (
     `${TRY_TITLE}, with no key and no account: ` +
+    `GET ${TRY_DEMO_COUNTRY_URL} and GET ${TRY_DEMO_URL} return real full validations on fixed example IBANs: the bank and its BIC when the bank code of the example resolves, not_allocated when the national register allocates it to nobody; ` +
     `GET ${TRY_FORMAT_URL} is a free check of the structure and mod-97 of any IBAN (it does not name the bank); ` +
-    `GET ${TRY_DEMO_URL} and GET ${TRY_DEMO_COUNTRY_URL} return real full validations on fixed example IBANs: the bank and its BIC when the bank code of the example resolves, not_allocated when the national register allocates it to nobody; ` +
     `POST ${TRY_VALIDATE_URL} with no key validates the IBAN of your choice in full, bank and BIC included, ` +
     `${REST_TRIAL_WEEKLY_LIMIT} validations a week per source address (the keyless trial).`
   );
@@ -585,19 +587,19 @@ export function tryWithoutSigningUpJson(): {
     doors: [
       {
         method: 'GET',
+        url: TRY_DEMO_COUNTRY_URL,
+        gives:
+          'Real full validations on fixed example IBANs, each with its date. The answer names the bank and its BIC, with the source, when the bank code of the example resolves. Replace DE by another two-letter country code; ' +
+          `${TRY_DEMO_URL} gives several examples at once. ` +
+          'Some official example IBANs carry a bank code that the national register allocates to nobody: the answer then says not_allocated instead of naming a bank.',
+        limit: 'Never takes an IBAN of your own.',
+      },
+      {
+        method: 'GET',
         url: TRY_FORMAT_URL,
         gives:
           'Structure and mod-97 of any IBAN you put in the address. It does not name the bank and does not look up the BIC.',
         limit: 'No key, no payment; the general rate limit of the API applies.',
-      },
-      {
-        method: 'GET',
-        url: TRY_DEMO_URL,
-        gives:
-          'Real full validations on fixed example IBANs, each with its date. The answer names the bank and its BIC, with the source, when the bank code of the example resolves. For one country: ' +
-          `${TRY_DEMO_COUNTRY_URL} (replace DE by another two-letter country code). ` +
-          'Some official example IBANs carry a bank code that the national register allocates to nobody: the answer then says not_allocated instead of naming a bank.',
-        limit: 'Never takes an IBAN of your own.',
       },
       {
         method: 'POST',
@@ -703,7 +705,7 @@ export function serverDescription(): string {
 export function threeLayers(): string[] {
   return [
     '1. Is the number well written? Structure and mod-97: free, offline with the MIT library `ibanforge` on npm, or GET /v1/iban/format.',
-    '2. Which bank is it, does its code exist, and can it be reached? That is IBANforge: the bank-code verdict (the national register where we read it, which can say "not allocated"; a partial register or a composite map elsewhere, which cannot; every validation says which), the bank and BIC with their source, the SEPA reachability and VoP register listing of that bank (from the EPC registers where they list it), e-money and virtual-IBAN detection, and bank-level sanctions.',
+    '2. Which bank is it, does its code exist, and can it be reached? That is IBANforge: the bank-code verdict (the national register where we read it, which can say "not allocated"; a partial register or a composite map elsewhere, which cannot; every validation says which), the bank and BIC with their source, the SEPA reachability and VoP register listing of that bank (from the EPC registers where they list it), the type of issuer (bank, digital bank, e-money institution, payment institution: a signal about virtual IBANs, never a proof), and bank-level sanctions.',
     "3. Is the account open, and in this name? Only the payee's bank can answer, through Verification of Payee or an equivalent service. IBANforge tells you whether the EPC VoP register lists that bank as ready; it never runs the name check.",
   ];
 }

@@ -75,7 +75,7 @@ export const MCP_TOOLS: readonly InventoryTool[] = [
     restRoute: 'POST /v1/iban/validate',
     price: 0.005,
     description:
-      'Validate one IBAN and enrich it with the issuing bank, BIC, EMI/vIBAN class, SEPA + VoP reachability, risk indicators and Swiss BC-Nummer.',
+      'Validate one IBAN and enrich it with the issuing bank, BIC, type of issuer, SEPA + VoP reachability, risk indicators and Swiss BC-Nummer.',
     readOnly: true,
     capability: 'iban_validation',
   },

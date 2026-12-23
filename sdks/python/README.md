@@ -145,7 +145,7 @@ The amounts below are per-call x402 prices in USDC, not charges added to an API-
 | Method | x402 price or free route | What it does |
 |---|---|---|
 | `format_iban(iban)` | **free** | Pure mod-97 + structure check. Pre-filter malformed IBANs before paying. |
-| `validate_iban(iban)` | $0.005 | Full enrichment — BIC, EMI/vIBAN flag, SEPA + VoP, bank-code register check, Swiss BC-Nummer for CH/LI |
+| `validate_iban(iban)` | $0.005 | Full enrichment — BIC, type of issuer, SEPA + VoP, bank-code register check, Swiss BC-Nummer for CH/LI |
 | `validate_batch([iban, ...])` | $0.002 / IBAN | Up to 100 IBANs in one call. CSV cleanup, payout list triage. |
 | `lookup_bic(code)` | $0.003 | BIC/SWIFT → bank name, country, city, LEI, registered address. Fields depend on the source and may be absent. |
 | `lookup_ch_clearing(iid)` | $0.003 | Swiss BC-Nummer / IID → SIX rail participation + QR-IID, with the source and dates returned by the API. |

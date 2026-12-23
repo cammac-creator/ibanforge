@@ -30,12 +30,12 @@ export const COPY_DE: ApiPageCopy = {
     lead: "Ja. Sie brauchen weder Schlüssel noch Konto noch Karte, und zwei der drei Wege öffnen Sie mit einem einfachen GET im Browser.",
     links: [
       {
-        href: "https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000",
-        body: "Kostenlose Prüfung von Aufbau und Mod-97-Prüfsumme jeder IBAN, die Sie in die Adresse setzen. Sie nennt die Bank nicht.",
-      },
-      {
         href: "https://api.ibanforge.com/v1/demo/DE",
         body: "Eine echte vollständige Validierung einer festen Beispiel-IBAN, mit Datum. Die Antwort nennt die Bank und ihren BIC samt Quelle, wenn sich der Bankcode des Beispiels auflösen lässt. Ersetzen Sie DE durch einen anderen zweibuchstabigen Ländercode: Manche offiziellen Beispiel-IBAN tragen einen Bankcode, den das nationale Register niemandem zuweist, und die Antwort sagt das dann (not_allocated), statt eine Bank zu nennen.",
+      },
+      {
+        href: "https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000",
+        body: "Kostenlose Prüfung von Aufbau und Mod-97-Prüfsumme jeder IBAN, die Sie in die Adresse setzen. Sie nennt die Bank nicht.",
       },
     ],
     post: "Um die IBAN Ihrer Wahl samt Bank und BIC zu prüfen, nutzen Sie den POST oben auf dieser Seite, ohne Schlüssel: Das ist die Kostprobe ohne Schlüssel, ein Wochenkontingent pro Quelladresse.",

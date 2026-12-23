@@ -2,7 +2,7 @@
 
 ## The essentials
 IBANforge checks the bank behind an IBAN before you pay, through an API and MCP tools.
-Try it without signing up (no key, no account): https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000 is a free check of the structure and mod-97 of any IBAN, as a plain GET (it does not name the bank); https://api.ibanforge.com/v1/demo and https://api.ibanforge.com/v1/demo/DE are real full validations on fixed example IBANs, also a plain GET: the answer names the bank and its BIC, with the source, when the bank code of the example resolves, and some official example IBANs carry a bank code that the national register allocates to nobody, in which case it says so (not_allocated) instead of naming a bank; POST https://api.ibanforge.com/v1/iban/validate with {"iban":"DE89370400440532013000"} and no key validates the IBAN of your choice in full, bank and BIC included, within the weekly allowance of the keyless REST trial (detailed below).
+Try it without signing up (no key, no account): https://api.ibanforge.com/v1/demo/DE and https://api.ibanforge.com/v1/demo are real full validations on fixed example IBANs, as a plain GET: the answer names the bank and its BIC, with the source, when the bank code of the example resolves, and some official example IBANs carry a bank code that the national register allocates to nobody, in which case it says so (not_allocated) instead of naming a bank; https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000 is a free check of the structure and mod-97 of any IBAN, also a plain GET (it does not name the bank); POST https://api.ibanforge.com/v1/iban/validate with {"iban":"DE89370400440532013000"} and no key validates the IBAN of your choice in full, bank and BIC included, within the weekly allowance of the keyless REST trial (detailed below).
 Coverage: IBAN structure and mod-97; bank-code allocation where a full national register is available; a partial register or composite map elsewhere cannot rule a code out.
 Limits: no account-holder name check (VoP, BAV, CoP), no proof an account exists or is open, no sanctions screening of the payee (bank and country only).
 Freshness: GLEIF and the national registers are refreshed monthly, and a resolved BIC or register entry names its source, with its date when the source carries one; the BIC directory also includes a public SWIFT copy frozen in January 2018, and it is not a licensed copy of the SWIFT BIC directory.
@@ -18,7 +18,7 @@ Contact: support@ibanforge.com.
 
 ## L'essentiel
 IBANforge vérifie la banque derrière un IBAN avant de payer, par une API et des outils MCP.
-Essayer sans inscription (ni clé, ni compte) : https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000 contrôle gratuitement la structure et le mod-97 de n'importe quel IBAN, par un simple GET (il ne nomme pas la banque) ; https://api.ibanforge.com/v1/demo et https://api.ibanforge.com/v1/demo/DE donnent de vraies validations complètes sur des IBAN d'exemple fixes, aussi par un simple GET : la réponse nomme la banque et son BIC, avec la source, quand le code bancaire de l'exemple se résout, et certains IBAN d'exemple officiels portent un code que le registre national n'attribue à personne, auquel cas elle le dit (not_allocated) au lieu de nommer une banque ; POST https://api.ibanforge.com/v1/iban/validate avec {"iban":"DE89370400440532013000"} et sans clé valide l'IBAN de votre choix en entier, banque et BIC compris, dans la limite de l'allocation hebdomadaire de l'essai REST sans clé (détaillée plus bas).
+Essayer sans inscription (ni clé, ni compte) : https://api.ibanforge.com/v1/demo/DE et https://api.ibanforge.com/v1/demo donnent de vraies validations complètes sur des IBAN d'exemple fixes, par un simple GET : la réponse nomme la banque et son BIC, avec la source, quand le code bancaire de l'exemple se résout, et certains IBAN d'exemple officiels portent un code que le registre national n'attribue à personne, auquel cas elle le dit (not_allocated) au lieu de nommer une banque ; https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000 contrôle gratuitement la structure et le mod-97 de n'importe quel IBAN, aussi par un simple GET (il ne nomme pas la banque) ; POST https://api.ibanforge.com/v1/iban/validate avec {"iban":"DE89370400440532013000"} et sans clé valide l'IBAN de votre choix en entier, banque et BIC compris, dans la limite de l'allocation hebdomadaire de l'essai REST sans clé (détaillée plus bas).
 Couverture : structure de l'IBAN et mod-97 ; attribution du code bancaire quand un registre national complet est disponible ; ailleurs, un registre partiel ou une table composite ne permet pas d'exclure un code.
 Limites : aucun contrôle du nom du titulaire (VoP, BAV, CoP), aucune preuve que le compte existe ou est ouvert, aucun filtrage du bénéficiaire contre les sanctions (banque et pays seulement).
 Fraîcheur : GLEIF et les registres nationaux sont rafraîchis chaque mois, et un BIC résolu ou une entrée de registre nomme sa source, avec sa date quand la source en porte une ; l'annuaire BIC comprend aussi une copie publique de SWIFT figée en janvier 2018, et ce n'est pas une copie sous licence de l'annuaire BIC de SWIFT.
@@ -38,9 +38,9 @@ Not a name check (VoP, BAV, CoP), not proof that an account exists or is open, n
 
 ## What is IBANforge?
 
-IBANforge is an API for IBAN validation and bank-level reference checks, for business software, developers and AI agents. It validates IBANs, checks bank codes against the national register where we read one, resolves BIC/SWIFT codes (validation answers name the source of every BIC), exposes Swiss BC-Nummer clearing data (every IID of the SIX BankMaster with its payment-rail participation, and its QR-IID where SIX allocates one), detects EMI/virtual IBANs, says, for each bank the EPC registers list, whether SEPA Instant reaches it and whether it is ready for VoP, and returns a compliance risk score. Four payment rails with no dead-ends, card first: prepaid credit packs (card or USDC), a Pro subscription (card), x402 micropayments (USDC on Base L2, no signup), and before any payment an API key that needs no e-mail (25 req/month, one empty POST), claimable to 200 a month.
+IBANforge is an API for IBAN validation and bank-level reference checks, for business software, developers and AI agents. It validates IBANs, checks bank codes against the national register where we read one, resolves BIC/SWIFT codes (validation answers name the source of every BIC), exposes Swiss BC-Nummer clearing data (every IID of the SIX BankMaster with its payment-rail participation, and its QR-IID where SIX allocates one), labels the type of issuer (bank, digital bank, e-money or payment institution), says, for each bank the EPC registers list, whether SEPA Instant reaches it and whether it is ready for VoP, and returns a compliance risk score. Four payment rails with no dead-ends, card first: prepaid credit packs (card or USDC), a Pro subscription (card), x402 micropayments (USDC on Base L2, no signup), and before any payment an API key that needs no e-mail (25 req/month, one empty POST), claimable to 200 a month.
 
-BIC directory, 121k+ entries (entries, not institutions): GLEIF and national registers, refreshed monthly, plus a public copy of the SWIFT directory frozen in January 2018 that still makes up about two thirds of the rows; 38k+ of the rows carry an LEI from GLEIF. Also 1,100+ Swiss BC-Nummern (SIX) · 89 IBAN countries · 900+ non-bank issuer classifications (EMI, payment institutions, digital banks). Live counts: https://api.ibanforge.com/llms.txt
+BIC directory, 120k+ entries (entries, not institutions): GLEIF and national registers, refreshed monthly, plus a public copy of the SWIFT directory frozen in January 2018 that still makes up about two thirds of the rows; 38k+ of the rows carry an LEI from GLEIF. Also 1,100+ Swiss BC-Nummern (SIX) · 89 IBAN countries · 900+ non-bank issuer classifications (EMI, payment institutions, digital banks). Live counts: https://api.ibanforge.com/llms.txt
 
 ## What IBANforge checks, country by country
 
@@ -56,7 +56,7 @@ BIC directory, 121k+ entries (entries, not institutions): GLEIF and national reg
 ## Three questions, three layers
 
 1. Is the number well written? Structure and mod-97: free, offline with the MIT library `ibanforge` on npm, or GET /v1/iban/format.
-2. Which bank is it, does its code exist, and can it be reached? That is IBANforge: the bank-code verdict (the national register where we read it, which can say "not allocated"; a partial register or a composite map elsewhere, which cannot; every validation says which), the bank and BIC with their source, the SEPA reachability and VoP register listing of that bank (from the EPC registers where they list it), e-money and virtual-IBAN detection, and bank-level sanctions.
+2. Which bank is it, does its code exist, and can it be reached? That is IBANforge: the bank-code verdict (the national register where we read it, which can say "not allocated"; a partial register or a composite map elsewhere, which cannot; every validation says which), the bank and BIC with their source, the SEPA reachability and VoP register listing of that bank (from the EPC registers where they list it), the type of issuer (bank, digital bank, e-money institution, payment institution: a signal about virtual IBANs, never a proof), and bank-level sanctions.
 3. Is the account open, and in this name? Only the payee's bank can answer, through Verification of Payee or an equivalent service. IBANforge tells you whether the EPC VoP register lists that bank as ready; it never runs the name check.
 
 ## Data sources and attribution
@@ -72,9 +72,9 @@ San Marino bank codes: Central Bank of the Republic of San Marino, Operating Ban
 ## Core Capabilities
 
 1. **IBAN Validation** — ISO 13616 MOD-97 checksum, BBAN structure parsing, 89 countries, and the bank-code verdict of the national register (DE, AT, BE, SK, CZ, BG, CH, LI)
-2. **BIC/SWIFT Lookup** — 121k+ BIC entries (entries, not institutions): GLEIF and national registers refreshed monthly, about two thirds from a public copy of the SWIFT directory frozen in January 2018; 38k+ LEI-enriched via GLEIF
+2. **BIC/SWIFT Lookup** — 120k+ BIC entries (entries, not institutions): GLEIF and national registers refreshed monthly, about two thirds from a public copy of the SWIFT directory frozen in January 2018; 38k+ LEI-enriched via GLEIF
 3. **Swiss Clearing** — BC-Nummer / IID with the full SIX BankMaster payment-rail participation (SIC, RTGS CHF, CHF instant, euroSIC, LSV+/BDD), QR-IID and institution classification, for every IID of the SIX BankMaster
-4. **EMI / vIBAN Detection** — identify virtual IBANs from EMIs (Wise, Revolut, N26, Mercury, Modulr, …)
+4. **Issuer type** — `issuer.type` labels the institution behind the IBAN: `bank`, `digital_bank` (N26, Revolut), `emi` (Wise, Paysera) or `payment_institution`. A label, not a licence, and a signal about virtual IBANs, never a proof: classic banks issue them too, and nothing in the number marks them
 5. **Compliance Risk Scoring** — sanctions lists (OFAC, EU, UN) on the bank (BIC8), the country against a fixed list of sanctioned jurisdictions, never the payee's name + FATF + SEPA Instant + VoP readiness, risk score 0-100
 6. **MCP Integration** — native Model Context Protocol server (stdio + streamable HTTP)
 
@@ -133,7 +133,7 @@ nothing at all:
 
 ## MCP Tools (11)
 
-- validate_iban — validate one IBAN + enrich (bank-code verdict, BIC with its source, issuer EMI/vIBAN, SEPA and VoP readiness, risk, Swiss bc_nummer). Cost: $0.005
+- validate_iban — validate one IBAN + enrich (bank-code verdict, BIC with its source, issuer type, SEPA and VoP readiness, risk, Swiss bc_nummer). Cost: $0.005
 - batch_validate_iban — up to 100 IBANs in one call. Cost: $0.002 USDC per IBAN via x402 (e.g. 100 = $0.20); on a key, a credit pack or Pro, each IBAN in the batch uses one request or credit
 - lookup_bic — resolve a BIC/SWIFT into bank, country, city, LEI. Cost: $0.003
 - lookup_ch_clearing — Swiss BC-Nummer / IID → institution, address, full rail participation (SIC, euroSIC, CHF instant, LSV+/BDD), QR-IID, for every IID of the SIX BankMaster, re-read weekly. Cost: $0.003
@@ -217,6 +217,7 @@ Read the score at `compliance.risk_score` / `compliance.risk_level`. Sanctions l
 - The same in Python: https://ibanforge.com/blog/2026-12-03-iban-bank-name-bic-python?src=llms
 - The same in PHP: https://ibanforge.com/blog/2026-12-03-iban-bank-name-bic-php?src=llms
 - SDKs, Java and .NET: https://ibanforge.com/docs/recipes?src=llms
+- Telling a bank from an e-money or payment institution behind an IBAN (real answers for Wise, Paysera, Revolut, N26), and what no API can say about virtual IBANs: https://ibanforge.com/docs/virtual-iban?src=llms
 - Moving from openiban, field by field: https://ibanforge.com/alternatives/openiban?src=llms
 
 ## Errors, limits and support
