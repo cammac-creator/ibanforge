@@ -23,6 +23,14 @@ export interface BlogPost {
   faq?: FaqItem[];
 }
 
+/** Two hundred words a minute, said in the language of the page. */
+export function readingTimeIn(locale: string, words: number): string {
+  const minutes = Math.ceil(words / 200);
+  if (locale === 'fr') return `${minutes} min de lecture`;
+  if (locale === 'de') return `${minutes} Min. Lesezeit`;
+  return `${minutes} min read`;
+}
+
 export function getAllPosts(locale: string = 'en'): BlogPost[] {
   const dir = blogDir(locale);
   if (!fs.existsSync(dir)) return locale !== 'en' ? getAllPosts('en') : [];
@@ -38,7 +46,7 @@ export function getAllPosts(locale: string = 'en'): BlogPost[] {
     const raw = fs.readFileSync(path.join(dir, file), 'utf-8');
     const { data, content } = matter(raw);
     const words = content.split(/\s+/).length;
-    const readingTime = `${Math.ceil(words / 200)} min read`;
+    const readingTime = readingTimeIn(locale, words);
     posts.push({ slug, title: data.title, description: data.description || '', date: data.date, updated: data.updated, readingTime });
   }
   return posts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
@@ -65,7 +73,7 @@ export function getPost(slug: string, locale: string = 'en'): { meta: BlogPost; 
       description: data.description || '',
       date: data.date,
       updated: data.updated,
-      readingTime: `${Math.ceil(words / 200)} min read`,
+      readingTime: readingTimeIn(locale, words),
       faq: Array.isArray(data.faq) ? (data.faq as FaqItem[]) : undefined,
     },
     content,

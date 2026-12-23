@@ -1,6 +1,6 @@
 import fs from 'fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getAllPosts, getPost } from './blog';
+import { getAllPosts, getPost, readingTimeIn } from './blog';
 import { SLUG_PATTERN } from './content-slug';
 
 afterEach(() => {
@@ -41,5 +41,15 @@ describe('getAllPosts', () => {
   it('ne fabrique pas de date de révision pour les autres articles', () => {
     vi.spyOn(fs, 'readFileSync').mockReturnValue('---\ntitle: T\ndate: "2026-04-02"\n---\nTexte.');
     expect(getPost('article').meta.updated).toBeUndefined();
+  });
+});
+
+describe('the reading time', () => {
+  it('is said in the language of the page', () => {
+    expect(readingTimeIn('en', 900)).toBe('5 min read');
+    expect(readingTimeIn('fr', 900)).toBe('5 min de lecture');
+    expect(readingTimeIn('de', 900)).toBe('5 Min. Lesezeit');
+    for (const post of getAllPosts('fr')) expect(post.readingTime, post.slug).toMatch(/^\d+ min de lecture$/);
+    for (const post of getAllPosts('de')) expect(post.readingTime, post.slug).toMatch(/^\d+ Min\. Lesezeit$/);
   });
 });
