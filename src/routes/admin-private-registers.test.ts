@@ -1,8 +1,18 @@
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GR_PUBLICATION, GR_SOURCE } from '../lib/gr-register.js';
 import { LU_PUBLICATION, LU_SOURCE, lookupLuCode } from '../lib/lu-register.js';
+import { RS_PUBLICATION, RS_SOURCE } from '../lib/rs-register.js';
 import { adminPrivateRegisters as app } from './admin-private-registers.js';
 
 /** Des établissements inventés : aucune ligne d'un vrai registre n'entre dans ce dépôt. */
@@ -13,6 +23,33 @@ const file = (published: string, codes: string[]) => ({
   published,
   sha256: 'a'.repeat(64),
   entries: codes.map((code) => ({ code, name: `Banque Alpha ${code}`, bic: 'ALPHLULLXXX' })),
+});
+
+const greek = (edition: string, read_on: string) => ({
+  schema: 1,
+  source: GR_SOURCE,
+  publication: GR_PUBLICATION,
+  edition,
+  read_on,
+  sha256: 'b'.repeat(64),
+  entries: Array.from({ length: 25 }, (_, i) => ({
+    code: String(i + 100),
+    name: `Alpha Bank ${i}`,
+    street: null,
+    post_code: null,
+    town: null,
+  })),
+});
+
+const serbian = (published: string, read_on: string) => ({
+  schema: 1,
+  source: RS_SOURCE,
+  publication: RS_PUBLICATION,
+  published,
+  read_on,
+  entries: [
+    { code: '101', name: 'ALPHA BANKA', bic: 'ALPHRSBGXXX', registration_number: '00000000' },
+  ],
 });
 
 const SECRET = 'secret-d-essai-registres';
@@ -78,7 +115,40 @@ describe('remplacer un registre privé', () => {
   it('refuse une édition plus ancienne que celle qui est servie', async () => {
     const res = await put(file('2026-07-01', ['001', '002', '003']));
     expect(res.status).toBe(409);
-    expect(await res.json()).toMatchObject({ error: 'older_edition', served_date: '2026-08-18' });
+    expect(await res.json()).toMatchObject({ error: 'older_edition', older: ['published'] });
+  });
+
+  it('refuse un recul de l’édition grecque même lue aujourd’hui, et du jour de lecture serbe', async () => {
+    const gr = join(dir, 'gr-register.json');
+    vi.stubEnv('GR_REGISTER_PATH', gr);
+    // Première pose : la variable nomme un fichier qui n'existe pas encore.
+    const first = await put(greek('2026 Q2', '2026-10-07'), '', 'gr');
+    expect(await first.json()).toMatchObject({ changed: true, compared_with: 'nothing' });
+    const back = await put(greek('2026 Q1', '2026-12-23'), '', 'gr');
+    expect(await back.json()).toMatchObject({ error: 'older_edition', older: ['edition'] });
+    expect((await put(greek('2026 Q3', '2026-12-23'), '', 'gr')).status).toBe(200);
+
+    vi.stubEnv('RS_REGISTER_PATH', join(dir, 'rs-register.json'));
+    expect((await put(serbian('2026-10-31', '2026-12-23'), '', 'rs')).status).toBe(200);
+    const read = await put(serbian('2026-10-31', '2026-12-01'), '', 'rs');
+    expect(await read.json()).toMatchObject({ error: 'older_edition', older: ['read_on'] });
+  });
+
+  it('refuse une date future, qui bloquerait toutes les vraies éditions', async () => {
+    const res = await put(file('2999-01-01', ['001', '002']));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error: 'future_date' });
+  });
+
+  it('signale un nom ou un BIC changé, à codes égaux', async () => {
+    const next = file('2026-12-15', ['001', '002']);
+    next.entries[1].name = 'Banque Beta';
+    expect(await (await put(next)).json()).toMatchObject({
+      changed: true,
+      added: [],
+      lost: [],
+      modified: ['002'],
+    });
   });
 
   it('refuse un fichier hors du schéma, un corps illisible, un pays inconnu', async () => {
@@ -99,11 +169,56 @@ describe('remplacer un registre privé', () => {
     expect(await res.json()).toMatchObject({ error: 'not_configured' });
   });
 
-  it('répare un fichier servi illisible sans écraser la dernière copie bonne', async () => {
-    writeFileSync(`${path}.previous`, 'dernière bonne');
+  it('un fichier servi illisible ne lève aucune protection', async () => {
+    await put(file('2026-12-15', ['001', '002', '003'])); // .previous = l'édition d'août, 001 et 002
     writeFileSync(path, '{ tronqué');
-    expect((await put(file('2026-12-15', ['001', '002']))).status).toBe(200);
-    expect(readFileSync(`${path}.previous`, 'utf8')).toBe('dernière bonne');
+    const next = file('2026-12-16', ['001', '002']);
+    expect(await (await put(next)).json()).toMatchObject({ error: 'served_unreadable' });
+    expect(readFileSync(path, 'utf8')).toBe('{ tronqué');
+    // Réparer compare à la copie précédente : un code perdu ou un recul restent refusés.
+    const lost = await put(file('2026-12-16', ['001']), '?repair=1');
+    expect(await lost.json()).toMatchObject({ error: 'codes_lost', lost: ['002'] });
+    const older = await put(file('2026-01-01', ['001', '002']), '?repair=1');
+    expect(await older.json()).toMatchObject({ error: 'older_edition' });
+    const repaired = await put(next, '?repair=1');
+    expect(await repaired.json()).toMatchObject({ changed: true, compared_with: 'previous' });
+    expect(readFileSync(`${path}.rejected`, 'utf8')).toBe('{ tronqué');
+    expect(JSON.parse(readFileSync(`${path}.previous`, 'utf8')).published).toBe('2026-08-18');
+  });
+
+  it('une écriture impossible laisse le fichier servi et sa copie intacts', async () => {
+    await put(file('2026-12-15', ['001', '002', '003']));
+    const served = readFileSync(path, 'utf8');
+    const previous = readFileSync(`${path}.previous`, 'utf8');
+    chmodSync(dir, 0o500);
+    try {
+      expect((await put(file('2026-12-16', ['001', '002', '003', '004']))).status).toBe(500);
+    } finally {
+      chmodSync(dir, 0o700);
+    }
+    expect(readFileSync(path, 'utf8')).toBe(served);
+    expect(readFileSync(`${path}.previous`, 'utf8')).toBe(previous);
+    expect(readdirSync(dir).filter((name) => name.endsWith('.tmp'))).toEqual([]);
+  });
+
+  it('efface les voisins qu’un arrêt aurait laissés', async () => {
+    writeFileSync(`${path}.abandon.tmp`, 'à moitié');
+    await put(file('2026-12-15', ['001', '002']));
+    expect(readdirSync(dir).filter((name) => name.endsWith('.tmp'))).toEqual([]);
+  });
+
+  it('revient à l’édition précédente, et peut refaire l’aller', async () => {
+    const restore = (secret = SECRET) =>
+      app.request('/v1/admin/private-registers/lu/restore', {
+        method: 'POST',
+        headers: { 'X-Admin-Secret': secret },
+      });
+    expect(await (await restore()).json()).toMatchObject({ error: 'no_previous' });
+    await put(file('2026-12-15', ['001', '002', '003']));
+    expect((await restore('faux')).status).toBe(401);
+    expect(await (await restore()).json()).toMatchObject({ date: '2026-08-18', lost: ['003'] });
+    expect(lookupLuCode('003')).toBeNull();
+    expect(await (await restore()).json()).toMatchObject({ date: '2026-12-15', added: ['003'] });
   });
 });
 

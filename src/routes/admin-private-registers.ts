@@ -1,31 +1,46 @@
 /**
- * Lire l'âge des cinq registres privés et en remplacer un, sans session SSH.
+ * Lire l'âge des cinq registres privés, en remplacer un, revenir en arrière, sans session SSH.
  *
- *   GET /v1/admin/private-registers
- *   PUT /v1/admin/private-registers/:country[?accept_loss=N]   corps : le fichier
+ *   GET  /v1/admin/private-registers
+ *   PUT  /v1/admin/private-registers/:country[?accept_loss=N][&repair=1]   corps : le fichier
+ *   POST /v1/admin/private-registers/:country/restore
  *
  * Clé complète seulement : aucune clé à portée ne nomme ces routes, donc toutes
  * reçoivent 403 (src/lib/admin-auth.ts). Les règles du remplacement sont dans
  * src/lib/private-registers.ts.
  */
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { authorizeAdmin } from '../lib/admin-auth.js';
 import {
   isPrivateRegisterCountry,
   PRIVATE_REGISTER_COUNTRIES,
   privateRegisterStatus,
   replacePrivateRegister,
+  restorePreviousRegister,
   type ReplaceRefusal,
+  type ReplaceResult,
 } from '../lib/private-registers.js';
 
 export const adminPrivateRegisters = new Hono();
 
 const STATUS_OF: Record<ReplaceRefusal, 400 | 409> = {
   invalid_register: 400,
+  future_date: 400,
   not_configured: 409,
+  served_unreadable: 409,
   older_edition: 409,
   codes_lost: 409,
+  no_previous: 409,
 };
+
+function answer(c: Context, country: string, result: ReplaceResult): Response {
+  c.header('Cache-Control', 'private, no-store');
+  if (!result.ok) {
+    const { reason, lost, older } = result;
+    return c.json({ error: reason, lost, older }, STATUS_OF[reason]);
+  }
+  return c.json({ ...result, country });
+}
 
 adminPrivateRegisters.get('/v1/admin/private-registers', (c) => {
   if (!authorizeAdmin(c)) return c.json({ error: 'unauthorized' }, 401);
@@ -53,11 +68,17 @@ adminPrivateRegisters.put('/v1/admin/private-registers/:country', async (c) => {
     return c.json({ error: 'invalid_json' }, 400);
   }
 
-  const result = replacePrivateRegister(country, body, Number(rawLoss));
-  if (!result.ok) {
-    const { reason, lost, served_date } = result;
-    return c.json({ error: reason, lost, served_date }, STATUS_OF[reason]);
-  }
-  const { changed, date, codes, added, lost, sha256 } = result;
-  return c.json({ country, changed, date, codes, added, lost, sha256 });
+  const repair = c.req.query('repair') === '1';
+  return answer(
+    c,
+    country,
+    replacePrivateRegister(country, body, { acceptLoss: Number(rawLoss), repair }),
+  );
+});
+
+adminPrivateRegisters.post('/v1/admin/private-registers/:country/restore', (c) => {
+  if (!authorizeAdmin(c)) return c.json({ error: 'unauthorized' }, 401);
+  const country = c.req.param('country');
+  if (!isPrivateRegisterCountry(country)) return c.json({ error: 'unknown_register' }, 404);
+  return answer(c, country, restorePreviousRegister(country));
 });

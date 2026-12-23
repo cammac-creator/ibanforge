@@ -133,10 +133,14 @@ step. The old local branches `registre-gr-api`, `registre-gr-site` and `registre
 
 **Replacing one of the five private-file registers (LU, GR, EE, ME, RS), since 23 December 2026.** Build the file
 with its `scripts/seed-<country>-register.ts` outside any repository, then `PUT /v1/admin/private-registers/<country>`
-with the full admin key (`railway run`, never printed). The route writes only where the country's variable already
-points, runs the file through the schema the answers use, refuses an older edition, refuses any lost code unless
-`?accept_loss=` gives their exact number, and keeps the previous file beside it. `GET /v1/admin/private-registers`
-gives dates, counts and fingerprints, never a row. No SSH key is needed, and no restart.
+with the full admin key (`railway run`, never printed). The route writes only beside the path the country's variable
+already names, runs the file through the schema the answers use, and refuses: any date of the file going back
+(publication, edition, page, reading day), a future date, any lost code unless `?accept_loss=` gives their exact
+number (read the reason first: a bank that lost its licence, or a truncated page), and an unreadable served file unless
+`&repair=1`, which then compares with the previous copy. The previous file stays beside it (`.previous`);
+`POST …/<country>/restore` swaps the two. `GET /v1/admin/private-registers` gives dates, counts and fingerprints. The
+answers name codes, never print them in a public log. No SSH key, no restart. **A register withdrawn at its owner's
+request also loses its `.previous` and `.rejected` files.**
 
 **The Estonian, Montenegrin and Serbian registers (8 and 10 October 2026).** Three PARTIAL registers, served
 like the Greek one from PRIVATE files named by `EE_REGISTER_PATH`, `ME_REGISTER_PATH` and `RS_REGISTER_PATH`
