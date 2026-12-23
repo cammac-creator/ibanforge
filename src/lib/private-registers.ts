@@ -48,13 +48,15 @@ import { luRegisterSchema } from './lu-register.js';
 import { meRegisterSchema } from './me-register.js';
 import { rsRegisterSchema } from './rs-register.js';
 
+// Chaque variable est lue par son nom écrit en toutes lettres : `scripts/env-example.test.ts`
+// tient l'inventaire des variables, et ne sait pas nommer une lecture calculée.
 const REGISTERS = {
-  lu: { env: 'LU_REGISTER_PATH', schema: luRegisterSchema },
-  gr: { env: 'GR_REGISTER_PATH', schema: grRegisterSchema },
-  ee: { env: 'EE_REGISTER_PATH', schema: eeRegisterSchema },
-  me: { env: 'ME_REGISTER_PATH', schema: meRegisterSchema },
-  rs: { env: 'RS_REGISTER_PATH', schema: rsRegisterSchema },
-} as const satisfies Record<string, { env: string; schema: z.ZodType }>;
+  lu: { path: () => process.env.LU_REGISTER_PATH, schema: luRegisterSchema },
+  gr: { path: () => process.env.GR_REGISTER_PATH, schema: grRegisterSchema },
+  ee: { path: () => process.env.EE_REGISTER_PATH, schema: eeRegisterSchema },
+  me: { path: () => process.env.ME_REGISTER_PATH, schema: meRegisterSchema },
+  rs: { path: () => process.env.RS_REGISTER_PATH, schema: rsRegisterSchema },
+} as const satisfies Record<string, { path: () => string | undefined; schema: z.ZodType }>;
 
 export type PrivateRegisterCountry = keyof typeof REGISTERS;
 export const PRIVATE_REGISTER_COUNTRIES = Object.keys(REGISTERS) as PrivateRegisterCountry[];
@@ -98,7 +100,7 @@ function mainDate(file: RegisterFile): string {
 const digest = (text: string): string => createHash('sha256').update(text).digest('hex');
 const serialize = (file: RegisterFile): string => `${JSON.stringify(file, null, 2)}\n`;
 const pathOf = (country: PrivateRegisterCountry): string | undefined =>
-  process.env[REGISTERS[country].env] || undefined;
+  REGISTERS[country].path() || undefined;
 
 /** Le fichier validé ; `missing` s'il n'existe pas, `unreadable` pour toute autre raison. */
 function readRegister(
