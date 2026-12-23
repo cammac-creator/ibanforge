@@ -34,11 +34,12 @@ export async function generateMetadata({
   const doc = tryGetDoc(slug, locale);
   if (!doc) return { title: "Not Found" };
   const url = urlFor(locale, `/docs/${slug}`);
+  const title = doc.meta.metaTitle ?? doc.meta.title;
   return {
     // No brand here: the locale layout's title template already appends
     // "| IBANforge". Written out, this page used to render
     // "… | IBANforge Docs | IBANforge" (WEB-20, audit 2026-09-01).
-    title: doc.meta.title,
+    title,
     description: doc.meta.description,
     // `alternatesFor` carries the canonical AND the hreflang set. Writing
     // `{ canonical: url }` alone here is what erased the `languages` block from
@@ -47,7 +48,8 @@ export async function generateMetadata({
     alternates: alternatesFor(locale, `/docs/${slug}`),
     openGraph: {
       type: "article",
-      title: doc.meta.title,
+      siteName: "IBANforge",
+      title,
       description: doc.meta.description,
       url,
       // Same replacement rule, same consequence one field over: an `openGraph`

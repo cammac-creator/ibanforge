@@ -24,6 +24,33 @@ Try it without signing up, no key and no account: open https://api.ibanforge.com
 
 ---
 
+## One call: the bank name and the BIC behind an IBAN
+
+```bash
+curl -s -X POST https://api.ibanforge.com/v1/iban/validate \
+  -H "Content-Type: application/json" \
+  -d '{"iban":"DE89370400440532013000"}'
+```
+
+No key is needed for a first try. The fields most callers read, from the real answer:
+
+```json
+{
+  "valid": true,
+  "bic": { "bank_name": "Commerzbank", "code": "COBADEFFXXX", "source": "Deutsche Bundesbank Bankleitzahlendatei" },
+  "bank_code_check": { "status": "verified", "authoritative": true },
+  "issuer": { "type": "bank" }
+}
+```
+
+- **Price**: prepaid packs from **$4 for 1,000 validations**, no expiry; Pro at $29 a month for 10,000. [All prices](https://ibanforge.com/pricing?src=github-readme).
+- **Code to copy**: [Node.js](https://ibanforge.com/blog/2026-12-03-iban-bank-name-bic-nodejs?src=github-readme), [Python](https://ibanforge.com/blog/2026-12-03-iban-bank-name-bic-python?src=github-readme), [PHP](https://ibanforge.com/blog/2026-12-03-iban-bank-name-bic-php?src=github-readme), and [next to `ibantools`](https://ibanforge.com/blog/2026-04-02-validate-iban-api?src=github-readme), which rejects typing errors on your machine before the lookup.
+- **Coming from openiban?** [What changes, field by field](https://ibanforge.com/alternatives/openiban?src=github-readme).
+- **Bank or e-money institution?** `issuer.type` says which: [what it can and cannot tell you](https://ibanforge.com/docs/virtual-iban?src=github-readme).
+- **Compared with other services**: [prices, bank lookups and free tiers side by side](https://ibanforge.com/compare?src=github-readme), written by us and dated.
+
+---
+
 ## For AI agents — install in one click
 
 ### Claude Desktop / Cursor / Cline / Continue / Windsurf

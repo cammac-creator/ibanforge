@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { beMeta } from "@/lib/register-meta";
 import { apiJson, formatIban } from "@/lib/registers";
 import { fetchLiveRegisterEntry } from "@/lib/register-live";
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const entry = await fetchLiveRegisterEntry("BE", code);
   if (!entry) return { title: "Not Found" };
   const meta = beMeta(locale, entry);
-  return { title: { absolute: meta.title }, description: meta.description, alternates: alternatesFor(locale, `/be/${entry.code}`) };
+  return withShareCard(locale, { title: { absolute: meta.title }, description: meta.description, alternates: alternatesFor(locale, `/be/${entry.code}`) });
 }
 
 export default async function BeCodePage({ params }: { params: Promise<{ locale: string; code: string }> }) {

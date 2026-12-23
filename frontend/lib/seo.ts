@@ -21,6 +21,7 @@
  * same layout already said `fr_FR` and `de_DE`.
  */
 
+import type { Metadata } from 'next';
 import { localePath } from './locale-path';
 
 export const SITE_URL = 'https://ibanforge.com';
@@ -85,4 +86,48 @@ export function ogImageFor(locale: string): { url: string; width: number; height
   // the old one fetches the new (redrawn on 2026-09-05, then on 2026-09-27
   // with the title of the redesigned home)
   return { url: `${urlFor(known, '/og')}?v=20260927`, width: 1200, height: 630, alt: 'IBANforge: check the bank behind an IBAN before you pay' };
+}
+
+const OG_LOCALE: Record<SeoLocale, string> = { en: 'en_US', fr: 'fr_FR', de: 'de_DE' };
+
+/**
+ * The share card of a page: its own title and description, under its own URL.
+ *
+ * Found on 23/12/2026: some forty pages set a `title` and no `openGraph`, so they
+ * inherited the locale layout's. A link to the prices, the comparison or the
+ * documentation, pasted in a chat or read by an engine that shows `og:title`,
+ * announced the home page. Same shape as the canonical of 01/09/2026: metadata
+ * that varies per page, written once, high up.
+ *
+ * Wrap the object `generateMetadata` returns. The URL is read from the canonical
+ * the page already declares, so the two cannot disagree. A page that writes its
+ * own `openGraph` keeps it.
+ */
+export function withShareCard<T extends Metadata>(locale: string, meta: T): Metadata {
+  if (meta.openGraph) return meta;
+  const known = (SEO_LOCALES as readonly string[]).includes(locale) ? (locale as SeoLocale) : 'en';
+  const raw = meta.title;
+  // A plain title goes through the layout's template ("%s | IBANforge"); an absolute one does not.
+  const title =
+    typeof raw === 'string'
+      ? `${raw} | IBANforge`
+      : raw && typeof raw === 'object' && 'absolute' in raw
+        ? raw.absolute
+        : 'IBANforge';
+  const description = meta.description ?? undefined;
+  const canonical = meta.alternates?.canonical;
+  const image = ogImageFor(known);
+  return {
+    ...meta,
+    openGraph: {
+      type: 'website',
+      locale: OG_LOCALE[known],
+      siteName: 'IBANforge',
+      ...(typeof canonical === 'string' ? { url: canonical } : {}),
+      title,
+      description,
+      images: [image],
+    },
+    twitter: { card: 'summary_large_image', title, description, images: [image.url] },
+  };
 }

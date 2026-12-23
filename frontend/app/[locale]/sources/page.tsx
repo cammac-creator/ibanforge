@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight, FileCheck2, Landmark, Ruler, ScrollText } from "lucide-react";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { localePath } from "@/lib/locale-path";
 
 export async function generateMetadata({
@@ -12,11 +12,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "sources" });
-  return {
+  return withShareCard(locale, {
     title: t("meta.title"),
     description: t("meta.description"),
     alternates: alternatesFor(locale, "/sources"),
-  };
+  });
 }
 
 const PRINCIPLES = ["0", "1", "2"] as const;

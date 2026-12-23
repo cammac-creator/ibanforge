@@ -84,23 +84,23 @@ const META_BY_LOCALE = {
   // Même promesse internationale que l’accueil ; les détails de couverture
   // restent dans les sources et les pages de chaque pays.
   en: {
-    title: "IBANforge | IBAN validation & BIC lookup API for business software",
+    title: "IBAN validation and BIC lookup API for business software | IBANforge",
     description:
-      "Validate IBANs and look up banks and BICs for ERP, invoicing and payroll software across supported countries. Try the API or preview a supplier file for free.",
+      "Get the bank name and the BIC behind an IBAN, with the source of each, in 89 IBAN countries. $4 per 1,000 validations, first calls without a key. API, SDKs, MCP server.",
     ogLocale: "en_US",
     alternates: { fr: "fr", de: "de" },
   },
   fr: {
-    title: "IBANforge | API de validation IBAN et BIC pour vos logiciels",
+    title: "API de validation d’IBAN et de recherche BIC pour vos logiciels | IBANforge",
     description:
-      "Validez les IBAN et retrouvez banque et BIC pour vos logiciels ERP, facturation et paie dans les pays couverts. Essai API et aperçu de fichier fournisseurs gratuits.",
+      "Le nom de la banque et le BIC derrière un IBAN, avec la source de chacun, dans 89 pays de l’IBAN. 4 $ les 1 000 validations, premiers appels sans clé. API, SDK, serveur MCP.",
     ogLocale: "fr_FR",
     alternates: { en: "en", de: "de" },
   },
   de: {
-    title: "IBANforge | IBAN-Validierung und BIC-Suche für Ihre Software",
+    title: "API für IBAN-Prüfung und BIC-Suche in Ihrer Software | IBANforge",
     description:
-      "IBANs prüfen, Banken und BICs für ERP-, Rechnungs- und Lohnsoftware in den unterstützten Ländern ermitteln. API und Vorschau für Lieferantendateien gratis testen.",
+      "Bankname und BIC zu einer IBAN, jeweils mit Quelle, in 89 IBAN-Ländern. 4 $ je 1.000 Prüfungen, erste Aufrufe ohne Schlüssel. API, SDKs, MCP-Server.",
     ogLocale: "de_DE",
     alternates: { en: "en", fr: "fr" },
   },

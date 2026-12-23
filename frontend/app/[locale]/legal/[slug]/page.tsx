@@ -1,7 +1,7 @@
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { getLegalDoc } from "@/lib/legal";
 import { mdxOptions, mdxComponents } from "@/lib/mdx";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -27,11 +27,11 @@ export async function generateMetadata({
   // documents are courtesy translations, and the catalogue title says which.
   const t = await getTranslations({ locale, namespace: "legal" });
   const key = `docs.${slug}`;
-  return {
+  return withShareCard(locale, {
     title: t.has(`${key}.title`) ? t(`${key}.title`) : doc.meta.title,
     description: t.has(`${key}.description`) ? t(`${key}.description`) : doc.meta.description,
     alternates: alternatesFor(locale, `/legal/${slug}`),
-  };
+  });
 }
 
 export default async function LegalPage({

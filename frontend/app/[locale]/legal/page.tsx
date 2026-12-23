@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getAllLegalDocs } from "@/lib/legal";
 import { getTranslations } from "next-intl/server";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { localePath } from "@/lib/locale-path";
 
 export async function generateMetadata({
@@ -13,11 +13,11 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "legal" });
   // No "| IBANforge" suffix here: the locale layout's title template already
   // appends it (WEB-20, audit 2026-09-01).
-  return {
+  return withShareCard(locale, {
     title: t("index.title"),
     description: t("index.subtitle"),
     alternates: alternatesFor(locale, "/legal"),
-  };
+  });
 }
 
 export default async function LegalIndexPage({

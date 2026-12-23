@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { TestIbanClient } from "@/components/test-iban-client";
 import { ClientMessages } from "@/components/client-messages"
 import { GetKeyButton } from "@/components/api-key-dialog";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { localePath } from "@/lib/locale-path";
 
 export async function generateMetadata({
@@ -15,11 +15,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "testIban" });
-  return {
+  return withShareCard(locale, {
     title: t("metaTitle"),
     description: t("metaDescription"),
     alternates: alternatesFor(locale, "/tools/test-iban"),
-  };
+  });
 }
 
 export default async function TestIbanPage({

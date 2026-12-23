@@ -168,13 +168,13 @@ export const COPY_EN: AlternativesCopy = {
     },
     openiban: {
       meta: {
-        title: 'openiban alternative: moving to a keyed IBAN API',
+        title: 'openiban alternative: bank and BIC beyond seven countries',
         description:
           'Looking for an openiban alternative? What openiban does well, what its public pages and repository show, with dates, and how the call changes when you move.',
       },
       h1: 'An alternative to openiban',
       lead:
-        'openiban.com is a free, public IBAN validation web service with open-source code. If you are weighing a move to IBANforge, here is what each one does, what openiban’s public pages and repository show, and how the call changes.',
+        'In short: openiban.com is free, and its page lists bank data for seven countries, marked “not guaranteed”. IBANforge names the bank and its BIC, with the source, in 89 IBAN countries, from $4 for 1,000 validations, with a first try without a key. Below: what each one does, what openiban’s public pages and repository show, and how the call changes.',
       summary: 'A free public service, open-source code, bank data for seven countries, a GET call.',
       strengths: [
         'A free, public service: its page calls it a free and public IBAN validation and calculation web service, and its examples call it with no key.',

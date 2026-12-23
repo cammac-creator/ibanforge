@@ -522,7 +522,7 @@
       "highlight": "ground"
     },
     "subtitle": "Test the API for free, without payment or signup. The example is saved; run a check to receive a current response.",
-    "metaTitle": "Playground",
+    "metaTitle": "Try the IBAN validation API in your browser",
     "sectionTitle": "Try a live call",
     "tabs": {
       "iban": "IBAN",
@@ -2068,8 +2068,8 @@
       "button": "Get a free key"
     },
     "metadata": {
-      "title": "API documentation: IBAN, BIC, Swiss clearing",
-      "description": "Endpoint reference, TypeScript, Python, Java and .NET SDKs, MCP server, x402, bank registers and structured-address rules."
+      "title": "IBAN and BIC API documentation: endpoints, SDKs, MCP",
+      "description": "What one call returns (bank name, BIC, source, type of issuer), the prices, a first call without a key, and the reference of every endpoint, SDK and MCP tool."
     }
   },
   "blog": {
@@ -2202,7 +2202,7 @@
   "agents": {
     "meta": {
       "title": "MCP Server for IBAN Validation — {remote} remote tools",
-      "description": "{remote} tools on the remote HTTP server, {installed} in the installed npm package. The two additional tools analyse a creditor file and track its report."
+      "description": "Give an agent an IBAN and it gets the bank name, the BIC, their source and the type of issuer: remote MCP server with {remote} tools, npm package with {installed}, REST API, or x402 pay per call."
     },
     "eyebrow": "For AI Agents",
     "hero": {
@@ -2702,15 +2702,99 @@
   },
   "compare": {
     "meta": {
-      "title": "IBANforge vs AbstractAPI vs iban.com vs IBANAPI vs open-source libraries: an honest comparison",
-      "description": "IBAN validation API prices and capabilities, prices and quotas checked again on 9 December 2026: pricing periods, bank-data quotas, SDK availability and the limits of each option. IBANforge, AbstractAPI, iban.com, IBANAPI and open-source libraries."
+      "title": "IBAN validation APIs compared: prices, bank name and BIC",
+      "description": "What 1,000 IBAN checks with bank name and BIC cost at ten services, read on 23 December 2026: openiban, schwifty, ibanchecker.cash, IBANforge, apilayer, IBANTEST, IBANAPI, fincodesapi, iban.com, AbstractAPI. Free tiers and coverage."
     },
     "eyebrow": "Comparison",
     "hero": {
-      "title": "Choosing an IBAN validation API",
-      "description": "Compare paid APIs and open-source libraries by the data returned, the number of bank lookups included and the billing period. Prices and quotas checked again on public pages on 9 December 2026; these are not interchangeable services."
+      "title": "IBAN validation APIs compared",
+      "description": "Price, free allowance, bank data and limits of each option, as their public pages stated them on 23 December 2026. These are not interchangeable services."
     },
     "disclosure": "We sell one of the products in this table — read it with that in mind. Every number is dated and comes from a public page; if we got something wrong or a price changed, tell us at support@ibanforge.com and we will fix it.",
+    "answer": {
+      "heading": "What 1,000 checks with the bank name and the BIC cost",
+      "body": "Free: openiban, for seven countries, or the schwifty library if you write Python. Lowest monthly price we read: ibanchecker.cash. Prepaid, with no expiry and no subscription: IBANforge, which also says when a bank code is allocated to nobody in the eight countries whose register it reads in full. BIC data licensed from SWIFT, with branch details: iban.com.",
+      "cols": {
+        "service": "Service",
+        "smallest": "Smallest purchase with bank and BIC",
+        "thousand": "For 1,000 checks",
+        "free": "Without paying",
+        "coverage": "Coverage, as its page states it"
+      },
+      "rows": [
+        {
+          "service": "openiban",
+          "smallest": "Nothing to buy",
+          "thousand": "Free",
+          "free": "Everything, no account",
+          "coverage": "Bank data for 7 countries (BE, DE, NL, LU, CH, AT, LI), marked “not guaranteed”; latest BIC note dated 24 January 2018"
+        },
+        {
+          "service": "schwifty (Python library)",
+          "smallest": "Nothing to buy, MIT licence",
+          "thousand": "Free, on your machine",
+          "free": "Everything",
+          "coverage": "Bank registries for 47 countries, updated with each release"
+        },
+        {
+          "service": "ibanchecker.cash",
+          "smallest": "$9 a month for 10,000 requests, VAT excl.",
+          "thousand": "$0.90 if the month is used up, $9 if you make only 1,000",
+          "free": "100 a month with a key, no card",
+          "coverage": "“3,166 financial institutions across 92 countries”"
+        },
+        {
+          "service": "IBANforge",
+          "smallest": "$4 for 1,000 validations, no expiry",
+          "thousand": "$4",
+          "free": "25 a week with no key, on the validation route; more with a claimed key",
+          "coverage": "89 IBAN countries: complete national register in 8, partial list or composite map elsewhere"
+        },
+        {
+          "service": "apilayer Bank Data",
+          "smallest": "$39.99 a month for 2,500 requests",
+          "thousand": "$16 if the month is used up",
+          "free": "100 a month, no card",
+          "coverage": "Not stated on the page"
+        },
+        {
+          "service": "IBANTEST (ibantest.com)",
+          "smallest": "€9.99 for 250 credits, VAT excl.",
+          "thousand": "€29.99, the 1,000-credit pack",
+          "free": "100 credits, once, with an account",
+          "coverage": "BIC lookup for 49 countries, by our count of its coverage table"
+        },
+        {
+          "service": "IBANAPI",
+          "smallest": "$15 for 400 bank lookups, valid 60 days",
+          "thousand": "$37.50 at that pack, $23 at the $115 pack (5,000, one year)",
+          "free": "20 bank lookups per 30 days, no card",
+          "coverage": "Bank and BIC “where available”"
+        },
+        {
+          "service": "fincodesapi.com",
+          "smallest": "$39 a month for 1,000 “unique requests”",
+          "thousand": "$39",
+          "free": "14-day trial, no card",
+          "coverage": "Bank and BIC “where available”"
+        },
+        {
+          "service": "iban.com (IBAN Suite)",
+          "smallest": "€530 a year for 2,000 lookups, VAT excl.",
+          "thousand": "€265",
+          "free": "100 queries over 30 days",
+          "coverage": "89 countries validated, branch details for 40, BIC data licensed from SWIFT"
+        },
+        {
+          "service": "AbstractAPI",
+          "smallest": "$69 a month for 5,000 requests",
+          "thousand": "Not comparable: the documented response has no bank name and no BIC",
+          "free": "100 requests, no card",
+          "coverage": "Says whether the IBAN is valid"
+        }
+      ],
+      "note": "Read on each provider’s public pages on 23 December 2026. The price for 1,000 is our calculation, at the smallest purchase unless the cell says otherwise. We called none of these online services: this is what their pages state. We sell IBANforge; if a line is wrong, write to support@ibanforge.com and we correct it."
+    },
     "table": {
       "heading": "Side by side",
       "cols": {
@@ -2748,18 +2832,18 @@
         },
         "bankData": {
           "label": "Bank identification (BIC, name)",
-          "ibanforge": "BIC, bank name and provenance when available. GLEIF and national registers are supplemented by a public SWIFT-directory copy frozen in January 2018, representing about two thirds of the rows at the 4 November 2026 reading. Finding a BIC does not prove that the account exists.",
+          "ibanforge": "Bank name and BIC, with the source of each. From an IBAN, the BIC is read first in the national register (Germany, Austria, Belgium, Slovakia, Czech Republic, Bulgaria, Switzerland, Liechtenstein), then in a partial register or a maintained bank-code map; bic.basis says which. The directory behind it also holds a public copy of the SWIFT directory frozen in January 2018, about two thirds of its rows: bic.listed_in_current_source says whether a current source still lists the BIC. Finding a BIC does not prove that the account exists.",
           "ibancom": "Yes: IBAN Suite identifies the BIC and bank details, with BIC data licensed from S.W.I.F.T.",
-          "ibanapi": "BIC returned “where available”, per their home page (their documentation page answered 403 when we checked)",
+          "ibanapi": "BIC returned “where available”, per their home page.",
           "libs": "Varies by library: schwifty can resolve an IBAN’s BIC from its bank-code data.",
           "abstract": "The published response contains iban and is_valid; no BIC or bank name is documented."
         },
         "bankCode": {
           "label": "Bank code checked against the national register (a miss means not allocated)",
           "ibanforge": "Complete registers for DE, AT, BE, SK, CZ, BG, CH, LI: a missing code can be reported as unallocated when the register is available. An absence in a partial list or composite map stays inconclusive; read the source and authoritative.",
-          "ibancom": "Not checked by us",
-          "ibanapi": "Announced on their home page (24 September 2026): the bank code in the IBAN is resolved against their own bank registry (central banks, SEPA data and manual review). Whether a code missing from it means not allocated: not checked by us.",
-          "libs": "Varies by library: schwifty rejects a bank code unknown to its bundled registry. Others not checked by us.",
+          "ibancom": "Its documentation says that a bank identifier absent from its directory gives a null bic and bank. Whether that means not allocated: not stated.",
+          "ibanapi": "Announced on their home page (23 December 2026): the bank code in the IBAN is resolved against their own bank registry (central banks, SEPA data and manual review). Whether a code missing from it means not allocated: not checked by us.",
+          "libs": "Varies by library: schwifty returns no bank for a code absent from its registry, without rejecting the IBAN (tried on version 2026.11.4). Others not checked by us.",
           "abstract": "Not checked by us"
         },
         "swiss": {
@@ -2767,15 +2851,15 @@
           "ibanforge": "SIX BankMaster data: IID, SIC/euroSIC participation, CHF instant-payment indicator and QR-IID when listed. Participation does not guarantee a successful transfer.",
           "ibancom": "Not checked by us",
           "ibanapi": "Not checked by us",
-          "libs": "Not checked by us",
+          "libs": "schwifty reads its Swiss and Liechtenstein bank codes from SIX; payment rails and QR-IID: not checked by us",
           "abstract": "Not in the documented response (iban and is_valid only)"
         },
         "compliance": {
           "label": "Compliance pre-check (sanctions, FATF, VoP requirement)",
           "ibanforge": "Indicators for the resolved bank: sanctions, FATF, SEPA data and VoP participation according to available sources. This pre-check neither verifies the holder nor authorises a payment.",
           "ibancom": "IBAN Suite announces SEPA reachability; payee-name check (BAV/VoP) sold separately, from €2,000 per 2,500 verifications; sanctions and FATF: not checked by us",
-          "ibanapi": "Not checked by us",
-          "libs": "Not checked by us",
+          "ibanapi": "Its documentation shows the SEPA schemes of the bank, instant included; sanctions, FATF and VoP: not checked by us",
+          "libs": "schwifty gives the SEPA schemes of a bank, instant payments aside; sanctions and FATF: not checked by us",
           "abstract": "Not in the documented response (iban and is_valid only)"
         },
         "agents": {
@@ -2784,13 +2868,13 @@
           "ibancom": "Not checked by us",
           "ibanapi": "Not checked by us",
           "libs": "No (a library, not a service)",
-          "abstract": "Not checked by us"
+          "abstract": "Announces an MCP server for e-mail, phone and IP checks; IBAN is not listed"
         },
         "signup": {
           "label": "Access to a first trial",
           "ibanforge": "Keyless format check and validation trial. For other routes, create and retain a key; the guide explains its initial quota and possible address verification.",
           "ibancom": "Online sign-up for a 100-query trial active one month; licences bought online at checkout, or by invoice through sales",
-          "ibanapi": "Account signup",
+          "ibanapi": "Account signup; the home page also offers 3 checks a day in its form",
           "libs": "npm/pip install",
           "abstract": "Account signup"
         },
@@ -2829,7 +2913,7 @@
       "getKey": "Get a free key",
       "playground": "Open the playground"
     },
-    "footnote": "IBANforge access paths and check scope reviewed on 4 November 2026. For competitors, prices, quotas, free tiers and the capabilities cited in the table were re-read on public pages on 24 September 2026. The prices, quotas and free tiers in both tables were checked again on their public pages on 9 December 2026: none had changed. AbstractAPI’s prices, quotas and request rates were re-read on 9 November 2026, as its page shows them once loaded in a browser. The openiban row was re-read on 3 December 2026, and its own page gives the details. The sign-up and legal-page cells for IBANAPI and AbstractAPI date from the first reading, on 10 September 2026. A silent page proves nothing: where we did not check a capability, the table says so. Billing periods and bank-data quotas are stated separately. VAT, licence conditions and current checkout terms remain those of each provider.",
+    "footnote": "IBANforge access paths and check scope reviewed on 4 November 2026. For the other services, prices, quotas, free tiers and the capabilities cited here were re-read on their public pages on 23 December 2026, in a browser: no price had changed since the reading of 24 September 2026. Among the libraries, only schwifty was read again that day. The cells on legal pages for IBANAPI and AbstractAPI date from the first reading, on 10 September 2026. The pages per provider carry their own dates: 24 September 2026, 9 November 2026 for AbstractAPI, 3 December 2026 for openiban. A silent page proves nothing: where we did not check a capability, the table says so. Billing periods and bank-data quotas are stated separately. VAT, licence conditions and current checkout terms remain those of each provider.",
     "honest": {
       "heading": "Where we lose, said plainly",
       "items": [
@@ -2842,7 +2926,7 @@
       "cols": {
         "vendor": "Vendor",
         "sells": "What it sells",
-        "price": "Price, checked again on 9 December 2026",
+        "price": "Price, checked again on 23 December 2026",
         "free": "Free tier"
       },
       "rows": [
@@ -2878,7 +2962,7 @@
         }
       ]
     },
-    "footnoteExtra": "Public sources checked on 24 September 2026, prices again on 9 December 2026 (apilayer on its marketplace page, its own site no longer answering):",
+    "footnoteExtra": "Public sources checked again on 23 December 2026 (apilayer on its marketplace page, its own site no longer answering):",
     "uses": {
       "heading": "Start with your use case",
       "body": "A well-formed IBAN, an identified bank and a verified account holder are different results. IBANforge confirms neither the account nor its holder.",

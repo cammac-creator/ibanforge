@@ -4,7 +4,7 @@ import { RegisterApiCta } from "@/components/register-api-cta";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { apiJson, formatIban, getItCode, itBankFile, itCredit } from "@/lib/registers";
 import { itCopy } from "@/lib/it-register-copy";
 import { itMeta } from "@/lib/register-meta";
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const r = entry.register;
   // A struck-off code keeps "struck off" in its title (itMeta): only the name is cut.
   const meta = itMeta(locale, r);
-  return { title: { absolute: meta.title }, description: meta.description, alternates: alternatesFor(locale, `/it/${r.code}`) };
+  return withShareCard(locale, { title: { absolute: meta.title }, description: meta.description, alternates: alternatesFor(locale, `/it/${r.code}`) });
 }
 
 export default async function ItCodePage({ params }: { params: Promise<{ locale: string; code: string }> }) {

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { apiJson, formatIban, smLiveCredit } from "@/lib/registers";
 import { fetchLiveRegisterEntry } from "@/lib/register-live";
 import { localePath } from "@/lib/locale-path";
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   if (!entry) return { title: "Not Found" };
   const t = await getTranslations({ locale, namespace: "registers" });
   const vars = { code: entry.code, name: entry.name, town: entry.town ?? "", bic: entry.bic ?? "" };
-  return { title: t("sm.metaTitle", vars), description: t("sm.metaDescription", vars), alternates: alternatesFor(locale, `/sm/${entry.code}`) };
+  return withShareCard(locale, { title: t("sm.metaTitle", vars), description: t("sm.metaDescription", vars), alternates: alternatesFor(locale, `/sm/${entry.code}`) });
 }
 
 export default async function SmCodePage({ params }: { params: Promise<{ locale: string; code: string }> }) {

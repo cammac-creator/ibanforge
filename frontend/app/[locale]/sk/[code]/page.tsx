@@ -4,7 +4,7 @@ import { RegisterApiCta } from "@/components/register-api-cta";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { skMeta } from "@/lib/register-meta";
 import { apiJson, formatIban, getSkCode, skBankFile, skCredit } from "@/lib/registers";
 import { routing } from "@/i18n/routing";
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   if (!entry) return { title: "Not Found" };
   const r = entry.register;
   const meta = skMeta(locale, r);
-  return { title: { absolute: meta.title }, description: meta.description, alternates: alternatesFor(locale, `/sk/${r.code}`) };
+  return withShareCard(locale, { title: { absolute: meta.title }, description: meta.description, alternates: alternatesFor(locale, `/sk/${r.code}`) });
 }
 
 export default async function SkCodePage({ params }: { params: Promise<{ locale: string; code: string }> }) {

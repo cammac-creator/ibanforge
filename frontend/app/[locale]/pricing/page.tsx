@@ -8,7 +8,7 @@ import { CostCalculator } from "./calculator"
 import { Faq } from "./faq"
 import { ClientMessages } from "@/components/client-messages"
 import { GetKeyButton } from "@/components/api-key-dialog"
-import { alternatesFor } from "@/lib/seo"
+import { alternatesFor, withShareCard } from "@/lib/seo"
 import { localePath } from "@/lib/locale-path"
 import { formatGrouped } from "@/lib/format-grouped"
 import { formatUsd } from "@/lib/format-usd"
@@ -23,11 +23,11 @@ import { CREDIT_PACKS, PRO_PAYMENT_LINK } from "@/lib/credit-packs"
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: "pricing" })
-  return {
+  return withShareCard(locale, {
     title: t("metadata.title"),
     description: t("metadata.description"),
     alternates: alternatesFor(locale, "/pricing"),
-  }
+  })
 }
 
 const ENDPOINT_COUNT = 5

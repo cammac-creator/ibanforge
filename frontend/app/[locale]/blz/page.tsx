@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { RegisterSearch } from "@/components/register-search";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { registerIndexMeta } from "@/lib/register-meta";
 import { deBlzFile } from "@/lib/registers";
 import { localePath } from "@/lib/locale-path";
@@ -13,7 +13,7 @@ import { WELCHE_BANK_PATH } from "../iban-welche-bank/page-data";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const meta = registerIndexMeta(locale, "blz");
-  return { title: { absolute: meta.title }, description: meta.description, alternates: alternatesFor(locale, "/blz") };
+  return withShareCard(locale, { title: { absolute: meta.title }, description: meta.description, alternates: alternatesFor(locale, "/blz") });
 }
 
 export default async function BlzIndexPage({ params }: { params: Promise<{ locale: string }> }) {

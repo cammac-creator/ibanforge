@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { GetKeyButton } from "@/components/api-key-dialog";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { atMeta } from "@/lib/register-meta";
 import { apiJson, formatIban } from "@/lib/registers";
 import { fetchLiveRegisterEntry } from "@/lib/register-live";
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const entry = await fetchLiveRegisterEntry("AT", code);
   if (!entry) return { title: "Not Found" };
   const meta = atMeta(locale, entry);
-  return { title: { absolute: meta.title }, description: meta.description, alternates: alternatesFor(locale, `/at/${entry.code}`) };
+  return withShareCard(locale, { title: { absolute: meta.title }, description: meta.description, alternates: alternatesFor(locale, `/at/${entry.code}`) });
 }
 
 export default async function AtCodePage({ params }: { params: Promise<{ locale: string; code: string }> }) {

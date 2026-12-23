@@ -1,7 +1,7 @@
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { mdxOptions, mdxComponents } from "@/lib/mdx";
 import { getTranslations } from "next-intl/server";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 // Drops CHANGELOG.md's own `# Changelog`, which was a second h1 on this page.
 import { stripLeadingH1 } from "@/lib/changelog-md";
 
@@ -41,11 +41,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "changelog" });
   // No brand: the locale layout's template appends "| IBANforge" already, and
   // this title used to render "Changelog | IBANforge | IBANforge" (WEB-20).
-  return {
+  return withShareCard(locale, {
     title: t("title"),
     description: t("subtitle"),
     alternates: alternatesFor(locale, "/changelog"),
-  };
+  });
 }
 
 export default async function ChangelogPage({ params }: { params: Promise<{ locale: string }> }) {

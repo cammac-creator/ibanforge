@@ -6,7 +6,7 @@ import { RegisterApiCta } from "@/components/register-api-cta";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { blzMeta } from "@/lib/register-meta";
 import { apiJson, deBlzFile, formatIban, getBlz } from "@/lib/registers";
 import { routing } from "@/i18n/routing";
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   if (!entry) return { title: "Not Found" };
   const r = entry.register;
   const meta = blzMeta(locale, r);
-  return { title: { absolute: meta.title }, description: meta.description, alternates: alternatesFor(locale, `/blz/${r.blz}`) };
+  return withShareCard(locale, { title: { absolute: meta.title }, description: meta.description, alternates: alternatesFor(locale, `/blz/${r.blz}`) });
 }
 
 export default async function BlzPage({ params }: { params: Promise<{ locale: string; blz: string }> }) {

@@ -7,7 +7,7 @@ import { JourneyActions } from "@/components/journey-actions";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { CodeBlock } from "@/components/code-block";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EndpointRow } from "@/components/ui/endpoint-row";
@@ -37,11 +37,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "agents" });
-  return {
+  return withShareCard(locale, {
     title: t("meta.title", counts),
     description: t("meta.description", counts),
     alternates: alternatesFor(locale, "/agents"),
-  };
+  });
 }
 
 const MCP_CLAUDE_DESKTOP_JSON = `{

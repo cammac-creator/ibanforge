@@ -168,13 +168,13 @@ export const COPY_DE: AlternativesCopy = {
     },
     openiban: {
       meta: {
-        title: 'openiban Alternative: Wechsel zu einer IBAN-API mit Schlüssel',
+        title: 'openiban Alternative: Bank und BIC in mehr als sieben Ländern',
         description:
           'Eine Alternative zu openiban? Was openiban gut macht, was seine öffentlichen Seiten und sein Repository zeigen, mit Datum, und was sich beim Wechsel am Aufruf ändert.',
       },
       h1: 'Eine Alternative zu openiban',
       lead:
-        'openiban.com ist ein kostenloser, öffentlicher Webdienst zur IBAN-Prüfung mit offenem Quellcode. Wenn Sie einen Wechsel zu IBANforge erwägen: Hier steht, was jeder von beiden leistet, was die öffentlichen Seiten und das Repository von openiban zeigen und was sich am Aufruf ändert.',
+        'Kurz gesagt: openiban.com ist kostenlos, und die Seite listet Bankdaten für sieben Länder, als „not guaranteed“ (nicht garantiert) gekennzeichnet. IBANforge nennt die Bank und ihren BIC, mit Quelle, in 89 IBAN-Ländern, ab 4 $ für 1.000 Prüfungen, mit einem ersten Versuch ohne Schlüssel. Weiter unten: was jeder von beiden leistet, was die öffentlichen Seiten und das Repository von openiban zeigen und was sich am Aufruf ändert.',
       summary: 'Ein kostenloser öffentlicher Dienst, offener Quellcode, Bankdaten für sieben Länder, ein GET-Aufruf.',
       strengths: [
         'Ein kostenloser, öffentlicher Dienst: Seine Seite nennt ihn einen kostenlosen und öffentlichen Webdienst zur Prüfung und Berechnung von IBANs, und ihre Beispiele rufen ihn ohne Schlüssel auf.',

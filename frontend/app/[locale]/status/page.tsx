@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { createHealthProbe } from "@/lib/status-health";
 
 /*
@@ -135,11 +135,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   // No "| IBANforge" suffix: the locale layout's title template already
   // appends it, so this used to render "... | IBANforge | IBANforge"
   // (WEB-20, audit 2026-09-01).
-  return {
+  return withShareCard(locale, {
     title: t("title"),
     description: t("subtitle"),
     alternates: alternatesFor(locale, "/status"),
-  };
+  });
 }
 
 export default async function StatusPage({ params }: { params: Promise<{ locale: string }> }) {

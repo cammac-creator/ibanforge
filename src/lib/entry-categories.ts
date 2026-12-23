@@ -26,10 +26,32 @@ const SEARCH_HOSTS = new Set([
   'google.de',
   'google.at',
   'google.co.uk',
+  // Les autres pays des visiteurs (23/12/2026) : leurs clics de recherche comptaient
+  // comme « site externe ». Aucune donnée neuve : la même valeur, mieux rangée.
+  'google.it',
+  'google.be',
+  'google.nl',
+  'google.es',
+  'google.lu',
+  'google.pl',
+  'google.pt',
+  'google.ie',
+  'google.cz',
+  'google.sk',
+  'google.bg',
+  'google.se',
+  'google.dk',
+  'google.fi',
+  'google.no',
   'bing.com',
   'duckduckgo.com',
   'search.brave.com',
   'ecosia.org',
+  'search.yahoo.com',
+  'qwant.com',
+  'startpage.com',
+  'kagi.com',
+  'swisscows.com',
 ]);
 
 /** Les assistants IA nommés : liste fermée, une ligne par IA sur la carte du bulletin. */

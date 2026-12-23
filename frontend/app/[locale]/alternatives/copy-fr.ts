@@ -168,13 +168,13 @@ export const COPY_FR: AlternativesCopy = {
     },
     openiban: {
       meta: {
-        title: 'Alternative à openiban : passer à une API IBAN à clé',
+        title: 'Alternative à openiban : banque et BIC au-delà de sept pays',
         description:
           'Une alternative à openiban ? Ce qu’openiban fait bien, ce que montrent ses pages publiques et son dépôt, avec les dates, et ce qui change dans l’appel quand on migre.',
       },
       h1: 'Une alternative à openiban',
       lead:
-        'openiban.com est un service web gratuit et public de validation d’IBAN, au code ouvert. Si vous hésitez à passer à IBANforge, voici ce que fait chacun, ce que montrent les pages publiques et le dépôt d’openiban, et ce qui change dans l’appel.',
+        'En bref : openiban.com est gratuit, et sa page liste des données bancaires pour sept pays, marquées « not guaranteed » (non garanties). IBANforge nomme la banque et son BIC, avec la source, dans 89 pays de l’IBAN, dès 4 $ les 1 000 validations, avec un premier essai sans clé. Plus bas : ce que fait chacun, ce que montrent les pages publiques et le dépôt d’openiban, et ce qui change dans l’appel.',
       summary: 'Un service public gratuit, un code ouvert, des données bancaires pour sept pays, un appel GET.',
       strengths: [
         'Un service public et gratuit : sa page le présente comme un service web gratuit et public de validation et de calcul d’IBAN, et ses exemples l’appellent sans clé.',

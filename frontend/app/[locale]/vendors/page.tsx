@@ -5,7 +5,7 @@ import { ArrowRight, CalendarClock, FileCheck2, Landmark, ShieldCheck } from "lu
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { GetKeyButton } from "@/components/api-key-dialog";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { localePath } from "@/lib/locale-path";
 
 export async function generateMetadata({
@@ -15,11 +15,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "vendors" });
-  return {
+  return withShareCard(locale, {
     title: t("meta.title"),
     description: t("meta.description"),
     alternates: alternatesFor(locale, "/vendors"),
-  };
+  });
 }
 
 const ARG_ICONS = [Landmark, ShieldCheck, FileCheck2] as const;

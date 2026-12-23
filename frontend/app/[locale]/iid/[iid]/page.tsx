@@ -4,7 +4,7 @@ import { RegisterApiCta } from "@/components/register-api-cta";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, withShareCard } from "@/lib/seo";
 import { iidMeta } from "@/lib/register-meta";
 import { apiJson, chIidFile, formatIban, getIid, iidIdentity } from "@/lib/registers";
 import { routing } from "@/i18n/routing";
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   // A merged number says so in the title: "IID 04835: , " is what Google got
   // for twenty-six pages before 2026-09-07 (see iidIdentity).
   const meta = iidMeta(locale, r.iid, iidIdentity(entry), (entry.api as Api).valid_on ?? r.valid_on);
-  return { title: { absolute: meta.title }, description: meta.description, alternates: alternatesFor(locale, `/iid/${r.iid}`) };
+  return withShareCard(locale, { title: { absolute: meta.title }, description: meta.description, alternates: alternatesFor(locale, `/iid/${r.iid}`) });
 }
 
 export default async function IidPage({ params }: { params: Promise<{ locale: string; iid: string }> }) {
