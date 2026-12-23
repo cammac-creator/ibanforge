@@ -4,16 +4,16 @@ description: "Vérifier un code banque allemand n'est pas un calcul de clé. La 
 date: "2026-09-07"
 faq:
   - q: "Qu'est-ce qu'une Bankleitzahl, et qui l'attribue ?"
-    a: "La Bankleitzahl est le code à huit chiffres qui occupe les positions 5 à 12 d'un IBAN allemand et nomme l'établissement qui tient le compte. La Deutsche Bundesbank l'attribue et publie l'attribution complète sous la forme de la Bankleitzahlendatei, mise à jour chaque trimestre, seul registre national d'Europe à annoncer aussi la fin d'un code."
+    a: "La Bankleitzahl est le code à huit chiffres qui occupe les positions 5 à 12 d'un IBAN allemand et nomme l'établissement qui tient le compte. La Deutsche Bundesbank l'attribue et publie l'attribution complète sous la forme de la Bankleitzahlendatei, mise à jour chaque trimestre, qui annonce aussi la fin d'un code."
   - q: "La clé de contrôle de l'IBAN ne suffit-elle pas ?"
     a: "Non. La clé mod 97 attrape la faute de frappe, mais ne dit rien de l'existence du code banque : DE37 9999 9999 0123 4567 89 passe la clé, et la Bundesbank n'a jamais attribué le code 99999999. Seul le registre répond à la seconde question."
   - q: "Que signifie un code retiré ?"
-    a: "La Bundesbank annonce la suppression d'une Bankleitzahl et nomme, dans la plupart des cas, le code qui lui succède. La réponse porte alors retired: true et superseded_by avec le nouveau code. Le code a été attribué, la réponse reste verified ; mais un paiement vers l'ancien code finira par revenir, et la fiche du bénéficiaire est à refaire contre le successeur."
+    a: "La Bundesbank annonce la suppression d'une Bankleitzahl et nomme, quand elle en connaît un, le code qui lui succède. La réponse porte alors retired: true et superseded_by avec le nouveau code. Le code a été attribué, la réponse reste verified ; mais aucun registre ne dit combien de temps un paiement vers l'ancien code arrive encore, et la fiche du bénéficiaire est à refaire contre le successeur."
   - q: "Combien coûte la vérification ?"
     a: "Rien pour commencer. Sans clé du tout : jusqu'à 25 validations d'IBAN par semaine et par adresse, sur la seule route de validation, pour essayer. Une clé sans e-mail : 200 requêtes par mois une fois réclamée ; prise sans aucune adresse, elle démarre à 25 par mois, sur toutes les routes. Et une Bankleitzahl seule se consulte sur sa propre page sous /fr/blz, sans aucun appel."
 ---
 
-Qui cherche « Bankleitzahl prüfen » (vérifier un code banque allemand) veut rarement calculer une clé de contrôle. La question du dessous est autre : ce code existe-t-il encore, à qui appartient-il, et puis-je payer sur ce compte ? Aucun algorithme n'y répond ; un registre, oui. En Allemagne, c'est la [Bankleitzahlendatei de la Deutsche Bundesbank](/fr/blz), mise à jour chaque trimestre et relue par nous chaque mois, qui liste tous les codes que la Bundesbank a attribués, avec l'établissement derrière chacun, son BIC et, seul registre national d'Europe à le faire, l'annonce des codes qui vont disparaître. Le fichier lu en septembre 2026 compte 3 506 codes banque, dont 75 marqués pour suppression.
+Qui cherche « Bankleitzahl prüfen » (vérifier un code banque allemand) veut rarement calculer une clé de contrôle. La question du dessous est autre : ce code existe-t-il encore, à qui appartient-il, et puis-je payer sur ce compte ? Aucun algorithme n'y répond ; un registre, oui. En Allemagne, c'est la [Bankleitzahlendatei de la Deutsche Bundesbank](/fr/blz), mise à jour chaque trimestre et relue par nous chaque mois, qui liste tous les codes que la Bundesbank a attribués, avec l'établissement derrière chacun, son BIC et l'annonce des codes qui vont disparaître. Le fichier lu en septembre 2026 compte 3 506 codes banque, dont 75 marqués pour suppression.
 
 Cet article montre ce que notre API répond à cette question, sur trois vrais codes banque et champ par champ. Les réponses ci-dessous sont reproduites telles que servies ; seuls les champs sans rôle dans le verdict sur le code banque sont coupés.
 
@@ -64,7 +64,7 @@ Le bloc BIC en dessous vient du même fichier : `basis: national_register` dit q
 
 ## Deuxième réponse : le code est en cours de retrait
 
-C'est le champ que seule l'Allemagne peut fournir. Le code banque 10060198, attribué à la Pax-Bank à Berlin :
+Le registre allemand dit aussi quand un code prend fin. Le code banque 10060198, attribué à la Pax-Bank à Berlin :
 
 ```json
 {
@@ -97,7 +97,7 @@ C'est le champ que seule l'Allemagne peut fournir. Le code banque 10060198, attr
 }
 ```
 
-Le statut reste `verified` : le code a été attribué, l'établissement est connu, l'IBAN n'est pas une invention. Mais `retired: true` dit que la Bundesbank a annoncé la suppression, et `superseded_by` nomme le code qui prend le relais. Pour un fichier de créanciers, c'est la ligne la plus précieuse de toute la réponse : un paiement vers l'ancien code passe peut-être encore aujourd'hui et reviendra dans quelques mois. `next_steps` traduit le verdict en action, `bank_code_retired`, avec le champ dont elle découle. Un programme branche sur le code ; une personne lit la phrase.
+Le statut reste `verified` : le code a été attribué, l'établissement est connu, l'IBAN n'est pas une invention. Mais `retired: true` dit que la Bundesbank a annoncé la suppression, et `superseded_by` nomme le code qui prend le relais. Pour un fichier de créanciers, c'est la ligne la plus précieuse de toute la réponse : un paiement vers l'ancien code passe peut-être encore aujourd'hui, et aucun registre ne dit pour combien de temps. `next_steps` traduit le verdict en action, `bank_code_retired`, avec le champ dont elle découle. Un programme branche sur le code ; une personne lit la phrase.
 
 Le nombre de ces codes change à chaque fichier ; en septembre 2026, il y en a 75. Nous avons décrit ailleurs [ce qui bouge dans les registres d'un mois à l'autre](/fr/blog/2026-09-04-what-changes-in-bank-registers-each-month).
 

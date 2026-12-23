@@ -4,16 +4,16 @@ description: "Checking a Bankleitzahl is not a checksum. The Deutsche Bundesbank
 date: "2026-09-07"
 faq:
   - q: "What is a Bankleitzahl, and who allocates it?"
-    a: "The Bankleitzahl is the eight-digit code that occupies positions 5 to 12 of a German IBAN and names the institution holding the account. The Deutsche Bundesbank allocates it and publishes the complete allocation as the Bankleitzahlendatei, updated every quarter, the only national register in Europe that also announces the end of a code."
+    a: "The Bankleitzahl is the eight-digit code that occupies positions 5 to 12 of a German IBAN and names the institution holding the account. The Deutsche Bundesbank allocates it and publishes the complete allocation as the Bankleitzahlendatei, updated every quarter, which also announces the end of a code."
   - q: "Is the IBAN check digit not enough?"
     a: "No. The mod 97 check digit catches a typo but says nothing about whether the bank code exists: DE37 9999 9999 0123 4567 89 passes the check digit, and the Bundesbank never allocated bank code 99999999. Only the register answers the second question."
   - q: "What does a retired code mean?"
-    a: "The Bundesbank announces the deletion of a Bankleitzahl and, in most cases, names the successor code. The answer then carries retired: true and superseded_by with the new code. The code was allocated, so the answer stays verified; a payment to the old code will eventually come back, and the beneficiary record has to be re-papered against the successor."
+    a: "The Bundesbank announces the deletion of a Bankleitzahl and, when it knows one, names the successor code. The answer then carries retired: true and superseded_by with the new code. The code was allocated, so the answer stays verified; no register says how long payments to the old code still arrive, and the beneficiary record has to be re-papered against the successor."
   - q: "What does the check cost?"
     a: "Nothing to start. No key at all: up to 25 IBAN validations a week per address, on POST /v1/iban/validate only, to try it out. A key that needs no e-mail: 200 requests a month once claimed; taken with no address at all, it starts at 25 a month, on every endpoint. And a single Bankleitzahl can be looked up on its own page under /blz with no call at all."
 ---
 
-Someone who searches for "Bankleitzahl prüfen" (check a German bank code) rarely wants to compute a check digit. The question underneath is different: does this code still exist, who holds it, and may I pay into this account? No algorithm answers that; a register does. In Germany it is the [Bankleitzahlendatei of the Deutsche Bundesbank](/blz), updated every quarter and re-read by us every month, listing every code the Bundesbank has allocated, with the institution behind it, its BIC and, alone among Europe's national registers, the announcement of which codes are about to disappear. The file we read in September 2026 holds 3,506 bank codes, 75 of them marked for deletion.
+Someone who searches for "Bankleitzahl prüfen" (check a German bank code) rarely wants to compute a check digit. The question underneath is different: does this code still exist, who holds it, and may I pay into this account? No algorithm answers that; a register does. In Germany it is the [Bankleitzahlendatei of the Deutsche Bundesbank](/blz), updated every quarter and re-read by us every month, listing every code the Bundesbank has allocated, with the institution behind it, its BIC and the announcement of which codes are about to disappear. The file we read in September 2026 holds 3,506 bank codes, 75 of them marked for deletion.
 
 This post shows what our API answers to that question, on three real bank codes and field by field. The answers below are reproduced as served; only the fields that play no part in the bank-code verdict are trimmed.
 
@@ -64,7 +64,7 @@ The BIC block underneath comes from the same file: `basis: national_register` sa
 
 ## Second answer: the code is being retired
 
-This is the field only Germany can provide. Bank code 10060198, allocated to Pax-Bank in Berlin:
+The German register also says when a code ends. Bank code 10060198, allocated to Pax-Bank in Berlin:
 
 ```json
 {
@@ -97,7 +97,7 @@ This is the field only Germany can provide. Bank code 10060198, allocated to Pax
 }
 ```
 
-The status stays `verified`: the code was allocated, the institution is known, the IBAN is not an invention. But `retired: true` says the Bundesbank has announced the deletion, and `superseded_by` names the code that takes over. For a creditor file this is the most valuable line of the whole answer: a payment to the old code may still go through today and come back in a few months. `next_steps` turns the verdict into an action, `bank_code_retired`, with the field it follows from. A program can branch on the code; a person can read the sentence.
+The status stays `verified`: the code was allocated, the institution is known, the IBAN is not an invention. But `retired: true` says the Bundesbank has announced the deletion, and `superseded_by` names the code that takes over. For a creditor file this is the most valuable line of the whole answer: a payment to the old code may still go through today, and no register says for how long. `next_steps` turns the verdict into an action, `bank_code_retired`, with the field it follows from. A program can branch on the code; a person can read the sentence.
 
 How many such codes there are changes with every file; in September 2026 there are 75. We described [what moves in the registers from month to month](/blog/2026-09-04-what-changes-in-bank-registers-each-month) elsewhere.
 

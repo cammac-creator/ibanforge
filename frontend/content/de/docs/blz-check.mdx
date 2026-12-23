@@ -1,6 +1,6 @@
 ---
 title: "BLZ-Prüfung (Bankleitzahl)"
-description: "Eine deutsche Bankleitzahl gegen das Register der Deutschen Bundesbank prüfen: die 8 Ziffern in jeder DE-IBAN, was die Bankleitzahlendatei veröffentlicht — und das eine, was nur Deutschland verrät: eine gelöschte BLZ und ihre Nachfolge-BLZ."
+description: "Eine deutsche Bankleitzahl gegen das Register der Deutschen Bundesbank prüfen: die 8 Ziffern in jeder DE-IBAN, was die Bankleitzahlendatei veröffentlicht, und eine gelöschte BLZ mit ihrer Nachfolge-BLZ."
 order: 8
 ---
 
@@ -53,16 +53,16 @@ Für eine vergebene BLZ wird das, was das Register über das Institut führt, in
 
 Ein `null` ist hier eine Tatsache über das Register, keine Lücke der Abfrage. Diese Straße aus einem BIC-Verzeichnis zu füllen, ergäbe eine Adresse, die die Bundesbank nie veröffentlicht hat.
 
-## Löschungen — was nur Deutschland verrät
+## Löschungen: wenn eine BLZ endet
 
-Die Bankleitzahlendatei ist das einzige unserer nationalen Register, das das **Ende** eines Codes so klar veröffentlicht wie seinen Anfang. Ist eine BLZ zur Löschung vorgemerkt — meist nach einer Fusion —, trägt die Antwort zwei zusätzliche Felder:
+Die Bankleitzahlendatei veröffentlicht das **Ende** eines Codes so klar wie seinen Anfang. Italien und die Schweiz sagen es ebenfalls, jedes Land auf seine Weise. Ist eine BLZ zur Löschung vorgemerkt — meist nach einer Fusion —, trägt die Antwort zwei zusätzliche Felder:
 
 | Feld | Bedeutung |
 |---|---|
 | `retired: true` | das Register merkt diesen Code zur Löschung vor. Der Code **war** vergeben, der Status bleibt deshalb `verified` — das ist eine Warnung, keine Verneinung |
 | `superseded_by` | die Nachfolge-BLZ, die übernimmt, sofern das Register eine nennt |
 
-Diese Unterscheidung macht die Information zum Zahlungszeitpunkt wertvoll. Eine gelöschte BLZ validiert weiterhin und benennt weiterhin ein echtes Institut — keine Formatprüfung wird sie melden. Bankverbindungen, die darauf beruhen, haben aber ein Verfallsdatum, und das Register sagt, was an ihre Stelle tritt.
+Diese Unterscheidung macht die Information zum Zahlungszeitpunkt wertvoll. Eine gelöschte BLZ validiert weiterhin und benennt weiterhin ein echtes Institut — keine Formatprüfung wird sie melden. Bankverbindungen, die darauf beruhen, haben aber ein Verfallsdatum, und das Register sagt, was an ihre Stelle tritt. Um die alte IBAN mit der neuen eines Lieferanten zu vergleichen: [fusionierte Banken](/de/merged-banks).
 
 ## Was `not_in_register` hier bedeutet
 

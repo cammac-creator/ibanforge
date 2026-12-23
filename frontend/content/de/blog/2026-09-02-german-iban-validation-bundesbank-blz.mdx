@@ -1,6 +1,6 @@
 ---
 title: "Deutsche IBAN-Validierung gegen das Bundesbank-Register: was die BLZ verrät"
-description: "Jede deutsche IBAN trägt eine achtstellige Bankleitzahl. Die Deutsche Bundesbank veröffentlicht vierteljährlich das Register, das sie zuteilt, mit dem Institut und dessen BIC, und es ist das einzige nationale Register, das auch das Ende eines Codes veröffentlicht. Was jede Antwort bei der Auszahlung bedeutet, und was sie nicht sagen kann."
+description: "Jede deutsche IBAN trägt eine achtstellige Bankleitzahl. Die Deutsche Bundesbank veröffentlicht vierteljährlich das Register, das sie zuteilt, mit dem Institut und dessen BIC, und es kündigt auch das Ende eines Codes an. Was jede Antwort bei der Auszahlung bedeutet, und was sie nicht sagen kann."
 date: "2026-09-02"
 ---
 
@@ -39,7 +39,7 @@ Vier Dinge, die in diesem Block stehen.
 
 Die Bankleitzahlendatei führt den vollen elfstelligen BIC pro BLZ. Deshalb löst eine Sparkasse zu ihrem eigenen BIC auf und nicht zum gemeinsamen BIC8 ihrer Landesbank: Die Zuordnung ist veröffentlicht, wir geben sie nur weiter. In der Antwort trägt `bic` den Code und den Banknamen, und `bic.basis: "national_register"` sagt, dass der BIC aus dem Register gelesen und nicht abgeleitet wurde. Für ein Auszahlungssystem, das den BIC neben der IBAN speichert, ist das der Wert, den man speichert.
 
-## Stillgelegte Bankleitzahlen: der Teil, den nur Deutschland verrät
+## Stillgelegte Bankleitzahlen: wenn eine Bankleitzahl endet
 
 Bankleitzahlen enden. Nach einer Fusion wird die BLZ des übernommenen Instituts zur Löschung markiert, und eine Weile lang validiert sie noch, nennt noch eine echte Bank und besteht noch jede Formatprüfung am Markt. Das Bundesbank-Register veröffentlicht dieses Ende so klar wie den Anfang, und die Antwort trägt es mit:
 
@@ -47,14 +47,14 @@ Bankleitzahlen enden. Nach einer Fusion wird die BLZ des übernommenen Instituts
 "bank_code_check": {
   "value": "...",
   "status": "verified",
-  "authoritative": false,
+  "authoritative": true,
   "retired": true,
   "superseded_by": "...",
   "as_of": "2026-08"
 }
 ```
 
-`retired: true` ist eine Warnung, keine Ablehnung: Die Bankleitzahl war zugeteilt, also bleibt der Status auf `verified`, aber `authoritative` fällt auf `false`, weil das Register selbst nicht mehr dafür einsteht. `superseded_by` nennt den Nachfolgecode, wenn das Register einen angibt. Zahlungsempfängerdaten, die auf einer stillgelegten Bankleitzahl aufbauen, haben ein Haltbarkeitsdatum, und dieses Feld sagt, wie lange.
+`retired: true` ist eine Warnung, keine Ablehnung: Die Bankleitzahl steht noch im Register, also bleibt der Status auf `verified`. Der Block `bic` daneben trägt `authoritative: false`, weil der BIC mit der Bankleitzahl verschwindet. `superseded_by` nennt den Nachfolgecode, wenn das Register einen angibt. Zahlungsempfängerdaten, die auf einer stillgelegten Bankleitzahl aufbauen, haben ein Haltbarkeitsdatum; kein Register nennt es, fragen Sie den Empfänger. Ein Lieferant meldet nach einer Fusion eine neue IBAN? [Vergleichen Sie die alte und die neue](/de/merged-banks).
 
 ## Was `not_in_register` für Deutschland bedeutet
 

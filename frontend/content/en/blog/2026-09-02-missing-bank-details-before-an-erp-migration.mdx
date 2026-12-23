@@ -2,10 +2,10 @@
 title: "Review missing bank details before an ERP migration"
 description: "Prepare a supplier-master review with IBAN and BIC checks, without overwriting bank details. Includes a Python batch example that preserves rows and checks response alignment."
 date: "2026-09-02"
-updated: "2026-11-04"
+updated: "2026-12-23"
 ---
 
-*Updated 4 November 2026.*
+*Updated 23 December 2026.*
 
 An ERP migration is a useful moment to review supplier bank details: a target system may need fields that the old one left empty, and an export may carry typing errors or outdated bank codes. The aim is a reviewable import proposal, not an automatic replacement of bank accounts.
 
@@ -32,6 +32,12 @@ Keep the returned sources, credits and dates with the review. In particular, `as
 **Review the evidence.** Keep missing IBANs, retired codes, unavailable lookups, partial-source misses and conflicting existing BICs in a review queue. An unknown result is not approval and is not rejection. A `superseded_by` code may describe a bank's successor; never substitute it into an IBAN or assume that it identifies the supplier's current account.
 
 **Propose missing fields.** The example proposes a BIC or bank name only when a national register supports both the bank-code verdict and the BIC pairing, source dates are present, and no existing BIC conflicts. It leaves existing values intact. This conservative choice may leave useful partial-register results for manual review. **A proposal is not payment authorisation.** Review the source dates, the ERP's field requirements and your own approval process before importing anything.
+
+## When a supplier's bank has merged
+
+An IBAN whose bank was taken over keeps passing its checksum, so a format check never finds it. The bank code does: `bank_code_check.retired: true` says the national register is closing it, and `superseded_by` names the code that took over. The API names the bank that took over in three countries. Italy gives the date (`retired_on`) and the legal successor. Germany marks the codes about to leave the Bundesbank file. In Switzerland the answer already names the bank that took over, and `bic.redirected_from` keeps the old number: `04835`, once a Credit Suisse number, now answers UBS Switzerland AG.
+
+Put those rows in a review queue, then ask the supplier for the current IBAN. A retired code does not mean payments fail: banks forward them for a time that no register publishes. When the new IBAN arrives, [compare it with the old one](/merged-banks): if it carries the successor's code, the change is plausible. It still needs a call, on a number you already had.
 
 ## Download the example
 

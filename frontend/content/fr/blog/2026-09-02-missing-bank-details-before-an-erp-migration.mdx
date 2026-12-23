@@ -2,10 +2,10 @@
 title: "Vérifier les coordonnées bancaires avant une migration ERP"
 description: "Préparer la revue d’un fichier fournisseurs avec les contrôles IBAN et BIC, sans écraser les coordonnées. Exemple Python par lot avec conservation des lignes et contrôle des correspondances."
 date: "2026-09-02"
-updated: "2026-11-04"
+updated: "2026-12-23"
 ---
 
-*Mis à jour le 4 novembre 2026.*
+*Mis à jour le 23 décembre 2026.*
 
 Une migration ERP est une occasion de relire les coordonnées bancaires des fournisseurs : le nouveau logiciel peut exiger des champs jusque-là facultatifs, et l’export contenir des erreurs de saisie ou des codes bancaires anciens. L’objectif est une proposition d’import vérifiable, pas le remplacement automatique de comptes bancaires.
 
@@ -32,6 +32,12 @@ Conservez les sources, crédits et dates reçus avec la revue. `as_of` date l’
 **Relire les preuves.** Placez les IBAN manquants, codes retirés, recherches indisponibles, absences dans une source partielle et BIC existants contradictoires dans une file de revue. Un résultat inconnu ne vaut ni accord ni refus. `superseded_by` peut désigner le successeur d’une banque ; ne substituez jamais ce code dans un IBAN et n’en déduisez pas le compte actuel du fournisseur.
 
 **Proposer les champs manquants.** L’exemple ne propose un BIC ou un nom de banque que si un registre national étaye à la fois le code bancaire et l’association BIC, si les dates des sources sont présentes et si aucun BIC existant ne contredit le résultat. Il conserve les valeurs déjà remplies. Ce choix prudent laisse certains résultats utiles de registres partiels à la revue manuelle. **Une proposition n’autorise pas un paiement.** Relisez les dates des sources, les exigences de l’ERP et votre procédure d’approbation avant tout import.
+
+## Quand la banque d’un fournisseur a fusionné
+
+Un IBAN dont la banque a été reprise garde une clé de contrôle juste : un contrôle de format ne le trouve jamais. Le code bancaire, si : `bank_code_check.retired: true` dit que le registre national le ferme, et `superseded_by` nomme le code qui a repris. L’API nomme la banque qui a repris dans trois pays. L’Italie donne la date (`retired_on`) et le successeur légal. L’Allemagne marque les codes sur le point de quitter le fichier de la Bundesbank. En Suisse, la réponse nomme déjà la banque qui a repris, et `bic.redirected_from` garde l’ancien numéro : `04835`, autrefois un numéro de Credit Suisse, répond aujourd’hui UBS Switzerland AG.
+
+Mettez ces lignes dans une file de revue, puis demandez au fournisseur son IBAN actuel. Un code retiré ne veut pas dire que les paiements échouent : les banques les font suivre pendant un temps qu’aucun registre ne publie. Quand le nouvel IBAN arrive, [comparez-le à l’ancien](/fr/merged-banks) : s’il porte le code du successeur, le changement est plausible. Il faut encore un appel, sur un numéro que vous aviez déjà.
 
 ## Télécharger l’exemple
 

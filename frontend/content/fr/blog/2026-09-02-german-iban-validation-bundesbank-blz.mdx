@@ -1,6 +1,6 @@
 ---
 title: "Validation d'IBAN allemand face au registre de la Bundesbank : ce que dit la BLZ"
-description: "Chaque IBAN allemand porte une Bankleitzahl à huit chiffres. La Deutsche Bundesbank publie chaque trimestre le registre qui les attribue, avec l'établissement et son BIC, et c'est le seul registre national qui publie aussi la fin d'un code. Ce que signifie chaque réponse au moment du versement, et ce qu'elle ne peut pas vous dire."
+description: "Chaque IBAN allemand porte une Bankleitzahl à huit chiffres. La Deutsche Bundesbank publie chaque trimestre le registre qui les attribue, avec l'établissement et son BIC, et il annonce aussi la fin d'un code. Ce que signifie chaque réponse au moment du versement, et ce qu'elle ne peut pas vous dire."
 date: "2026-09-02"
 ---
 
@@ -39,7 +39,7 @@ Quatre éléments à lire dans ce bloc.
 
 La Bankleitzahlendatei porte le BIC complet à onze caractères pour chaque BLZ. C'est pour cela qu'une Sparkasse se résout vers son propre BIC plutôt que vers le BIC8 partagé de sa Landesbank : l'appariement est publié, nous ne faisons que le relayer. Dans la réponse, `bic` porte le code et le nom de la banque, et `bic.basis: "national_register"` indique que le BIC a été lu dans le registre et non déduit. Pour un système de versement qui stocke le BIC à côté de l'IBAN, c'est la valeur à conserver.
 
-## Les retraits : ce que seule l'Allemagne dit
+## Les retraits : quand un code bancaire prend fin
 
 Les codes banque ont une fin. Après une fusion, la BLZ de l'établissement absorbé est marquée pour suppression, et pendant un moment elle continue de valider, continue de nommer une vraie banque, et continue de passer tous les contrôles de format du marché. Le registre de la Bundesbank publie cette fin aussi clairement que le début, et la réponse la porte :
 
@@ -47,14 +47,14 @@ Les codes banque ont une fin. Après une fusion, la BLZ de l'établissement abso
 "bank_code_check": {
   "value": "...",
   "status": "verified",
-  "authoritative": false,
+  "authoritative": true,
   "retired": true,
   "superseded_by": "...",
   "as_of": "2026-08"
 }
 ```
 
-`retired: true` est un avertissement, pas un refus : le code a été attribué, donc le statut reste `verified`, mais `authoritative` retombe à `false` parce que le registre lui-même ne le garantit plus. `superseded_by` nomme le code successeur quand le registre en donne un. Les coordonnées de bénéficiaire construites sur un code retiré ont une date de péremption, et c'est ce champ qui dit laquelle.
+`retired: true` est un avertissement, pas un refus : le code est encore dans le registre, donc le statut reste `verified`. Le bloc `bic` à côté porte `authoritative: false`, parce que le BIC part avec le code. `superseded_by` nomme le code successeur quand le registre en donne un. Les coordonnées de bénéficiaire construites sur un code retiré ont une date de péremption ; aucun registre ne dit laquelle, demandez-la au bénéficiaire. Un fournisseur annonce un nouvel IBAN après une fusion ? [Comparez l'ancien et le nouveau](/fr/merged-banks).
 
 ## Ce que `not_in_register` signifie pour l'Allemagne
 

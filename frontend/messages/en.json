@@ -53,6 +53,7 @@
       "at": "Austrian bank codes",
       "be": "Belgian bank codes",
       "bankFinder": "Which bank is this IBAN?",
+      "mergedBanks": "Merged banks",
       "tools": "Free tools",
       "clearingCalendar": "TARGET & SIC closing days {year}",
       "countries": "IBAN by country",
@@ -174,6 +175,7 @@
       "addsItems": [
         "Whether the bank code is allocated, where the national register is read",
         "The bank and its BIC, with the source of the answer, and its date when known",
+        "After a merger, the bank that took over the code, when the register names it (Italy, Germany, Switzerland)",
         "The national check key inside the account number, where one is published and checked",
         "SEPA reachability and Verification of Payee readiness, from the EPC registers where they list the bank",
         "Sanctions screening at bank level (OFAC, EU, UN)",

@@ -53,6 +53,7 @@
       "at": "Codes banque autrichiens",
       "be": "Codes banque belges",
       "bankFinder": "Quelle banque pour cet IBAN ?",
+      "mergedBanks": "Banques fusionnées",
       "tools": "Outils gratuits",
       "clearingCalendar": "Fermetures TARGET et SIC {year}",
       "countries": "IBAN par pays",
@@ -174,6 +175,7 @@
       "addsItems": [
         "Si le code banque est attribué, là où le registre national est lu",
         "La banque et son BIC, avec la source de la réponse, et sa date quand elle est connue",
+        "Après une fusion, la banque qui a repris le code, quand le registre la nomme (Italie, Allemagne, Suisse)",
         "La clé nationale du numéro de compte, là où elle est publiée et contrôlée",
         "L’accessibilité SEPA et la préparation à la vérification du bénéficiaire, d’après les registres de l’EPC quand ils listent la banque",
         "Le contrôle des sanctions au niveau de la banque (OFAC, EU, UN)",
