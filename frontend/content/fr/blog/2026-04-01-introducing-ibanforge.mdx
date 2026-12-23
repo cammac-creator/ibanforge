@@ -16,12 +16,12 @@ Vous envoyez une requête POST. Vous recevez une réponse JSON structurée et pr
 
 ```json
 {
-  "iban": "CH9300762011623852957",
+  "iban": "CH1000230000000012345",
   "valid": true,
   "country": { "code": "CH", "name": "Switzerland" },
-  "check_digits": "93",
-  "bban": { "bank_code": "00762", "account_number": "011623852957" },
-  "bic": { "code": "UBSWCHZH", "bank_name": "UBS Switzerland AG", "city": "Zurich" },
+  "check_digits": "10",
+  "bban": { "bank_code": "00230", "account_number": "000000012345" },
+  "bic": { "code": "UBSWCHZH80A", "bank_name": "UBS Switzerland AG", "city": "Zürich" },
   "sepa": { "member": true, "schemes": ["SCT", "SDD"], "vop_required": false },
   "issuer": { "type": "bank", "name": "UBS Switzerland AG" },
   "risk_indicators": {
@@ -31,7 +31,7 @@ Vous envoyez une requête POST. Vous recevez une réponse JSON structurée et pr
     "sepa_reachable": true,
     "vop_coverage": false
   },
-  "formatted": "CH93 0076 2011 6238 5295 7",
+  "formatted": "CH10 0023 0000 0000 1234 5",
   "cost_usdc": 0.005,
   "processing_ms": 1.23
 }

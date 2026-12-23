@@ -1,6 +1,6 @@
 ---
 title: "ibanforge sur PyPI : un SDK Python pour IBAN, BIC, BC-Nummer suisse et compliance"
-description: "pip install ibanforge — clients Python sync + async pour l'API IBANforge, avec exceptions typées, fallback x402 automatique quand le quota gratuit est épuisé, et génération de clé API en une ligne. Pensé pour fintech et agents IA."
+description: "pip install ibanforge — clients Python sync + async pour l'API IBANforge, avec exceptions typées, une voie x402 quand le quota gratuit est épuisé, et génération de clé API en une ligne. Pensé pour fintech et agents IA."
 date: "2026-04-29"
 ---
 
@@ -17,14 +17,15 @@ Si vous n'avez pas encore de clé API, générez-la dans le même script :
 ```python
 from ibanforge import IBANforge
 
-key = IBANforge.generate_api_key("vous@company.com")
+key = IBANforge.generate_api_key()  # sans e-mail ; affichée une fois, gardez key["api_key"]
 client = IBANforge(api_key=key["api_key"])
 
-result = client.validate_iban("CH9300762011623852957")
-print(result["valid"], result["bic"]["bank_name"])
+result = client.validate_iban("CH1000230000000012345")
+print(result["valid"], (result.get("bic") or {}).get("bank_name"))
+# True UBS Switzerland AG
 ```
 
-Free tier : 200 appels/mois une fois la clé rattachée à une adresse e-mail que vous pouvez lire, comme dans l'exemple ci-dessus (sans adresse, la clé commence plus bas ; conditions actuelles sur la [page des tarifs](/fr/pricing)), sans captcha, sans formulaire d'inscription. La clé est affichée une seule fois — gardez-la. Une fois les 200 appels passés, la même clé continue de fonctionner via x402 (détaillé plus bas).
+Free tier : 200 appels/mois une fois la clé rattachée à une adresse e-mail que vous pouvez lire. La clé ci-dessus ne demande aucune adresse et commence plus bas (conditions actuelles sur la [page des tarifs](/fr/pricing)) ; [rattachez-la à une adresse](/fr/docs/api-keys) quand vous voulez, sans captcha, sans formulaire d'inscription. La clé est affichée une seule fois — gardez-la. Une fois les 200 appels passés, la même clé continue de fonctionner via x402 (détaillé plus bas).
 
 Si vous avez juste besoin du check de format (mod-97 + structure, sans BIC/SEPA/sanctions), c'est gratuit et sans authentification — voir le post d'hier sur [l'endpoint format gratuit](/blog/2026-04-29-free-iban-format-endpoint) :
 
@@ -48,7 +49,7 @@ Chaque réponse free embarque ce hint `upgrade_to_full_validation` — un agent 
 | `validate_iban(iban)` | `/v1/iban/validate` | 0,005 $ | Enrichissement complet — BIC, pays, SEPA, VoP, risque, BC-Nummer suisse |
 | `validate_batch(ibans)` | `/v1/iban/batch` | 0,002 $/IBAN | Jusqu'à 100 IBAN par appel |
 | `lookup_bic(code)` | `/v1/bic/{code}` | 0,003 $ | plus de 120 000 entrées BIC (38K enrichies LEI via GLEIF) — banque, pays, ville, LEI |
-| `lookup_ch_clearing(iid)` | `/v1/ch/clearing/{iid}` | 0,003 $ | 1 100+ entrées SIX BankMaster — participation complète aux rails + QR-IID, la donnée de clearing suisse la plus profonde de toutes les API publiques |
+| `lookup_ch_clearing(iid)` | `/v1/ch/clearing/{iid}` | 0,003 $ | 1 100+ entrées SIX BankMaster — participation complète aux rails + QR-IID |
 | `check_compliance(iban)` | `/v1/iban/compliance` | 0,02 $ | Sanctions OFAC + FATF + SEPA Instant + VoP + risk score |
 
 Type hints partout via `TypedDict`. Compatible Python 3.9+. 16 tests unitaires qui passent (HTTP mocké via respx).
@@ -99,10 +100,11 @@ client = IBANforge(api_key="ifk_...")
 try:
     out = client.validate_iban("CH9300762011623852957")
 except AuthError:
-    print("Clé absente ou invalide — appelez IBANforge.generate_api_key(email).")
+    print("Clé absente ou invalide — appelez IBANforge.generate_api_key().")
 except PaymentRequiredError as e:
     # 402 = quota épuisé, l'API demande un micropaiement x402
-    price = (e.body or {}).get("accepts", [{}])[0].get("maxAmountRequired")
+    # `amount` est en unités atomiques : l'USDC a 6 décimales
+    price = int((e.body or {})["accepts"][0]["amount"]) / 1_000_000
     print(f"Il faut payer {price} USDC via x402 pour débloquer cet appel.")
 except QuotaExhaustedError:
     # Cas rare — seulement quand l'API renvoie explicitement 429 quota_exceeded
@@ -119,7 +121,7 @@ except IBANforgeError as e:
 
 Voilà l'arbre complet. `IBANforgeError` est la classe de base — attrapez-la si la distinction ne vous intéresse pas.
 
-Le même code marche sans aucune clé API : instanciez `IBANforge()` sans clé, et chaque appel payant remontera immédiatement un `PaymentRequiredError`. Signature x402, nouvelle requête, c'est passé. Pas d'inscription, pas d'humain dans la boucle.
+Le même code marche sans aucune clé API : instanciez `IBANforge()` sans clé. `validate_iban` utilise d'abord l'essai hebdomadaire sans clé ; ensuite, et tout de suite pour les autres appels payants, vous recevez un `PaymentRequiredError`. Signature x402, nouvelle requête, c'est passé. Pas d'inscription, pas d'humain dans la boucle.
 
 ## Pour les agents LangChain / LlamaIndex / CrewAI
 

@@ -47,3 +47,16 @@ describe('the x402 page shows a client that exists', () => {
     if (locale !== 'en') expect(page).not.toMatch(/The same requirements travel|Older v1 clients/);
   });
 });
+
+describe('an example that shows a bank uses an IBAN that has one', () => {
+  // CH93 0076 2011 6238 5295 7 is the textbook Swiss IBAN: its checksum holds, its bank code is
+  // allocated to nobody. An example reading `result["bic"]["bank_name"]` on it crashes.
+  it.each(['en', 'fr', 'de'])('%s', (locale) => {
+    for (const file of pages(locale)) {
+      const blocks = readFileSync(file, 'utf8').match(/```[\s\S]*?```/g) ?? [];
+      for (const block of blocks.filter((b) => /CH93 ?0076 ?2/.test(b))) {
+        expect(block, file).not.toMatch(/UBSWCHZH|"bank_name": "|bic["'[\].?]+bank_name/);
+      }
+    }
+  });
+});
