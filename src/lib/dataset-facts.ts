@@ -32,7 +32,7 @@ import { onReferenceDataReload } from './restricted-overlay-runtime.js';
  * when unsure, err towards the answer that cannot mislead a buyer.
  */
 
-/** Round down to a readable step: 121,610 -> 121,000 ; 1,165 -> 1,100. */
+/** Round down to a readable step: 121,610 -> 120,000 ; 1,165 -> 1,100. */
 function floorTo(n: number, step: number): number {
   return Math.floor(n / step) * step;
 }
@@ -69,7 +69,7 @@ export interface DatasetFacts {
    * rather than a reading.
    */
   claim: {
-    /** e.g. "121,000+" */
+    /** e.g. "120,000+": floored to ten thousand (23/12/2026), so that the static texts ("120k+") and the live ones say one figure, and a refresh that loses a few hundred rows does not make either false. */
     bic: string;
     /** e.g. "39,000+" */
     lei: string;
@@ -127,7 +127,7 @@ export function datasetFacts(): DatasetFacts {
     issuerClassified,
     emiOrNeobank,
     claim: {
-      bic: `${group(floorTo(bicEntries, 1_000))}+`,
+      bic: `${group(floorTo(bicEntries, 10_000))}+`,
       lei: `${group(floorTo(leiEnriched, 1_000))}+`,
       chClearing: `${group(floorTo(chClearing, 100))}+`,
       countries: String(ibanCountries),

@@ -6,6 +6,8 @@ order: 11
 
 # UK firm lookup — the FCA Financial Services Register
 
+> **Not switched on yet (23 December 2026).** On `api.ibanforge.com` this route answers `503 not_configured`, at no charge, and it is left out of the OpenAPI contract. This page describes what it answers once it is on.
+
 Every firm the Financial Conduct Authority regulates carries a **Firm Reference Number** (FRN): six digits, seven for the newest registrations. The FRN is printed on the firm's website, on its terms, and on the [Financial Services Register](https://register.fca.org.uk/), the public record of who is authorised to do what in the United Kingdom. `GET /v1/gb/firm/:frn` answers one question about one firm: **what does the register say about it, today?**
 
 This is a different question from the [PRA deposit-taking block](/docs/data-sources) that a GB IBAN or BIC already carries. The Bank of England's list names the three hundred or so banks allowed to take deposits; the Financial Services Register holds every regulated firm — payment institutions, e-money issuers, credit unions, investment firms, appointed representatives, firms whose authorisation ended — with their status and its date.

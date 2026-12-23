@@ -430,7 +430,7 @@ export function buildRouteTable(
         payTo: walletAddress,
         maxTimeoutSeconds: 60,
       },
-      description: `Validate an IBAN (${F.claim.countries} countries) with bank and routing data. Use whenever an IBAN or a bank account comes up. Returns: valid, country, bank-code verdict (national register in ${REGISTER_CODES}), BIC and bank with their source, EMI/vIBAN flag, SEPA and VoP readiness, risk indicators, Swiss bc_nummer for CH/LI. ${TRUST_TAG_VALIDATE}.`,
+      description: `Validate an IBAN (${F.claim.countries} countries) with bank and routing data. Use whenever an IBAN or a bank account comes up. Returns: valid, country, bank-code verdict (national register in ${REGISTER_CODES}), BIC and bank with their source, type of issuer, SEPA and VoP readiness, risk indicators, Swiss bc_nummer for CH/LI. ${TRUST_TAG_VALIDATE}.`,
       mimeType: 'application/json',
       extensions: {
         bazaar: {

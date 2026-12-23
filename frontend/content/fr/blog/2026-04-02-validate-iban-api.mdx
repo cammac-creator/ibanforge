@@ -1,13 +1,26 @@
 ---
-title: "Valider un IBAN et rechercher sa banque : premiers appels API"
-description: "Exemples curl, Python et TypeScript pour contrôler un IBAN, lire la provenance bancaire et traiter les résultats inconnus avant une intégration."
+title: "API de validation d’IBAN : nom de la banque, BIC, prix et premiers appels"
+description: "Ce que l’API IBANforge rend pour un IBAN (nom de la banque, BIC, source, type d’émetteur), ce qu’elle coûte, et les premiers appels en curl, Python et Node.js."
 date: "2026-04-02"
-updated: "2026-11-04"
+updated: "2026-12-23"
 ---
 
 Un formulaire fournisseur, une facture extraite par OCR ou une reprise de données peuvent tous contenir un IBAN. Le premier travail consiste à distinguer une erreur de structure, une référence bancaire disponible et une information qui reste inconnue. Ces résultats demandent des traitements différents.
 
 IBANforge contrôle la structure de l’IBAN et recherche les références bancaires disponibles. Il ne confirme **ni l’existence du compte, ni son titulaire, ni l’autorisation de payer**. Les exemples ci-dessous servent au développement ; ils ne sont pas des instructions de paiement.
+
+## La réponse courte
+
+| Question | Réponse |
+|---|---|
+| Ce qui revient pour un IBAN | `valid`, le **nom de la banque** et le **BIC** avec leur source (et sa date quand elle en porte une), le **type d’émetteur** (banque, banque en ligne, établissement de monnaie électronique, établissement de paiement), les schémas SEPA, l’état au registre VoP et un verdict sur le code bancaire |
+| Couverture | 89 pays de l’IBAN. Le registre national est lu en entier pour l’Allemagne, l’Autriche, la Belgique, la Slovaquie, la Tchéquie, la Bulgarie, la Suisse et le Liechtenstein : là, un code bancaire non attribué est signalé comme tel. Ailleurs, un registre partiel ou une carte composite nomme la banque, et la réponse le dit |
+| Prix | Packs prépayés : **4 $ pour 1 000 validations**, 20 $ pour 5 000, 80 $ pour 25 000 ; les crédits n’expirent pas. Pro : 29 $ par mois pour 10 000 |
+| Gratuit | Un essai sans clé sur cette route. Puis une clé, sans carte : 200 requêtes par mois une fois réclamée avec un code reçu par e-mail |
+| Pour les agents d’IA | Serveur MCP à `https://api.ibanforge.com/mcp`, ou paiement à l’appel par x402 (0,005 USDC par validation), sans compte |
+| Ce qui n’est pas contrôlé | Le nom du titulaire, et l’existence du compte |
+
+Lire une vraie réponse sans écrire de code : [api.ibanforge.com/v1/demo/DE](https://api.ibanforge.com/v1/demo/DE). Pour comparer avec d’autres fournisseurs : le [comparatif](/fr/compare) et le [passage depuis openIBAN](/fr/alternatives/openiban).
 
 ## 1. Faire un premier appel sans clé
 
@@ -103,6 +116,59 @@ console.log({
 ```
 
 Ces exemples s’arrêtent sur une erreur HTTP et n’effectuent aucune relance automatique. Une erreur réseau ou un délai dépassé doit rester distinct d’un verdict « IBAN invalide ».
+
+### Dans une application Node.js, avec `ibantools`
+
+Une bibliothèque de contrôle et une recherche de banque font deux travaux différents. `ibantools` écarte les fautes de frappe sur votre machine ; l’API nomme ensuite la banque et son BIC. Cette fonction a été exécutée le 23 décembre 2026 avec ibantools 4.5.4 :
+
+```javascript
+import { electronicFormatIBAN, isValidIBAN } from 'ibantools';
+
+export async function bankOf(input) {
+  const iban = electronicFormatIBAN(input);
+  // Les fautes de frappe s’arrêtent ici, sur votre machine, sans appel réseau.
+  if (!iban || !isValidIBAN(iban)) return { valid: false };
+
+  const response = await fetch('https://api.ibanforge.com/v1/iban/validate', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${process.env.IBANFORGE_API_KEY}`,
+    },
+    body: JSON.stringify({ iban }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  // Un refus ou une panne n’est pas un IBAN invalide.
+  if (!response.ok) return { valid: true, lookup: `HTTP ${response.status}` };
+
+  const { valid, bic, issuer, bank_code_check: check } = await response.json();
+  return {
+    valid,
+    bank: bic?.bank_name ?? null,
+    bic: bic?.code ?? null,
+    source: bic?.source ?? null,
+    issuerType: issuer?.type ?? null,
+    bankCode: check?.status ?? null,
+  };
+}
+```
+
+`await bankOf('DE89 3704 0044 0532 0130 00')` a rendu :
+
+```text
+{
+  valid: true,
+  bank: 'Commerzbank',
+  bic: 'COBADEFFXXX',
+  source: 'Deutsche Bundesbank Bankleitzahlendatei',
+  issuerType: 'bank',
+  bankCode: 'verified'
+}
+```
+
+### Une banque, ou un établissement de monnaie électronique ?
+
+`issuer.type` répond `bank`, `digital_bank`, `emi` ou `payment_institution`. Sur des IBAN composés de codes bancaires publics, l’API répond `emi` pour Wise en Lituanie et `digital_bank` pour N26 en Allemagne. Cela aide à repérer un compte ouvert chez un établissement de monnaie électronique, sans prouver qu’un IBAN est virtuel : rien dans le numéro ne le dit. [IBAN virtuels et émetteurs de monnaie électronique](/fr/docs/virtual-iban) donne les vraies réponses et les limites.
 
 ## 4. Rechercher un BIC déjà fourni
 

@@ -78,7 +78,7 @@ const SOFTWARE_APPLICATION = {
     {
       '@type': 'Offer',
       name: 'Lookup BIC',
-      description: 'Lookup BIC/SWIFT against 121k+ BIC entries: GLEIF (38k+ rows, with LEI), a public copy of the SWIFT directory frozen in January 2018 (about two thirds of the rows), and rows from the Bundesbank, SIX, NBP and EBA STEP2',
+      description: 'Lookup BIC/SWIFT against 120k+ BIC entries: GLEIF (38k+ rows, with LEI), a public copy of the SWIFT directory frozen in January 2018 (about two thirds of the rows), and rows from the Bundesbank, SIX, NBP and EBA STEP2',
       price: '0.003',
       priceCurrency: 'USD',
       eligibleQuantity: { '@type': 'QuantitativeValue', value: 1, unitText: 'request' },
@@ -130,9 +130,9 @@ const SOFTWARE_APPLICATION = {
   featureList: [
     'IBAN validation (ISO 13616 mod-97 + BBAN)',
     'Bank-code verdict against the national register (DE, AT, BE, SK, CZ, BG, CH, LI)',
-    'BIC/SWIFT lookup against 121k+ BIC entries; validation answers name the source of every BIC',
+    'BIC/SWIFT lookup against 120k+ BIC entries; validation answers name the source of every BIC',
     'Swiss BC-Nummer / IID lookup (1,100+ SIX BankMaster)',
-    'EMI / vIBAN / neobank issuer classification',
+    'Type of issuer: bank, digital bank, e-money institution or payment institution (a virtual-IBAN signal)',
     'SEPA Instant reachability flag',
     "VoP readiness of the payee's bank (Regulation (EU) 2024/886)",
     'Bank-level risk scoring (OFAC, EU, UN, FATF)',

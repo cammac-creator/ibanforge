@@ -38,6 +38,7 @@ import { isFcaRegisterConfigured } from '../lib/fca-register.js';
 // The first paragraph and the prices it quotes: read, never retyped (24/09/2026).
 import {
   NOT_WHAT_IT_IS,
+  TRY_DEMO_COUNTRY_URL,
   TRY_DEMO_URL,
   TRY_FORMAT_URL,
   frozenBicShare,
@@ -269,10 +270,9 @@ const buildRawSpec = () => ({
     description: 'Agent-oriented overview (llms.txt) with copy-paste examples',
     url: 'https://api.ibanforge.com/llms.txt',
   },
-  servers: [
-    { url: 'https://api.ibanforge.com', description: 'Production' },
-    { url: 'http://localhost:3000', description: 'Local development' },
-  ],
+  // Production alone. The published contract is what agents and code generators
+  // read: a second server on localhost gave them an address that answers nobody.
+  servers: [{ url: 'https://api.ibanforge.com', description: 'Production' }],
   paths: {
     '/v1/iban/validate': {
       post: {
@@ -283,11 +283,13 @@ const buildRawSpec = () => ({
           REST_TRIAL_WEEKLY_LIMIT +
           ' calls a week from one source address are served in full, bank and BIC included, with no key and no payment** (IPv6 counted per /64; the week is the ISO week in UTC and resets on ' +
           TRIAL_RESET +
-          '): send a real `iban` and the response carries a `trial` block with the count left this week, the reset instant, and how to take a key that needs no email at all. The trial covers this route only; the same validation costs 0.005 USDC via x402 (or a key or credit) beyond it. If you can only send a GET, the free structure check is GET ' +
-          TRY_FORMAT_URL +
-          ' (it does not name the bank), and real full answers on fixed example IBANs open at ' +
+          '): send a real `iban` and the response carries a `trial` block with the count left this week, the reset instant, and how to take a key that needs no email at all. The trial covers this route only; the same validation costs 0.005 USDC via x402 (or a key or credit) beyond it. If you can only send a GET, real full answers on fixed example IBANs (the bank and its BIC when the bank code of the example resolves) open at ' +
+          TRY_DEMO_COUNTRY_URL +
+          ' and ' +
           TRY_DEMO_URL +
-          '. The key that needs no email is another door: every endpoint, and ' +
+          ', and the free structure check is GET ' +
+          TRY_FORMAT_URL +
+          ' (it does not name the bank). The key that needs no email is another door: every endpoint, and ' +
           FREE_TIER_MONTHLY_LIMIT +
           ' requests a month once claimed (POST /v1/keys/claim with a 6-digit code mailed to an address you read); taken with an empty body it starts at ' +
           ANONYMOUS_MONTHLY_LIMIT +
@@ -3423,13 +3425,13 @@ const buildRawSpec = () => ({
           issuer: {
             type: 'object',
             description:
-              'Issuer classification for the institution behind the IBAN. Useful for vIBAN detection and KYC enrichment. Present when the IBAN is valid and either the BIC resolved or an official register names the holder of the bank code (see psd_registration).',
+              'Issuer classification for the institution behind the IBAN. A signal about virtual IBANs, never a proof: classic banks issue them too. Present when the IBAN is valid and either the BIC resolved or an official register names the holder of the bank code (see psd_registration).',
             properties: {
               type: {
                 type: ['string', 'null'],
                 enum: ['bank', 'digital_bank', 'emi', 'payment_institution', null],
                 description:
-                  'Type of financial institution (bank = traditional bank, digital_bank = neobank/challenger, emi = Electronic Money Institution, payment_institution = licensed PI). Null when we hold no support for a type: falling back to bank would be an assertion, and a payee pre-flight must not be handed one.',
+                  'Type of financial institution (bank = traditional bank, digital_bank = neobank/challenger, emi = Electronic Money Institution, payment_institution = payment institution). A curated type is a hand-kept label of what the institution is known for, not its licence. Null when we hold no support for a type: falling back to bank would be an assertion, and a payee pre-flight must not be handed one.',
               },
               name: {
                 type: 'string',
@@ -4285,7 +4287,10 @@ const buildRawSpec = () => ({
  * on the route, so it does not structurally match a uniform record. */
 interface OperationLike {
   requestBody?: unknown;
-  responses?: Record<string, { description?: string; content?: unknown }>;
+  responses?: Record<
+    string,
+    { description?: string; content?: unknown; headers?: Record<string, unknown> }
+  >;
 }
 
 const ERROR_CONTENT = {
@@ -4298,6 +4303,22 @@ const RATE_LIMIT_RESPONSE = {
     'Rate limit exceeded. Applied globally by the server, so any operation can answer it. Honour the Retry-After header; see https://api.ibanforge.com/rate-limits.yml',
   content: ERROR_CONTENT,
 };
+/**
+ * Sent with the 429 of the per-minute limiter (src/middleware/rate-limit.ts,
+ * `rate_limit_exceeded`). A route's own daily ceiling may answer 429 without it,
+ * so the header is declared and never `required`.
+ */
+const RETRY_AFTER_HEADER = {
+  description:
+    'Seconds to wait before the next call. Sent with `rate_limit_exceeded`; a daily ceiling of the route itself may answer 429 without it.',
+  schema: { type: 'integer', minimum: 1 },
+} as const;
+/** The one envelope an unexpected failure answers (`error: internal_error`, app.onError). */
+const INTERNAL_ERROR_RESPONSE = {
+  description:
+    'Unexpected failure, `error: internal_error`. It says nothing about the IBAN or the bank: never read it as an invalid IBAN.',
+  content: ERROR_CONTENT,
+};
 const PAYLOAD_TOO_LARGE_RESPONSE = {
   description:
     'Request body exceeds 256 KB. Applied globally to every operation that takes a body, before routing and before payment, so nothing is charged. Split the input (batch validation accepts up to 100 IBANs per call).',
@@ -4305,7 +4326,7 @@ const PAYLOAD_TOO_LARGE_RESPONSE = {
 };
 
 /**
- * Give every failure a schema, and declare the two global ones.
+ * Give every failure a schema, and declare the global ones.
  *
  * Done as a pass over the finished document rather than by editing 31
  * `responses` blocks by hand, because the property being defended is
@@ -4327,6 +4348,8 @@ function withErrorContract<T>(spec: T): T {
       const responses = operation.responses;
       if (!responses) continue;
       responses['429'] ??= { ...RATE_LIMIT_RESPONSE };
+      responses['429'].headers = { 'Retry-After': RETRY_AFTER_HEADER, ...responses['429'].headers };
+      responses['500'] ??= { ...INTERNAL_ERROR_RESPONSE };
       if (operation.requestBody) responses['413'] ??= { ...PAYLOAD_TOO_LARGE_RESPONSE };
       for (const [status, response] of Object.entries(responses)) {
         if (!/^[45]/.test(status)) continue;
@@ -4346,6 +4369,8 @@ const buildSpec = () => {
   // comes back the day the credential is set.
   if (!isFcaRegisterConfigured()) {
     delete (spec.paths as Record<string, unknown>)['/v1/gb/firm/{frn}'];
+    // Its tag leaves with it: a group without a route reads as a missing feature.
+    spec.tags = spec.tags.filter((t) => t.name !== 'UK register');
   }
   return spec;
 };

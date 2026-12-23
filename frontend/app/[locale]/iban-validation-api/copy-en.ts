@@ -30,12 +30,12 @@ export const COPY_EN: ApiPageCopy = {
     lead: "Yes. You need no key, no account and no card, and two of the three ways in open with a plain GET in your browser.",
     links: [
       {
-        href: "https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000",
-        body: "Free check of the structure and the mod-97 checksum of any IBAN you put in the address. It does not name the bank.",
-      },
-      {
         href: "https://api.ibanforge.com/v1/demo/DE",
         body: "A real full validation of a fixed example IBAN, with its date. The answer names the bank and its BIC, with the source, when the bank code of the example resolves. Replace DE by another two-letter country code: some official example IBANs carry a bank code that the national register allocates to nobody, and the answer then says so (not_allocated) instead of naming a bank.",
+      },
+      {
+        href: "https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000",
+        body: "Free check of the structure and the mod-97 checksum of any IBAN you put in the address. It does not name the bank.",
       },
     ],
     post: "To validate the IBAN of your choice, bank and BIC included, use the POST shown at the top of this page, with no key: that is the keyless trial, a weekly allowance counted per source address.",

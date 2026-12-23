@@ -376,8 +376,9 @@ describe("la question de celui qui ne peut pas envoyer de POST", () => {
     Omit<ComponentProps<typeof NextIntlClientProvider>, "children"> & { children?: ReactNode }
   >
 
+  // La démonstration d'abord (23.12.2026) : un lecteur garde la première adresse, autant que sa réponse nomme la banque.
   it.each(LOCALES)("%s : les deux adresses GET sont écrites en entier, dans le même ordre", (locale) => {
-    expect(RAW[locale].tryNow.links.map((l) => l.href)).toEqual([FORMAT, DEMO])
+    expect(RAW[locale].tryNow.links.map((l) => l.href)).toEqual([DEMO, FORMAT])
   })
 
   it.each(LOCALES)("%s : aucun chiffre de quota, aucun mot qui promet l'illimité", (locale) => {
@@ -387,7 +388,7 @@ describe("la question de celui qui ne peut pas envoyer de POST", () => {
   })
 
   it.each(LOCALES)("%s : le contrôle de format ne nomme pas la banque, et le dit", (locale) => {
-    expect(RAW[locale].tryNow.links[0].body).toMatch(/ne nomme pas la banque|does not name the bank|nennt die Bank nicht/)
+    expect(RAW[locale].tryNow.links[1].body).toMatch(/ne nomme pas la banque|does not name the bank|nennt die Bank nicht/)
   })
 
   it.each(LOCALES)("%s : la section est dans le HTML servi, avec ses deux liens cliquables, avant « Ce que vérifie un appel »", async (locale) => {

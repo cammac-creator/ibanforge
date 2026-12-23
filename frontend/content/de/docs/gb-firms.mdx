@@ -6,6 +6,8 @@ order: 11
 
 # Britische Institute — das Financial Services Register der FCA
 
+> **Noch nicht in Betrieb (23. Dezember 2026).** Auf `api.ibanforge.com` antwortet diese Route mit `503 not_configured`, ohne Kosten, und sie fehlt im OpenAPI-Vertrag. Diese Seite beschreibt, was sie nach der Freischaltung antwortet.
+
 Jedes Institut, das die Financial Conduct Authority beaufsichtigt, trägt eine **Firm Reference Number** (FRN): sechs Ziffern, sieben bei den jüngsten Registrierungen. Die FRN steht auf der Website des Instituts, in seinen Bedingungen und im [Financial Services Register](https://register.fca.org.uk/), dem öffentlichen Verzeichnis darüber, wer im Vereinigten Königreich wozu zugelassen ist. `GET /v1/gb/firm/:frn` beantwortet eine Frage zu einem Institut: **Was sagt das Register heute über dieses Institut?**
 
 Das ist eine andere Frage als die des [PRA-Blocks](/docs/data-sources), den eine `GB`-IBAN oder ein `GB`-BIC bereits trägt. Die Liste der Bank of England nennt die rund dreihundert Banken, die Einlagen entgegennehmen dürfen; das Financial Services Register führt jedes beaufsichtigte Institut — Zahlungsinstitute, E-Geld-Emittenten, Credit Unions, Wertpapierfirmen, Appointed Representatives, Institute, deren Zulassung endete — mit Status und Datum.

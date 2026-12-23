@@ -5,7 +5,7 @@
 
 Official **Model Context Protocol (MCP) server** for [IBANforge](https://ibanforge.com?src=npm-mcp).
 
-What works without a key: `validate_iban` goes through the keyless trial of the REST API, bank and BIC included; once the trial allowance is spent, it answers with the free format check only (structure and mod-97, flagged `_degraded` with `_scope: format_only`, no bank and no BIC) until the allowance returns. The free tools answer with no key at all. The REST API also has two addresses that open with a plain GET, for any reader that cannot send a POST: https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000 is a free structure and mod-97 check of any IBAN (it does not name the bank), and https://api.ibanforge.com/v1/demo returns real full answers on fixed example IBANs. `validate_payment_reference` checks a structured payment reference (RF, QR reference, Belgian OGM/VCS, Finnish viitenumero), not an IBAN. The allowances are under Free access below.
+What works without a key: `validate_iban` goes through the keyless trial of the REST API, bank and BIC included; once the trial allowance is spent, it answers with the free format check only (structure and mod-97, flagged `_degraded` with `_scope: format_only`, no bank and no BIC) until the allowance returns. The free tools answer with no key at all. The REST API also has two addresses that open with a plain GET, for any reader that cannot send a POST: https://api.ibanforge.com/v1/demo/DE returns a real full answer on a fixed example IBAN, bank and BIC included, and https://api.ibanforge.com/v1/iban/format?iban=DE89370400440532013000 is a free structure and mod-97 check of any IBAN (it does not name the bank). `validate_payment_reference` checks a structured payment reference (RF, QR reference, Belgian OGM/VCS, Finnish viitenumero), not an IBAN. The allowances are under Free access below.
 
 Check the bank behind an IBAN before you pay: validation in 89 countries, a bank-code verdict from the national register (DE, AT, BE, SK, CZ, BG, CH, LI at this release; the live list is in [llms.txt](https://api.ibanforge.com/llms.txt)), the bank and BIC with their source, the SEPA, SEPA Instant and VoP readiness of the bank, and bank-level sanctions (OFAC, EU, UN).
 
@@ -25,9 +25,9 @@ This README gives no figures on purpose: a published package stays as it is unti
 
 | Tool                  | Description                                                                                                              | Cost (USDC) |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------- |
-| `validate_iban`       | Validate a single IBAN (ISO 13616 mod-97), resolve BIC, classify issuer (bank/EMI/vIBAN), SEPA + VoP flags               | 0.005       |
+| `validate_iban`       | Validate a single IBAN (ISO 13616 mod-97), resolve BIC, type of issuer (bank, e-money or payment institution: a virtual-IBAN signal), SEPA + VoP flags               | 0.005       |
 | `batch_validate_iban` | Validate up to 100 IBANs in one call                                                                                     | 0.002 each  |
-| `lookup_bic`          | Lookup BIC/SWIFT against 121k+ BIC entries (38k+ LEI-enriched via GLEIF)                                                  | 0.003       |
+| `lookup_bic`          | Lookup BIC/SWIFT against 120k+ BIC entries (38k+ LEI-enriched via GLEIF)                                                  | 0.003       |
 | `lookup_ch_clearing`  | Lookup Swiss BC-Nummer / IID against 1,100+ SIX BankMaster entries — full rail participation (SIC, euroSIC, CHF instant) + QR-IID | 0.003       |
 | `check_compliance`    | Pre-payment check: IBAN + sanctions lists (OFAC, EU, UN) matched on the payee's bank (BIC8) and country, never on the payee's name + FATF + SEPA Instant + VoP readiness + risk score (0-100) | 0.02        |
 | `validate_payment_reference` | Validate a structured payment reference — RF/ISO 11649 ("SCOR"), Swiss QR reference ("QRR"), Belgian OGM/VCS, Finnish viitenumero — each against the dated document that publishes the rule. Supply an IBAN to get the QRR↔QR-IBAN pairing verdict (billed as one `validate_iban` call) | free |
@@ -171,7 +171,7 @@ After adding the server, ask your AI agent:
 ## Data sources
 
 - **Bank-code verdict**: the national registers of Germany (Bundesbank), Austria (OeNB), Belgium (NBB), Slovakia (NBS), the Czech Republic (ČNB), Bulgaria (BNB) and Switzerland and Liechtenstein (SIX BankMaster) at this release, where a code the register does not hold is `not_allocated`; elsewhere a partial register or a composite map, where a miss is not a refusal. The live list is in [llms.txt](https://api.ibanforge.com/llms.txt).
-- **121k+ BIC entries** (entries, not institutions). GLEIF and the national registers are refreshed monthly; the SwiftCodes rows are a public copy of the SWIFT directory frozen in January 2018, re-imported without changing, and still about two thirds of the directory. Exact live counts at [api.ibanforge.com/llms.txt](https://api.ibanforge.com/llms.txt). Sources:
+- **120k+ BIC entries** (entries, not institutions). GLEIF and the national registers are refreshed monthly; the SwiftCodes rows are a public copy of the SWIFT directory frozen in January 2018, re-imported without changing, and still about two thirds of the directory. Exact live counts at [api.ibanforge.com/llms.txt](https://api.ibanforge.com/llms.txt). Sources:
   - [PeterNotenboom/SwiftCodes](https://github.com/PeterNotenboom/SwiftCodes) (MIT-licensed public copy of the SWIFT directory, data frozen in January 2018)
   - [GLEIF](https://www.gleif.org) BIC-LEI mapping (the only rows with LEI codes, 38k+)
   - EBA Clearing STEP2 SCT (official SEPA Reachable PSPs directory)
@@ -179,7 +179,7 @@ After adding the server, ask your AI agent:
   - NBP EWIB (official Polish bank registry)
   - SIX Group BankMaster (Swiss BICs)
 - **1,100+ BC-Nummern** from the official [SIX BankMaster](https://www.six-group.com/en/products-services/banking-services/bank-master-data.html) CSV
-- **EMI / vIBAN classification** from a curated set of non-bank issuers (EMIs, payment institutions, digital banks) and, for Spanish bank codes, the EBA PSD2 register; the live count is served at [llms.txt](https://api.ibanforge.com/llms.txt)
+- **Type of issuer** from a curated set of non-bank issuers (EMIs, payment institutions, digital banks) and, for Spanish bank codes, the EBA PSD2 register; the live count is served at [llms.txt](https://api.ibanforge.com/llms.txt)
 - **VoP readiness** from the EPC Verification of Payee scheme register (`vop.csv`), refreshed weekly with the other compliance lists
 - **Sanctions** from the OFAC, EU and UN lists, matched on the payee's bank (BIC8) and country, never on the payee's name
 

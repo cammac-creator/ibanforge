@@ -12,6 +12,10 @@ IBANforge prüft die **Struktur einer IBAN** und sucht **verfügbare Bankreferen
 
 Der Dienst bestätigt weder die Existenz des Kontos noch dessen Inhaber. Sanktionsindikatoren betreffen das Institut und das Land, nicht den genannten Zahlungsempfänger. Ein gültiges Ergebnis ist keine Zahlungsfreigabe.
 
+## Was die API zu einer IBAN liefert
+
+Ein Aufruf von `POST /v1/iban/validate` liefert den **Banknamen** und den **BIC** mit Quelle (und deren Datum, wenn die Quelle eines trägt), einen Befund zum Bankcode, die SEPA-Verfahren, den Eintrag im VoP-Register und die **Art des Instituts** in `issuer.type`: `bank`, `digital_bank`, `emi` (E-Geld-Institut) oder `payment_institution`. Dieses letzte Feld hilft, ein Konto bei einem E-Geld-Institut zu erkennen; es beweist nicht, dass eine IBAN virtuell ist ([was es sagen kann und was nicht](/de/docs/virtual-iban)). Die API deckt 89 IBAN-Länder ab. Vorausbezahlte Prüfungen kosten **4 $ je 1.000**, und ein mit einem Code per E-Mail bestätigter Schlüssel gibt 200 Anfragen im Monat ohne Kosten.
+
 ## Den passenden Einstieg wählen
 
 | Ihr Bedarf | Einstieg |
@@ -20,6 +24,8 @@ Der Dienst bestätigt weder die Existenz des Kontos noch dessen Inhaber. Sanktio
 | Eine Lieferantendatei für die Migration vorbereiten | [Dateiprüfung mit getrennten Vorschlägen](/de/blog/2026-09-02-missing-bank-details-before-an-erp-migration) |
 | Eine per OCR extrahierte IBAN prüfen | [Anwendungsfälle, Grenzen und Prüffälle](/de/blog/2026-04-02-iban-validation-use-cases) |
 | Ohne vollständigen eigenen Client automatisieren | [Rezepte für Python, SDK, Sheets und n8n](/de/docs/recipes) |
+| Eine Bank von einem E-Geld-Institut unterscheiden | [Virtuelle IBANs und E-Geld-Institute](/de/docs/virtual-iban) |
+| openIBAN ersetzen | [Von openIBAN wechseln, Feld für Feld](/de/alternatives/openiban) |
 | Einem Agenten Werkzeuge bereitstellen | [MCP und Zugang je Transport](/de/docs/mcp) |
 
 Im [Playground](/de/playground) können Sie eine Antwort im Browser ansehen. Für eine ganze Datei ohne Integration zeigt die [Prüfseite](/de/audit) einen Musterbericht und eine kostenlose Vorschau vor einem Kauf.

@@ -4,7 +4,7 @@
 
     <section style="background:#14263f;color:#f5f1e6;padding:48px 24px;text-align:center;border-radius:10px;">
         <h1 style="font-size:2.4rem;margin:0 0 12px;font-weight:700;color:#f5f1e6;">IBANforge Bank Auto-fill</h1>
-        <p style="font-size:1.2rem;margin:0 auto;max-width:640px;">Type an IBAN, get the BIC and bank name filled in automatically. No manual bank setup, no list of 121,000 BIC entries to maintain.</p>
+        <p style="font-size:1.2rem;margin:0 auto;max-width:640px;">Type an IBAN, get the BIC and bank name filled in automatically. No manual bank setup, no list of 120,000 BIC entries to maintain.</p>
         <p style="display:inline-block;margin:24px 0 0;padding:8px 18px;border:1px solid rgba(245,241,230,0.45);border-radius:999px;font-size:0.95rem;">Free &middot; AGPL-3 &middot; Odoo 18.0</p>
         <p style="margin:20px 0 0;"><a href="https://ibanforge.com/docs/api-keys?utm_source=odoo" target="_blank" rel="noreferrer noopener" style="display:inline-block;padding:14px 28px;background:#c8742f;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;font-size:1.05rem;">Get a free API key</a></p>
     </section>
@@ -14,7 +14,7 @@
         <p style="font-size:1.05rem;color:#44515f;">
             Odoo validates the IBAN format, but it never fills the BIC or the bank name for you.
             The OCA <code>base_bank_from_iban</code> module only matches a bank if you have already
-            created it with its national code by hand. Nobody pre-configures 121,000 BIC entries.
+            created it with its national code by hand. Nobody pre-configures 120,000 BIC entries.
         </p>
         <p style="font-size:1.05rem;color:#44515f;">
             IBANforge resolves the BIC and the bank name from a worldwide database in a single API
@@ -56,7 +56,7 @@
                     <td style="padding:12px 14px;border-bottom:1px solid #e3e8ee;">Worldwide BIC database</td>
                     <td style="padding:12px 14px;border-bottom:1px solid #e3e8ee;color:#b3342f;font-weight:600;">No</td>
                     <td style="padding:12px 14px;border-bottom:1px solid #e3e8ee;color:#b3342f;font-weight:600;">No (manual local mapping)</td>
-                    <td style="padding:12px 14px;border-bottom:1px solid #e3e8ee;color:#2a7f3f;font-weight:600;">Yes (121k+ BIC entries, 89 IBAN countries)</td>
+                    <td style="padding:12px 14px;border-bottom:1px solid #e3e8ee;color:#2a7f3f;font-weight:600;">Yes (120k+ BIC entries, 89 IBAN countries)</td>
                 </tr>
                 <tr>
                     <td style="padding:12px 14px;border-bottom:1px solid #e3e8ee;">SEPA / risk / clearing indicators</td>

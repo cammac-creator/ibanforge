@@ -465,6 +465,11 @@
         "rechargeExisting": "Sie haben schon einen Schlüssel? Laden Sie ihn über <account>Ihr Konto</account> auf: Die Credits landen auf genau diesem Schlüssel, an Ihrer Integration ändert sich nichts."
       }
     },
+    "migrate": {
+      "label": "Sie kommen von openIBAN?",
+      "text": "Sehen Sie Feld für Feld, was sich ändert, bevor Sie eine Integration umstellen.",
+      "cta": "Von openIBAN wechseln"
+    },
     "oem": {
       "label": "Editor / OEM",
       "text": "Benötigen Sie 50 000 Anfragen pro Monat, ein schriftliches SLA oder Supportzusagen? Editor/OEM beginnt bei 149 $ pro Monat. Eine gewöhnliche Integration ist mit Pro innerhalb der Grenzen und Bedingungen des Tarifs möglich.",

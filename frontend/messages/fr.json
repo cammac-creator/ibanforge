@@ -465,6 +465,11 @@
         "rechargeExisting": "Vous avez déjà une clé ? Rechargez-la depuis <account>votre compte</account> : les crédits arrivent sur cette même clé, rien à changer dans votre intégration."
       }
     },
+    "migrate": {
+      "label": "Vous venez d’openIBAN ?",
+      "text": "Voir ce qui change champ par champ avant de déplacer une intégration.",
+      "cta": "Passer d’openIBAN à IBANforge"
+    },
     "oem": {
       "label": "Éditeur / OEM",
       "text": "Besoin de 50 000 requêtes par mois, d’un SLA écrit ou d’engagements de support ? L’offre éditeur/OEM démarre à 149 $ par mois. Une intégration ordinaire peut utiliser Pro, dans les limites et conditions de l’offre.",

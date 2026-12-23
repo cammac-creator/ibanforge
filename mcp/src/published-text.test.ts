@@ -226,7 +226,7 @@ describe('les motifs eux-mêmes', () => {
     'a 6-digit code mailed to an address',
     '0.002 USDC per IBAN (e.g. 10 IBANs = 0.02, 100 IBANs = 0.20)',
     'Requests time out after 30 seconds',
-    '121k+ BIC entries',
+    '120k+ BIC entries',
     'Validation in 89 countries',
   ])('laisse passer un autre nombre : %s', (line) => {
     expect(QUOTA_FIGURES.some((p) => p.test(line))).toBe(false);

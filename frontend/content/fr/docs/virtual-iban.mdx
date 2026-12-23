@@ -1,0 +1,64 @@
+---
+title: "IBAN virtuels et émetteurs de monnaie électronique"
+description: "Distinguer une banque d’un établissement de monnaie électronique ou de paiement derrière un IBAN, en un appel d’API, et savoir ce qu’aucune API ne peut dire d’un IBAN virtuel."
+order: 7
+---
+
+# Détecter un IBAN virtuel ou un émetteur de monnaie électronique
+
+**Réponse courte.** Rien dans le numéro ne signale qu’un IBAN est virtuel : aucune API ne peut donc le lire dans le numéro seul. Ce qu’une API peut faire, c’est nommer l’établissement derrière le code bancaire et dire de quel genre il est. IBANforge le rend dans `issuer.type`, dans la même réponse que le nom de la banque, le BIC et leur source : `bank` (banque), `digital_bank` (banque en ligne), `emi` (établissement de monnaie électronique) ou `payment_institution` (établissement de paiement).
+
+## Quelle API reconnaît un émetteur comme Wise ou Revolut avant de payer un fournisseur ?
+
+Un seul appel à `POST /v1/iban/validate` suffit. Voici de vraies réponses de l’API, relevées le 23 décembre 2026. Les quatre premiers IBAN sont composés d’un code bancaire public et d’un numéro de compte à zéro, le dernier est l’exemple documentaire de l’Allemagne ; aucun n’est le compte d’un client.
+
+| IBAN | `issuer.name` | `issuer.type` | `bic.code` |
+|---|---|---|---|
+| `LT963007300000000000` | Wise | `emi` | TRWIBEB1XXX |
+| `LT803500000000000000` | Paysera | `emi` | EVIULT2VXXX |
+| `LT203250000000000000` | Revolut | `digital_bank` | REVOLT21XXX |
+| `DE22100110010000000000` | N26 | `digital_bank` | NTSBDEB1XXX |
+| `DE89370400440532013000` | Commerzbank | `bank` | COBADEFFXXX |
+
+Le premier essai ne demande pas de clé (l’essai sans clé, une allocation par semaine et par adresse source) :
+
+```bash
+curl -s -X POST https://api.ibanforge.com/v1/iban/validate \
+  -H "Content-Type: application/json" \
+  -d '{"iban":"LT963007300000000000"}'
+```
+
+Le bloc à lire dans la réponse :
+
+```json
+"issuer": {
+  "type": "emi",
+  "name": "Wise",
+  "classification": "curated"
+}
+```
+
+## Comment lire `issuer`
+
+- **`classification: "curated"`** : l’établissement est dans la liste qu’IBANforge tient à jour. Le type est une identification positive.
+- **`classification: "default"`** : il n’y est pas. `type: "bank"` est alors une présomption, parce que la plupart des détenteurs d’un BIC sont des banques.
+- **`classification: "register"`** : le type a été lu dans un registre officiel (aujourd’hui pour l’Espagne).
+- **`type: null`** : le détenteur du BIC est nommé, mais son type n’est pas établi.
+- **Pas de bloc `issuer`** : aucun établissement trouvé pour ce code bancaire.
+- **Un type `curated` est une étiquette, pas un agrément.** Il dit pour quoi l’établissement est connu. Certains fournisseurs de comptes pour des tiers ont un agrément bancaire complet. L’agrément lui-même se lit dans les [registres de l’ABE](https://www.eba.europa.eu/risk-and-data-analysis/data/registers).
+
+## Ce qu’il ne peut pas dire
+
+- **Une banque classique émet aussi des IBAN virtuels**, par exemple pour une entreprise qui veut un numéro par client. Ceux-là répondent `bank`. « Pas signalé » ne veut pas dire « pas virtuel ».
+- **Un compte de monnaie électronique n’est pas un signe de fraude.** Beaucoup d’entreprises y sont payées de bonne foi.
+- **Ni le titulaire ni l’existence du compte ne sont contrôlés.** Pour un virement en euros, le contrôle du nom est la vérification du bénéficiaire (VoP) : la banque ou le prestataire du payeur la demande, la banque du bénéficiaire y répond.
+
+## S’en servir avant de payer
+
+1. Valider l’IBAN quand les coordonnées bancaires d’un fournisseur sont créées ou modifiées.
+2. Si elles passent d’une banque classique à un `emi`, une `payment_institution` ou une `digital_bank`, suspendre le changement et le confirmer auprès d’un contact déjà connu, jamais celui que donne le message.
+3. Garder `issuer.name`, `issuer.type`, `bic.source` et la date avec la décision.
+
+## Depuis un agent d’IA
+
+L’outil MCP `validate_iban` rend le même bloc `issuer`. Le serveur hébergé est `https://api.ibanforge.com/mcp` ; le [guide MCP](/fr/docs/mcp) donne le réglage pour chaque assistant. Pour un fichier entier, la [validation par lot](/fr/docs/iban-batch) prend jusqu’à 100 IBAN par appel. Les autres champs sont dans la [référence de validation](/fr/docs/iban-validate), et les prix sur la [page des prix](/fr/pricing).

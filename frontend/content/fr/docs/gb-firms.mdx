@@ -6,6 +6,8 @@ order: 11
 
 # Établissements britanniques — le Financial Services Register de la FCA
 
+> **Pas encore en service (23 décembre 2026).** Sur `api.ibanforge.com`, cette route répond `503 not_configured`, sans rien débiter, et elle ne figure pas dans le contrat OpenAPI. Cette page décrit ce qu’elle répondra une fois en service.
+
 Chaque établissement que régule la Financial Conduct Authority porte un **Firm Reference Number** (FRN) : six chiffres, sept pour les enregistrements les plus récents. Le FRN figure sur le site de l'établissement, dans ses conditions, et sur le [Financial Services Register](https://register.fca.org.uk/), le registre public de qui est autorisé à faire quoi au Royaume-Uni. `GET /v1/gb/firm/:frn` répond à une question sur un établissement : **que dit le registre à son sujet, aujourd'hui ?**
 
 C'est une autre question que celle du [bloc PRA](/docs/data-sources) qu'un IBAN ou un BIC `GB` porte déjà. La liste de la Bank of England nomme les quelque trois cents banques autorisées à recevoir des dépôts ; le Financial Services Register tient chaque établissement régulé — établissements de paiement, émetteurs de monnaie électronique, credit unions, entreprises d'investissement, appointed representatives, établissements dont l'agrément a pris fin — avec son statut et sa date.

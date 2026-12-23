@@ -662,3 +662,47 @@ describe('real answers validate against the served contract', () => {
     expect(withoutAddress).toBeGreaterThan(0);
   });
 });
+
+/**
+ * What a code generator or an agent takes from the contract without reading the
+ * prose (audit of 22/12/2026): one address that answers, no group without a
+ * route, and the two failures every route can give, the wait of a 429 included.
+ */
+describe('the contract an agent can act on', () => {
+  type Contract = {
+    servers: Array<{ url: string }>;
+    tags: Array<{ name: string }>;
+    paths: Record<string, Record<string, ContractOperation>>;
+  };
+  type ContractOperation = {
+    tags?: string[];
+    responses?: Record<string, { headers?: Record<string, unknown> }>;
+  };
+  // Production has no FCA Register credential: the contract it publishes is this one.
+  const contract = (): Contract => buildSpec() as unknown as Contract;
+  const operations = (spec: Contract): Array<[string, ContractOperation]> =>
+    Object.entries(spec.paths).flatMap(([path, item]) =>
+      Object.entries(item)
+        .filter(([, op]) => op.responses)
+        .map(([method, op]): [string, ContractOperation] => [`${method} ${path}`, op]),
+    );
+
+  it('names production as its only server', () => {
+    expect(contract().servers.map((s) => s.url)).toEqual(['https://api.ibanforge.com']);
+  });
+
+  it('declares no tag without an operation', () => {
+    const spec = contract();
+    const used = new Set(operations(spec).flatMap(([, op]) => op.tags ?? []));
+    expect(spec.tags.map((t) => t.name).filter((name) => !used.has(name))).toEqual([]);
+  });
+
+  it('declares Retry-After on every 429 and a 500 on every operation', () => {
+    const all = operations(contract());
+    expect(all.length).toBeGreaterThan(30);
+    for (const [name, op] of all) {
+      expect(op.responses?.['429']?.headers, name).toHaveProperty('Retry-After');
+      expect(op.responses, name).toHaveProperty('500');
+    }
+  });
+});

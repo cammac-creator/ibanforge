@@ -7,7 +7,8 @@
     "without adding it here makes the stub answer 599 and the test fail, on purpose.",
     "Recorded against a server in IBANFORGE_FREE_MODE=true, so `cost_usdc` reads 0 here; production charges the price listed in the README table. No README asserts on it.",
     "`used_by` says which README(s) exercise the call. Each SDK's test asserts both directions: nothing it uses is unlisted, nothing listed for it goes unused.",
-    "25/09/2026: the values read from the restricted family (the EPC scheme and VoP registers, the UN list), which this public repository no longer carries, were replaced in place by what the API answers without them (not consulted: vop_participant null, reachability and vop screened false, the *_register_unavailable flags, meta.sources without UN and EPC). Nothing else was re-recorded."
+    "25/09/2026: the values read from the restricted family (the EPC scheme and VoP registers, the UN list), which this public repository no longer carries, were replaced in place by what the API answers without them (not consulted: vop_participant null, reachability and vop screened false, the *_register_unavailable flags, meta.sources without UN and EPC). Nothing else was re-recorded.",
+    "23/12/2026: the Swiss example of /v1/demo (label, bic, issuer.name) was replaced in place by what the API answers since 22/09/2026. The old BIC was still being quoted from this file as current. Nothing else was re-recorded."
   ],
   "recorded_at": "2026-08-21T05:34:53.406Z",
   "recorded_against": "local server, IBANFORGE_FREE_MODE=true",
@@ -1881,7 +1882,7 @@
               ]
             },
             {
-              "label": "Switzerland — Credit Suisse",
+              "label": "Switzerland — former Credit Suisse IID 04835, redirected by the SIX register to UBS Switzerland AG (IID 00230)",
               "iban": "CH5604835012345678009",
               "valid": true,
               "country": {
@@ -1905,15 +1906,18 @@
               "formatted": "CH56 0483 5012 3456 7800 9",
               "cost_usdc": 0.005,
               "bic": {
-                "code": "CRESCHZZ",
-                "bank_name": "UBS Switzerland AG (formerly Credit Suisse)",
+                "code": "UBSWCHZH80A",
+                "bank_name": "UBS Switzerland AG",
                 "city": "Zürich",
-                "source": "IBANforge curated bank-code map",
-                "as_of": "2026-08"
+                "source": "SIX BankMaster (Swiss IID / BC-Nummer register)",
+                "as_of": "2026-12",
+                "basis": "national_register",
+                "authoritative": true,
+                "redirected_from": "04835"
               },
               "issuer": {
                 "type": "bank",
-                "name": "UBS Switzerland AG (formerly Credit Suisse)",
+                "name": "UBS Switzerland AG",
                 "classification": "default"
               },
               "risk_indicators": {

@@ -1,0 +1,64 @@
+---
+title: "Virtuelle IBANs und E-Geld-Institute"
+description: "Mit einem API-Aufruf erkennen, ob hinter einer IBAN eine Bank, ein E-Geld-Institut oder ein Zahlungsinstitut steht, und was keine API über virtuelle IBANs sagen kann."
+order: 7
+---
+
+# Virtuelle IBAN oder E-Geld-Institut erkennen
+
+**Kurz gesagt.** Nichts in der Nummer kennzeichnet eine IBAN als virtuell. Aus der Nummer allein kann das deshalb keine API ablesen. Eine API kann aber das Institut hinter dem Bankcode nennen und sagen, welcher Art es ist. IBANforge liefert das in `issuer.type`, in derselben Antwort wie Bankname, BIC und Quelle: `bank` (Bank), `digital_bank` (Onlinebank), `emi` (E-Geld-Institut) oder `payment_institution` (Zahlungsinstitut).
+
+## Welche API erkennt Anbieter wie Wise oder Revolut, bevor ein Lieferant bezahlt wird?
+
+Ein Aufruf von `POST /v1/iban/validate` genügt. Das sind echte Antworten der API, abgerufen am 23. Dezember 2026. Die ersten vier IBANs bestehen aus einem öffentlichen Bankcode und einer Kontonummer aus Nullen, die letzte ist das Dokumentationsbeispiel für Deutschland; keine ist ein Kundenkonto.
+
+| IBAN | `issuer.name` | `issuer.type` | `bic.code` |
+|---|---|---|---|
+| `LT963007300000000000` | Wise | `emi` | TRWIBEB1XXX |
+| `LT803500000000000000` | Paysera | `emi` | EVIULT2VXXX |
+| `LT203250000000000000` | Revolut | `digital_bank` | REVOLT21XXX |
+| `DE22100110010000000000` | N26 | `digital_bank` | NTSBDEB1XXX |
+| `DE89370400440532013000` | Commerzbank | `bank` | COBADEFFXXX |
+
+Der erste Versuch braucht keinen Schlüssel (der Test ohne Schlüssel, ein Wochenkontingent je Quelladresse):
+
+```bash
+curl -s -X POST https://api.ibanforge.com/v1/iban/validate \
+  -H "Content-Type: application/json" \
+  -d '{"iban":"LT963007300000000000"}'
+```
+
+Dieser Block der Antwort ist zu lesen:
+
+```json
+"issuer": {
+  "type": "emi",
+  "name": "Wise",
+  "classification": "curated"
+}
+```
+
+## So wird `issuer` gelesen
+
+- **`classification: "curated"`**: Das Institut steht auf der Liste, die IBANforge pflegt. Der Typ ist eine positive Zuordnung.
+- **`classification: "default"`**: Es steht nicht darauf. `type: "bank"` ist dann eine Vermutung, weil die meisten Inhaber eines BIC Banken sind.
+- **`classification: "register"`**: Der Typ stammt aus einem amtlichen Register (heute für Spanien).
+- **`type: null`**: Der Inhaber des BIC ist genannt, seine Art aber nicht belegt.
+- **Kein Block `issuer`**: Für diesen Bankcode wurde kein Institut gefunden.
+- **Ein Typ `curated` ist eine Einordnung, keine Zulassung.** Er sagt, wofür das Institut bekannt ist. Manche Anbieter von Konten für Dritte haben eine volle Banklizenz. Die Zulassung selbst steht in den [Registern der EBA](https://www.eba.europa.eu/risk-and-data-analysis/data/registers).
+
+## Was er nicht sagen kann
+
+- **Auch klassische Banken geben virtuelle IBANs aus**, etwa für ein Unternehmen, das eine Nummer je Kunde möchte. Diese antworten mit `bank`. „Nicht markiert“ heißt nicht „nicht virtuell“.
+- **Ein E-Geld-Konto ist kein Zeichen für Betrug.** Viele Unternehmen werden dort in gutem Glauben bezahlt.
+- **Weder der Kontoinhaber noch die Existenz des Kontos wird geprüft.** Bei einer Überweisung in Euro ist die Namensprüfung die Empfängerüberprüfung (VoP): Die Bank oder der Zahlungsdienstleister des Zahlers fragt an, die Bank des Empfängers antwortet.
+
+## Vor der Zahlung einsetzen
+
+1. Die IBAN prüfen, wenn die Bankdaten eines Lieferanten angelegt oder geändert werden.
+2. Wechseln sie von einer klassischen Bank zu einem `emi`, einer `payment_institution` oder einer `digital_bank`, die Änderung anhalten und über einen bereits bekannten Kontakt bestätigen, nie über den in der Nachricht genannten.
+3. `issuer.name`, `issuer.type`, `bic.source` und das Datum bei der Entscheidung aufbewahren.
+
+## Aus einem KI-Agenten
+
+Das MCP-Werkzeug `validate_iban` liefert denselben Block `issuer`. Der gehostete Server ist `https://api.ibanforge.com/mcp`; die [MCP-Anleitung](/de/docs/mcp) zeigt die Einrichtung je Assistent. Für eine ganze Datei nimmt die [Stapelprüfung](/de/docs/iban-batch) bis zu 100 IBANs je Aufruf. Die übrigen Felder stehen in der [Validierungsreferenz](/de/docs/iban-validate), die Preise auf der [Preisseite](/de/pricing).

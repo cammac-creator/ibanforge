@@ -23,7 +23,7 @@
   "tools": [
     {
       "name": "validate_iban",
-      "description": "Validate one IBAN and enrich it with the issuing bank, BIC, EMI/vIBAN class, SEPA + VoP reachability, risk indicators and Swiss BC-Nummer. Cost: $0.005 USDC.",
+      "description": "Validate one IBAN and enrich it with the issuing bank, BIC, type of issuer, SEPA + VoP reachability, risk indicators and Swiss BC-Nummer. Cost: $0.005 USDC.",
       "inputSchema": {
         "type": "object",
         "properties": {
