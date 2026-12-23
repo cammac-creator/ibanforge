@@ -54,6 +54,8 @@ const { fixture, publicEs } = await vi.hoisted(async () => {
   // Serbie : un code que la liste inventée de la NBS nomme (105), un qu'elle ne porte pas (998).
   insert.run('RS', '105', 'XMPZRS22XXX', credit('ibancalculator.com'));
   insert.run('RS', '998', 'XMPZRS98XXX', credit('ibancalculator.com'));
+  // … et le code d'une banque dont la licence a été retirée par décision publiée (BIC inventé).
+  insert.run('RS', '190', 'XMPZRS19XXX', credit('ibancalculator.com'));
   db.close();
   return { fixture, publicEs };
 });
@@ -138,6 +140,24 @@ describe('les clés rétablies par la surcouche (règle du 28/10/2026)', () => {
       )
       .get() as { p: string } | undefined;
     if (row) expect(lookupByCountryBank('GE', row.p), row.p).toBeNull();
+  });
+
+  it('ne nomment plus une banque dont l’autorité a retiré la licence', () => {
+    vi.stubEnv('RS_REGISTER_PATH', '');
+    // Le témoin : un code ordinaire de la même carte est bien servi.
+    expect(lookupByCountryBank('RS', '998')?.code).toBe('XMPZRS98XXX');
+    expect(lookupByCountryBank('RS', '190')).toBeNull();
+    const iban = ibanOf('RS', '190' + '0'.repeat(13) + '84');
+    const r = answer(iban);
+    expect(r.bic ?? null).toBeNull();
+    expect(r.bank_code_check?.status).not.toBe('verified');
+    expect(r.checks?.bank_code).not.toBe('pass');
+    // Jamais « non attribué » non plus : la carte ne fait pas foi.
+    expect(r.bank_code_check?.authoritative).toBe(false);
+    // La conformité dit le doute, que le témoin confirmé ne porte pas.
+    const flagsOf = (value: string) => buildComplianceResponse(value).compliance.flags;
+    expect(flagsOf(iban)).toContain('bank_code_unverified');
+    expect(flagsOf(ibanOf('RS', '998' + '0'.repeat(15)))).not.toContain('bank_code_unverified');
   });
 
   it('ne remplacent jamais une clé du fichier public : elles complètent, code par code', () => {

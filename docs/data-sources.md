@@ -1085,6 +1085,10 @@ imprime « list dated 2026-09-01 » et « read by IBANforge on <jour de lecture>
   `RS_REGISTER_PATH` (chemin absolu), comme pour `GR_REGISTER_PATH`. Depuis le 23/12/2026, le remplacement passe par `PUT /v1/admin/private-registers/<pays>`. Prouver ensuite
   `RS35160000012345678956` : « BANCA INTESA AKCIONARSKO DRUŠTVO BEOGRAD », `DBDBRSBGXXX`, un `register` qui
   commence par « Source: National Bank of Serbia ».
+- **Licence retirée (23/12/2026)** : la liste NBS du 31/10/2026 porte une banque de moins, ALTA banka, dont la Banque
+  nationale de Serbie a retiré la licence (communiqué `https://nbs.rs/sr_RS/scripts/showcontent/index.html?id=21850`, ouvert et lu
+  le 23/12/2026). Son code ne doit plus être confirmé par une autre source : `REVOKED_BANK_CODES` (`src/lib/bic-lookup.ts`)
+  l'écarte de la carte composite. Un code perdu par un registre se cherche d'abord là : licence retirée, fusion ou page tronquée.
 - **Relecture à la main** : `npx tsx scripts/seed-rs-register.ts --check` compare sans écrire (sortie 1 si le
   document a changé) ; sans `--check` le fichier est réécrit ; la disparition d'un code demande
   `--accept-loss`. Aucun workflow ne relit la page.
