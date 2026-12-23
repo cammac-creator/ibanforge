@@ -2812,7 +2812,7 @@
           "ibancom": "Annual subscription: €530/year (2,000 lookups) to €4,150/year (unlimited), 1-year minimum, VAT excl.",
           "ibanapi": "Prepaid credits that expire with the plan: $15 for 60 days (2,000 basic + 400 bank lookups) to $115 for a year (30,000 + 5,000).",
           "libs": "Free, under open-source licences. Your time is the cost.",
-          "abstract": "Standard, shown by default (billed annually): $63/month for 60,000 requests a year, 25 requests/second. Billed monthly: $69/month for 5,000 requests a month. Free: 100 requests, 1 request/second. Re-read on 9 November 2026, as the page shows them in a browser."
+          "abstract": "Standard, shown by default (billed annually): $63/month for 60,000 requests a year, 25 requests/second. Billed monthly: $69/month for 5,000 requests a month. Free: 100 requests, 1 request/second."
         },
         "example": {
           "label": "2,000 validations with bank data",

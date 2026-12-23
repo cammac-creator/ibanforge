@@ -2812,7 +2812,7 @@
           "ibancom": "Abonnement annuel : 530 €/an (2 000 lookups) à 4 150 €/an (illimité), engagement 1 an, hors TVA.",
           "ibanapi": "Crédits prépayés qui expirent avec le plan : 15 $ pour 60 jours (2 000 basiques + 400 recherches banque) à 115 $ pour un an (30 000 + 5 000).",
           "libs": "Gratuit, sous licences open source. Le coût, c'est votre temps.",
-          "abstract": "Standard, vue par défaut (facturation annuelle) : 63 $/mois pour 60 000 requêtes par an, 25 requêtes/seconde. En facturation mensuelle : 69 $/mois pour 5 000 requêtes par mois. Gratuit : 100 requêtes, 1 requête/seconde. Relus le 9 novembre 2026, tels que la page les affiche dans un navigateur."
+          "abstract": "Standard, vue par défaut (facturation annuelle) : 63 $/mois pour 60 000 requêtes par an, 25 requêtes/seconde. En facturation mensuelle : 69 $/mois pour 5 000 requêtes par mois. Gratuit : 100 requêtes, 1 requête/seconde."
         },
         "example": {
           "label": "2 000 validations avec données bancaires",
