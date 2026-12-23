@@ -45,7 +45,7 @@ Dieser Block der Antwort ist zu lesen:
 - **`classification: "default"`**: Es steht nicht darauf. `type: "bank"` ist dann eine Vermutung, weil die meisten Inhaber eines BIC Banken sind.
 - **`classification: "register"`**: Der Typ stammt aus einem amtlichen Register (heute für Spanien).
 - **`type: null`**: Der Inhaber des BIC ist genannt, seine Art aber nicht belegt.
-- **Kein Block `issuer`**: Für diesen Bankcode wurde kein Institut gefunden.
+- **Kein Block `issuer`**: Es wurde kein BIC aufgelöst, und kein amtliches Register gab eine Art an. `bank_code_check.institution` kann das Institut trotzdem nennen.
 - **Ein Typ `curated` ist eine Einordnung, keine Zulassung.** Er sagt, wofür das Institut bekannt ist. Manche Anbieter von Konten für Dritte haben eine volle Banklizenz. Die Zulassung selbst steht in den [Registern der EBA](https://www.eba.europa.eu/risk-and-data-analysis/data/registers).
 
 ## Was er nicht sagen kann

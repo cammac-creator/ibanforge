@@ -45,7 +45,7 @@ The block to read in the answer:
 - **`classification: "default"`**: it is not on that list. `type: "bank"` is then a presumption, because most holders of a BIC are banks.
 - **`classification: "register"`**: the type was read in an official register (today for Spain).
 - **`type: null`**: the holder of the BIC is named, but its type is not established.
-- **No `issuer` block**: no institution was found for this bank code.
+- **No `issuer` block**: no BIC was resolved and no official register gave a type. `bank_code_check.institution` can still name the institution.
 - **A curated type is a label, not a licence.** It says what the institution is known for. Some providers of accounts for third parties hold a full banking licence. The licence itself is in the [EBA registers](https://www.eba.europa.eu/risk-and-data-analysis/data/registers).
 
 ## What it cannot tell you

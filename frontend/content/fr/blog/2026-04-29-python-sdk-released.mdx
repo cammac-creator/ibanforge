@@ -36,7 +36,7 @@ client = IBANforge()  # pas de clé
 fmt = client.format_iban("CH9300762011623852957")
 print(fmt["valid"], fmt["bban"]["bank_code"])
 print(fmt["upgrade_to_full_validation"])
-# -> "POST /v1/iban/validate ($0.005) — adds BIC, SEPA, VoP, sanctions, Swiss BC-Nummer."
+# -> "valid: true here means the IBAN is well formed (length, structure, mod-97), nothing more. ..."
 ```
 
 Chaque réponse free embarque ce hint `upgrade_to_full_validation` — un agent qui veut plus de profondeur sait directement où aller, sans passer par la doc.
@@ -77,7 +77,7 @@ out = asyncio.run(validate_many(ibans))
 
 Pour des batches au-delà de quelques dizaines d'IBAN, préférez `validate_batch(ibans)` à `asyncio.gather` : un seul aller-retour HTTP coûte moins que N, et le prix par IBAN tombe à 0,002 $.
 
-## Quota gratuit avec fallback x402 automatique
+## Quota gratuit, puis une voie x402
 
 La plupart des API fintech vous accueillent avec un `HTTP 429 quota_exceeded` dès que le free tier est consommé. Fin du script. L'API IBANforge fait autrement : quand une clé authentifiée atteint sa limite mensuelle, la requête bascule vers le middleware x402 au lieu de retourner 429. La réponse devient `HTTP 402 Payment Required` avec le tarif de l'endpoint, et un agent qui possède un wallet sur Base L2 peut signer une autorisation USDC et compléter l'appel en 1-2 secondes.
 
@@ -149,29 +149,20 @@ C'est tout. Branchez `validate_iban` sur votre `AgentExecutor`, votre Crew CrewA
 `check_compliance` renvoie sanctions, SEPA, VoP, FATF et un risk score 0-100 d'un seul coup :
 
 ```python
-out = client.check_compliance("DE89370400440532013000")
+out = client.check_compliance("GB29NWBK60161331926819")
 
-# {
-#   "iban": "DE89370400440532013000",
-#   "valid": true,
-#   "country": {"code": "DE", "name": "Germany"},
-#   "sanctions": {"ofac": false},
-#   "fatf": {"high_risk": false, "monitored": false},
-#   "sepa": {"reachable": true, "instant": null},
-#   "vop": {"participant": null},
-#   "risk_score": 5,
-#   "recommended_action": "allow"
-# }
+verdict = out["compliance"]
+print(verdict["risk_level"], verdict["risk_score"])
+print(verdict["sanctions"]["matched_lists"])
 
-if out["recommended_action"] == "block":
-    raise PermissionError(f"Compliance block : {out}")
-elif out["recommended_action"] == "review":
-    queue_for_human_review(out)
-else:
+# « unassessable » : rien n'a pu être contrôlé, donc aucun verdict, jamais un feu vert
+if verdict["risk_level"] == "low":
     proceed_with_payout(out)
+else:
+    queue_for_human_review(out)
 ```
 
-Un appel à 0,02 $ remplace cinq vérifications vendor séparées. À titre informatif, ce n'est pas un produit AML/CFT régulé — mais c'est exactement ce qu'il faut comme pré-flight avant un payout, une relance ou un démarrage KYC.
+Un appel à 0,02 $. Le contrôle des sanctions porte sur la banque (son BIC), pas sur le nom du bénéficiaire. À titre informatif, ce n'est pas un produit AML/CFT régulé — mais c'est exactement ce qu'il faut comme pré-flight avant un payout, une relance ou un démarrage KYC.
 
 ## Liens
 
