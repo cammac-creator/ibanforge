@@ -39,17 +39,17 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 /**
- * The column of /compare each provider of the main table reads. openiban has a
- * page of its own but no column: it sits in the "also on the market" rows of
- * /compare, so this page does not list it.
+ * The column of /compare each provider of the main table reads. A provider with a
+ * page of its own but no column there (openiban, the closed Bankers Almanac
+ * Validate portal) is not listed on this page.
  */
-type TableVendor = Exclude<VendorSlug, "openiban">
-const TABLE_VENDORS = VENDOR_SLUGS.filter((slug): slug is TableVendor => slug !== "openiban")
-const COMPARE_COLUMN: Record<TableVendor, "ibanapi" | "ibancom" | "abstract"> = {
+const COMPARE_COLUMN = {
   ibanapi: "ibanapi",
   "iban-com": "ibancom",
   abstractapi: "abstract",
-}
+} as const satisfies Partial<Record<VendorSlug, string>>
+type TableVendor = keyof typeof COMPARE_COLUMN
+const TABLE_VENDORS = VENDOR_SLUGS.filter((slug): slug is TableVendor => slug in COMPARE_COLUMN)
 
 const linkClass = "text-amber-500 hover:text-amber-400 underline underline-offset-4"
 
