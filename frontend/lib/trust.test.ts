@@ -623,22 +623,44 @@ describe('Privacy Policy 1.16: the additional alert addresses a key holder may a
   // Claude-Alain's decision of 27 November 2026, confirmed on 28 November: a subscription's allowance
   // starts over on the renewal day. The terms say so in both languages, with the 30 days' notice of §9
   // (in force on December 28, 2026), and no longer promise the 1st to subscribers.
-  it('is terms revision 1.12, dated November 28, 2026, in force on December 28: the Pro allowance starts over on the renewal day', () => {
+  it('keeps terms revision 1.12, dated November 28, 2026, in force on December 28: the Pro allowance starts over on the renewal day', () => {
     const enDoc = read('terms.mdx');
     const deDoc = read('de/terms.mdx');
-    expect(enDoc).toContain('updated: "2026-11-28"');
-    expect(enDoc).toContain('**Last updated: November 28, 2026 · Version 1.12.**');
+    expect(enDoc).toContain('Version 1.12 (November 28, 2026): §3 now states');
     expect(enDoc).toMatch(/Version 1\.12 applies from December 28, 2026, 30 days after its publication \(§9\), to every customer; nothing changes for any key before that date\. Version 1\.11 \(October 5, 2026\)/);
     expect(enDoc).not.toMatch(/only adds to what subscribers receive/);
     expect(enDoc).toMatch(/a monthly allowance that starts over on the renewal day of the subscription/);
     expect(enDoc).not.toMatch(/allowance that resets on the 1st/);
-    expect(deDoc).toContain('updated: "2026-11-28"');
-    expect(deDoc).toContain('**Stand: 28. November 2026 · Version 1.12.**');
+    expect(deDoc).toContain('Version 1.12 (28. November 2026): Ziffer 3 nennt nun');
     expect(deDoc).toMatch(/Version 1\.12 gilt ab dem 28\. Dezember 2026, 30 Tage nach ihrer Veröffentlichung \(Ziffer 9\), für jeden Kunden; vor diesem Datum ändert sich für keinen Schlüssel etwas\. Version 1\.11 \(5\. Oktober 2026\)/);
     expect(deDoc).toMatch(/das am Erneuerungstag des Abonnements neu beginnt/);
     expect(deDoc).not.toMatch(/das am 1\. zurückgesetzt wird/);
     expect(deDoc).not.toMatch(/fügt dem, was Abonnenten erhalten, nur etwas hinzu/);
     // The free tier keeps the 1st.
     expect(enDoc).toMatch(/Quotas reset on the 1st of each month, except where the allowance was granted against a payment/);
+  });
+
+  // Claude-Alain's decision of 24 December 2026. The terms said an anonymous key carries "no personal
+  // data at all", while the privacy policy says its creation is recorded with the salted IP hash and
+  // the user-agent; and the file audit, sold on /audit, had no refund rule.
+  it('is terms revision 1.13, dated December 29, 2026: what a key records, and the file audit clause', () => {
+    const enDoc = read('terms.mdx');
+    const deDoc = read('de/terms.mdx');
+    expect(enDoc).toContain('updated: "2026-12-29"');
+    expect(enDoc).toContain('**Last updated: December 29, 2026 · Version 1.13.**');
+    expect(deDoc).toContain('updated: "2026-12-29"');
+    expect(deDoc).toContain('**Stand: 29. Dezember 2026 · Version 1.13.**');
+    // §9: a new limit on refunds binds an earlier customer 30 days after publication, not before.
+    expect(enDoc).toMatch(/from January 28, 2027 \(30 days after publication\), to customers who accepted an earlier version \(§9\)/);
+    expect(deDoc).toMatch(/ab dem 28\. Januar 2027 \(30 Tage nach Veröffentlichung\) für Kunden, die eine frühere Fassung akzeptiert haben \(Ziffer 9\)/);
+
+    const enBody = enDoc.slice(enDoc.indexOf('## 1.'));
+    const deBody = deDoc.slice(deDoc.indexOf('## 1.'));
+    expect(enBody).not.toMatch(/no personal data/);
+    expect(deBody).not.toMatch(/keine personenbezogenen Daten/);
+    expect(enBody).toMatch(/Its creation is recorded with a salted hash of the IP address and the user-agent/);
+    expect(read('privacy.mdx')).toMatch(/records of key creation, claim and revocation, with the salted IP hash and user-agent recorded for them/);
+    expect(enBody).toMatch(/- \*\*File audit\*\* .*If the workbook cannot be delivered, the payment is refunded in full\. Once it has been delivered, it is not refunded, except where the law requires it\./);
+    expect(deBody).toMatch(/- \*\*Datei-Audit:\*\* .*wird die Zahlung vollständig erstattet\. Nach der Lieferung wird sie nicht erstattet, außer wo das Gesetz es verlangt\./);
   });
 });
