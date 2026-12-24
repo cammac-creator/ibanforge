@@ -102,6 +102,23 @@ const DOOR_BUTTON = "h-[52px] w-full rounded-[2px] px-[22px] text-base font-semi
 /* The key of the price table, a size smaller. */
 const PRICE_BUTTON = "h-[46px] rounded-[2px] px-[22px] text-[15.5px] font-semibold"
 
+/**
+ * A link longer than a phone is wide: it wraps, and only its last word stays
+ * with the arrow. Kept on one line, the German one stretched the whole block
+ * of the sources past the edge of the screen (24/12/2026).
+ */
+function LongArrow({ text }: { text: string }) {
+  const cut = text.lastIndexOf(" ") + 1
+  return (
+    <>
+      {text.slice(0, cut)}
+      <span className="rv-nw">
+        <Arrow>{text.slice(cut)}</Arrow>
+      </span>
+    </>
+  )
+}
+
 /** A link inside a sentence: never parted from its arrow. */
 function Arrow({ children }: { children: ReactNode }) {
   return (
@@ -148,7 +165,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     { id: "faq", num: "07", kicker: t("faq.title") },
   ]
 
-  /* The film tells the three answers the live API gave on 26/09/2026: its
+  /* The film tells the three answers of the live API (recorded on 26/09/2026,
+     the same three on 24/12/2026, the date its caption gives): its
      figures and codes are data (the IBANs, 37040044, COBADEFFXXX), its words
      come from the messages, every one formatted here, on the server. */
   const code = (chunks: ReactNode) => <code className="rv-d__code">{chunks}</code>
@@ -274,7 +292,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   const faq = Array.from({ length: FAQ_COUNT }, (_, i) => ({
     q: t(`faq.q${i}`),
-    a: t(`faq.a${i}`, { trialWeekly: catalogue.restTrialWeekly, claimed: catalogue.claimedMonthly }),
+    a: t(`faq.a${i}`, {
+      trialWeekly: catalogue.restTrialWeekly,
+      anonymous: catalogue.anonymousMonthly,
+      claimed: catalogue.claimedMonthly,
+    }),
   }))
 
   const fade = (delay: string) => ({ "--rv-d": delay }) as CSSProperties
@@ -462,7 +484,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </dl>
             <div className="rv-colophon">
               {/* No duration typed by hand: it would age. */}
-              <p className="rv-colophon__sources">{t("coverage.latency")}</p>
+              <p className="rv-colophon__sources">
+                <ApiText text={t("coverage.latency")} />
+              </p>
               <p className="rv-kicker">{t("coverage.fact0Title")}</p>
               <p className="rv-colophon__sources">
                 {t("coverage.sources")} {refreshedOn ? t("coverage.sourcesDated", { date: refreshedOn }) : null}{" "}
@@ -471,9 +495,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 </Link>
                 {locale === "de" && (
                   <>
-                    {" "}
-                    <Link className="rv-lien rv-nw" href={localePath(locale, "/iban-api-deutschland")}>
-                      <Arrow>{t("coverage.germanLink")}</Arrow>
+                    {" · "}
+                    <Link className="rv-lien" href={localePath(locale, "/iban-api-deutschland")}>
+                      <LongArrow text={t("coverage.germanLink")} />
                     </Link>
                   </>
                 )}
@@ -535,7 +559,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <div className="rv-formule rv-formule--cle">
                 <p className="rv-kicker rv-formule__nom">{t("pricing.keyName")}</p>
                 <p className="rv-formule__prix">{t("pricing.keyPrice")}</p>
-                <p className="rv-formule__txt">{t("pricing.keyText", { claimed: catalogue.claimedMonthly })}</p>
+                <p className="rv-formule__txt">
+                  {t("pricing.keyText", { anonymous: catalogue.anonymousMonthly, claimed: catalogue.claimedMonthly })}
+                </p>
                 <GetKeyButton variant="amber" size="default" className={`rv-formule__cta ${PRICE_BUTTON}`} evt="cta:key-pricing">
                   {t("pricing.keyCta")}
                 </GetKeyButton>
@@ -598,11 +624,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <p className="rv-echeance__txt">
                 <ApiText text={t("deadline.check")} />{" "}
                 <Link
-                  className="rv-lien rv-nw"
+                  className="rv-lien"
                   href={localePath(locale, "/docs/structured-addresses")}
                   data-evt="cta:rules"
                 >
-                  <Arrow>{t("deadline.cta")}</Arrow>
+                  <LongArrow text={t("deadline.cta")} />
                 </Link>
               </p>
             </div>
@@ -674,7 +700,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 inLanguage: locale,
                 description: t("metadata.description"),
                 documentation: urlFor(locale, "/docs"),
-                termsOfService: urlFor(locale, "/legal"),
+                termsOfService: urlFor(locale, "/legal/terms"),
                 provider: { "@id": "https://ibanforge.com/#organization" },
                 isPartOf: { "@id": "https://ibanforge.com/#software" },
                 offers: {

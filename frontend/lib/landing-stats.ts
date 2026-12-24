@@ -8,7 +8,7 @@
  * a signal opts the request out of the Next.js data cache) and every failure
  * path falls back to the constants below.
  *
- * FALLBACK constants captured live on 2026-07-07 from /health — refresh
+ * FALLBACK constants captured live on 2026-12-24 from /health — refresh
  * monthly alongside the BIC DB workflow (.github/workflows/refresh-bic.yml).
  */
 
@@ -26,13 +26,16 @@ export interface LandingStats {
 }
 
 const FALLBACK: LandingStats = {
-  bicEntries: 121_610,
-  chClearingEntries: 1_165,
+  bicEntries: 121_847,
+  chClearingEntries: 1_164,
   bicDataLastUpdated: null,
   successRate30: null,
 }
 
-/** Countries with IBAN validation — backend src/lib/countries.ts IBAN_LENGTHS (89 entries). */
+/**
+ * Countries with IBAN validation: the entries of IBAN_LENGTHS (src/lib/countries.ts).
+ * src/lib/home-figures.test.ts compares the two.
+ */
 export const SUPPORTED_COUNTRIES = 89
 
 interface HealthPayload {

@@ -60,7 +60,7 @@
       "trust": "Sicherheit & Vertrauen"
     },
     "copyright": "© {year} IBANforge.",
-    "dataLine": "Daten: GLEIF · Quelle: Deutsche Bundesbank · EBA · NBP · Bank of England (List of Banks, 2026-11) — monatlich · SwiftCodes/MIT — eingefrorene Kopie, 2018 · SIX · OFAC · UN · EU · EPC — wöchentlich"
+    "dataLine": "Daten: GLEIF · EBA · NBP · Bank of England (List of Banks, 2026-11) — monatlich · Quelle: Deutsche Bundesbank · SIX · OFAC · UN · EU · EPC — wöchentlich · SwiftCodes/MIT — eingefrorene Kopie, 2018"
   },
   "home": {
     "metadata": {
@@ -106,7 +106,7 @@
       "alt": "Kein Entwickler? Prüfen Sie eine Lieferantendatei ohne Code"
     },
     "demo": {
-      "caption": "Antworten der Live-API, aufgezeichnet am 26. September 2026.",
+      "caption": "Antworten der Live-API, erneut geprüft am 24. Dezember 2026.",
       "pause": "Demo anhalten",
       "play": "Demo fortsetzen",
       "valid": "Gültig",
@@ -228,7 +228,7 @@
       "tryCta": "Jetzt testen",
       "keyName": "Gratis-Schlüssel",
       "keyPrice": "Gratis",
-      "keyText": "Alle Endpunkte, {claimed} Anfragen pro Monat, sobald Sie den Schlüssel mit einer E-Mail beanspruchen. Keine Karte.",
+      "keyText": "Alle Endpunkte, ohne Karte: {anonymous} Anfragen pro Monat ohne E-Mail, {claimed}, sobald Sie Ihre Adresse bestätigen.",
       "keyCta": "Kostenlosen Schlüssel holen",
       "proName": "Pro",
       "proPrice": "29 $",
@@ -254,7 +254,7 @@
       "q2": "Kann ich es ohne Anmeldung testen?",
       "a2": "Ja. Ganz ohne Schlüssel beantwortet POST /v1/iban/validate bis zu {trialWeekly} Validierungen pro Woche je Adresse, vollständig.",
       "q3": "Was bringt ein kostenloser Schlüssel?",
-      "a3": "Alle Endpunkte. Das Erstellen des Schlüssels braucht weder Karte noch E-Mail; wenn Sie ihn später mit einer E-Mail-Adresse beanspruchen, steigt sein Kontingent auf {claimed} Anfragen pro Monat.",
+      "a3": "Alle Endpunkte. Das Erstellen des Schlüssels braucht weder Karte noch E-Mail: Er gibt dann {anonymous} Anfragen pro Monat. Bestätigen Sie später eine E-Mail-Adresse, steigt derselbe Schlüssel auf {claimed} pro Monat.",
       "q4": "Werden die gesendeten IBANs gespeichert?",
       "a4": "Nicht bei der Validierung: Jede IBAN wird im Speicher geprüft und nie abgelegt. Die Dateiprüfung bewahrt ihren Bericht, der Ihre Spalten übernimmt, 2 Stunden ohne Zahlung oder 24 Stunden nach der Zahlung auf und löscht ihn dann. Die Datenschutzerklärung beschreibt die Anfrage-Metadaten, die höchstens 12 Monate aufbewahrt werden."
     },
@@ -306,9 +306,9 @@
     },
     "deadline": {
       "cta": "Die Regeln lesen, Schiene für Schiene",
-      "check": "POST /v1/address/check sagt kostenlos, ob eine Adresse besteht.",
+      "check": "POST /v1/address/check sagt kostenlos, ob eine Adresse diese Regeln erfüllt.",
       "window": "seit dem 14. November 2026",
-      "windowLabel": "strukturierte Adressen · Schweizer Zeitplan"
+      "windowLabel": "strukturierte Adressen · Schweizer Regeln in Kraft"
     }
   },
   "pricing": {
@@ -2131,7 +2131,7 @@
     "title": "Kostenlosen API-Schlüssel erhalten",
     "subtitle": "Keine E-Mail nötig: 25 kostenlose Aufrufe pro Monat, sofort. Geben Sie eine Adresse an, und wir heben denselben Schlüssel auf 200 pro Monat. In beiden Fällen ohne Kreditkarte. Der Schlüssel wird nur einmal angezeigt.",
     "emailLabel": "E-Mail (optional)",
-    "emailPlaceholder": "you@company.com — leer lassen für einen Schlüssel ohne E-Mail",
+    "emailPlaceholder": "name@firma.de",
     "emailHint": "Eine Adresse dient nur dazu, denselben Schlüssel mit einem 6-stelligen Code auf 200 pro Monat zu heben und Ihnen höchstens eine Nachricht des Gründers zu schicken, die fragt, ob der Schlüssel Ihnen nützt, mit einem Link, um nichts mehr zu erhalten. Sie ist nie erforderlich.",
     "submit": "Schlüssel generieren",
     "submitAnonymous": "Schlüssel ohne E-Mail holen",
@@ -2308,6 +2308,7 @@
     }
   },
   "legal": {
+    "history": "Frühere Fassungen und was jede geändert hat",
     "index": {
       "title": "Rechtliches",
       "subtitle": "Die Dokumente, die den Dienst regeln: Bedingungen, Datenschutz, Auftragsverarbeitung, Betreiberidentität."

@@ -17,21 +17,21 @@
   },
   "footer": {
     "logo": "IBANforge",
-    "tagline": "L’API de données bancaires pour développeurs et agents IA — IBAN, BIC, clearing suisse, conformité.",
+    "tagline": "L’API de données bancaires pour développeurs et agents IA : IBAN, BIC, registres nationaux, conformité.",
     "column": {
       "product": "Produit",
       "developers": "Développeurs",
-      "legal": "Mentions légales"
+      "legal": "Informations légales"
     },
     "link": {
       "docs": "Documentation",
       "playground": "Playground",
       "pricing": "Tarifs",
       "ibanApi": "API de validation IBAN",
-      "germanApi": "API IBAN pour l'Allemagne",
+      "germanApi": "API IBAN pour l’Allemagne",
       "github": "GitHub",
       "mcp": "MCP",
-      "apiStatus": "État de l'API",
+      "apiStatus": "État de l’API",
       "sla": "SLA",
       "agents": "Agents",
       "openapi": "OpenAPI",
@@ -39,7 +39,7 @@
       "vendors": "Pour les éditeurs de logiciels",
       "changelog": "Changelog",
       "support": "Support",
-      "terms": "Conditions d'utilisation",
+      "terms": "Conditions d’utilisation",
       "privacy": "Confidentialité",
       "dpa": "DPA",
       "imprint": "Mentions légales",
@@ -60,7 +60,7 @@
       "trust": "Sécurité et confiance"
     },
     "copyright": "© {year} IBANforge.",
-    "dataLine": "Données : GLEIF · Quelle: Deutsche Bundesbank · EBA · NBP · Bank of England (List of Banks, 2026-11) — mensuel · SwiftCodes/MIT — copie figée, 2018 · SIX · OFAC · UN · UE · EPC — hebdomadaire"
+    "dataLine": "Données : GLEIF · EBA · NBP · Bank of England (List of Banks, 2026-11) — mensuel · Quelle: Deutsche Bundesbank · SIX · OFAC · UN · UE · EPC — hebdomadaire · SwiftCodes/MIT — copie figée, 2018"
   },
   "home": {
     "metadata": {
@@ -106,7 +106,7 @@
       "alt": "Pas développeur ? Vérifiez un fichier fournisseurs sans écrire de code"
     },
     "demo": {
-      "caption": "Réponses enregistrées sur l’API en ligne le 26 septembre 2026.",
+      "caption": "Réponses de l’API en ligne, relues le 24 décembre 2026.",
       "pause": "Mettre la démonstration en pause",
       "play": "Reprendre la démonstration",
       "valid": "Valide",
@@ -122,7 +122,7 @@
       "verdictStop": "Ne pas envoyer",
       "verdictFix": "Vérifier la saisie",
       "noteOk": "Étape suivante : contrôler la banque avant le virement si votre procédure le demande.",
-      "noteStop": "Le contrôle mod-97 passe, mais aucune banque ne détient ce code. L’API répond : « Do not send ».",
+      "noteStop": "Le contrôle mod-97 passe, mais aucune banque ne détient ce code. L’API répond : « Do not send ».",
       "noteFix": "Un caractère est faux. Redemandez l’IBAN."
     },
     "film": {
@@ -179,7 +179,7 @@
         "La clé nationale du numéro de compte, là où elle est publiée et contrôlée",
         "L’accessibilité SEPA et la préparation à la vérification du bénéficiaire, d’après les registres de l’EPC quand ils listent la banque",
         "Le contrôle des sanctions au niveau de la banque (OFAC, EU, UN)",
-        "Une étape suivante que votre code peut suivre, jusqu’à un net « Do not send »"
+        "Une étape suivante que votre code peut suivre, jusqu’à un net « Do not send »"
       ]
     },
     "audiences": {
@@ -228,7 +228,7 @@
       "tryCta": "Essayer maintenant",
       "keyName": "Clé gratuite",
       "keyPrice": "Gratuit",
-      "keyText": "Tous les endpoints, {claimed} requêtes par mois une fois la clé réclamée avec un e-mail. Sans carte.",
+      "keyText": "Tous les endpoints, sans carte : {anonymous} requêtes par mois sans e-mail, {claimed} une fois votre adresse confirmée.",
       "keyCta": "Obtenir une clé gratuite",
       "proName": "Pro",
       "proPrice": "29 $",
@@ -254,7 +254,7 @@
       "q2": "Puis-je essayer sans m’inscrire ?",
       "a2": "Oui. Sans aucune clé, POST /v1/iban/validate répond jusqu’à {trialWeekly} validations par semaine depuis chaque adresse, en entier.",
       "q3": "Que donne une clé gratuite ?",
-      "a3": "Tous les endpoints. Créer la clé ne demande ni carte ni e-mail ; la réclamer ensuite avec une adresse e-mail la porte à {claimed} requêtes par mois.",
+      "a3": "Tous les endpoints. Créer la clé ne demande ni carte ni e-mail : elle donne alors {anonymous} requêtes par mois. Confirmez ensuite une adresse e-mail, et la même clé passe à {claimed} par mois.",
       "q4": "Les IBAN envoyés sont-ils stockés ?",
       "a4": "Pas par la validation : chaque IBAN est contrôlé en mémoire et jamais écrit. L’audit de fichier garde son rapport, qui reprend vos colonnes, 2 heures sans paiement ou 24 heures après paiement, puis l’efface. La politique de confidentialité détaille les métadonnées de requête gardées au plus 12 mois."
     },
@@ -306,9 +306,9 @@
     },
     "deadline": {
       "cta": "Lire les règles, rail par rail",
-      "check": "POST /v1/address/check dit gratuitement si une adresse passe.",
+      "check": "POST /v1/address/check dit gratuitement si une adresse respecte ces règles.",
       "window": "depuis le 14 novembre 2026",
-      "windowLabel": "adresses structurées · calendrier suisse"
+      "windowLabel": "adresses structurées · règles suisses en vigueur"
     }
   },
   "pricing": {
@@ -361,7 +361,7 @@
         "method": "GET",
         "path": "/v1/ch/clearing/:iid",
         "costLabel": "par appel",
-        "description": "Recherche BC-Numéro / IID suisse avec SIC, euroSIC, paiements instantanés et données QR-IID — basé sur 1,100+ entrées SIX BankMaster"
+        "description": "Recherche BC-Numéro / IID suisse avec SIC, euroSIC, paiements instantanés et données QR-IID — basé sur plus de 1 100 entrées SIX BankMaster"
       }
     },
     "free": {
@@ -2130,8 +2130,8 @@
     "eyebrow": "Offre gratuite",
     "title": "Obtenir une clé API gratuite",
     "subtitle": "Aucun e-mail nécessaire : 25 appels gratuits par mois, immédiatement. Donnez une adresse et nous portons cette même clé à 200 par mois. Sans carte bancaire dans les deux cas. La clé est affichée une seule fois.",
-    "emailLabel": "Email (facultatif)",
-    "emailPlaceholder": "you@company.com — laissez vide pour une clé sans e-mail",
+    "emailLabel": "E-mail (facultatif)",
+    "emailPlaceholder": "vous@entreprise.com",
     "emailHint": "Une adresse ne sert qu’à porter cette même clé à 200 par mois, avec un code à 6 chiffres, et à vous envoyer au plus un mot du fondateur pour savoir si la clé vous sert, avec un lien pour ne plus rien recevoir. Elle n’est jamais obligatoire.",
     "submit": "Générer ma clé",
     "submitAnonymous": "Obtenir une clé sans e-mail",
@@ -2308,6 +2308,7 @@
     }
   },
   "legal": {
+    "history": "Versions précédentes, et ce que chacune a changé",
     "index": {
       "title": "Mentions & contrats",
       "subtitle": "Les documents qui régissent le service : conditions, confidentialité, sous-traitance des données, identité de l'opérateur."
