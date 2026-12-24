@@ -11,6 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- **Terms of Service, version 1.13 (29 December 2026).** §2 no longer says that a key created without an e-mail address carries "no personal data at all": it carries no name or e-mail address, and its creation is recorded with the user-agent and a salted hash of the IP address, as the Privacy Policy already described. §3 gains a clause on the file audit: one payment by card per file, a workbook that can be downloaded for 24 hours, a full refund if it cannot be delivered, and no refund once it has been delivered, except where the law requires it. No price or allowance changes. It applies immediately to new customers and from 28 January 2027 to customers who accepted an earlier version; the correction of §2 and the refund of an undelivered audit apply to everyone at once.
+
 - **The creditor-file audit says which sheet of a workbook it reads (9 December 2026).** Only the first sheet of an XLSX workbook has always been audited. The upload page now says so, the free preview names the sheet that was read and the number of sheets left out, and the summary sheet of the paid report carries the same line, in English, French and German.
 
 ### Fixed
