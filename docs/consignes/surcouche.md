@@ -127,8 +127,8 @@ a git repository), never from `data/bic.sqlite`, an export or a page. It is a PA
 register (credit institutions only, the association said on 14 September): a hit names the
 holder with the credit and the note in `bank_code_check.register`, a miss falls through to the
 composite map, and Greece is in neither `NATIONAL_REGISTERS` nor `NON_EXHAUSTIVE_REGISTERS`.
-Without the variable nothing changes; switching it on in production is the main session's
-step. The old local branches `registre-gr-api`, `registre-gr-site` and `registre-gr-fix`
+Without the variable nothing changes; production names it (`.railway/railway.ts`).
+The old local branches `registre-gr-api`, `registre-gr-site` and `registre-gr-fix`
 (9 September) wrote the codes into the public database and are not to be revived.
 
 **Replacing one of the five private-file registers (LU, GR, EE, ME, RS), since 23 December 2026.** Build the file
@@ -158,7 +158,7 @@ stay in `UNLICENSED_MAP_COUNTRIES`; since 28 October 2026 their withdrawn compos
 private overlay (members `map_ee`, `map_rs`), and the authority's list wins wherever it lists the code, even
 without a BIC (`resolveBank` in `enrich.ts`). The Serbian
 company registration number is kept in its file and never served. Without the variables nothing changes;
-switching them on in production is the main session's step.
+production names them (`.railway/railway.ts`).
 
 ## Withdrawing one member (rule of 28 October 2026)
 

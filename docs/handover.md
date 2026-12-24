@@ -243,8 +243,8 @@ job that builds the production image and boots it.
 **`main` is protected only against force-push and deletion** (repository ruleset "main : pas de
 force-push, pas de suppression"). It requires no pull request and no status check: the rule "never
 push to `main`" is the protection for everything else. Requiring the CI context on `main` would
-block the integrator, which merges locally and pushes the merge commit, and the five data robots
-that commit to `main`; it needs a bypass designed for both before it can be switched on. CodeQL
+block the data robots that commit to `main`, and a merge made locally then pushed; it needs a
+bypass designed for both before it can be switched on. CodeQL
 default setup scans the repository since 6 October 2026.
 
 **The release tags and the publications are under the owner's control since chantier C13
@@ -334,26 +334,11 @@ the owner's gesture, not done by C13.
 One command that does not do what it looks like: `npm --prefix <dir> publish` publishes the
 package of the **current** directory, not `<dir>`.
 
-**Pull requests from Codex are integrated by a loop, not by hand (since 15 September 2026).**
-A watcher on the integrator's Mac polls the repository every five minutes and starts a pass of
-the main Claude Code session when a pull request is ready. For each ready pull request on a
-`codex/` branch (not a draft, every GitHub
-check green) it runs the mechanical controls (`docs/internal/integration/integrateur.py`, private:
-forbidden files, lockfile rewrites, public-repository leaks, sensitive paths), reads the diff
-itself, merges `--no-ff` into `main` in the main working tree, replays the local checks for the
-areas touched — `next build` included — and resets the tree if anything
-is red. After the push it waits for the CI run of `main`, for the API container to restart and
-answer `ok` on `/health`, when the site is touched for the "Deploy site (VPS)" run of that
-commit and the matching `x-site-version`, and for one piece of content that only exists after
-the change to be served. Only then
-does it record the milestone, write the coordination sheet and notify. If the API stops
-answering after a merge, it reverts the merge commit at once; if `main` goes red, it merges
-nothing else until it is green again. Three labels carry the state: `integrateur:en-cours`,
-`integrateur:a-corriger` (a public comment says what to fix; lifted automatically when a new
-commit lands), `integrateur:attente-claude-alain` (prices, quotas, registers, legal texts,
-infrastructure). What the loop expects from a pull request is in `AGENTS.md`, section "Handing a
-pull request to the integrator". The loop merges nothing from Dependabot and publishes no
-package.
+**Who merges, since 24 December 2026.** The Claude Code session that wrote a change merges it once the checks are
+green on an up-to-date branch and a second reader has accepted it; it then proves it online. Codex and the visibility
+pass stop at the pull request. From 15 September to that day a single "integrator" did it for everyone; its tool
+(`docs/internal/integration/integrateur.py`, private: mechanical controls, merge, proof, way back) still serves. The
+detail is in `docs/consignes/deploiement.md`, "From a green pull request to production".
 
 ---
 
@@ -761,8 +746,8 @@ scope of the ABBL letter that led to the private Luxembourg file. Those branches
 be revived. The register now follows the Luxembourg model: a private file named by
 `GR_REGISTER_PATH` (`src/lib/gr-register.ts`, `scripts/seed-gr-register.ts`), a partial
 path in `enrich.ts` (a hit names the holder, a miss falls through to the composite map),
-the credit and the full note in `bank_code_check.register`. Dormant until the main session
-places the file and the variable in production.
+the credit and the full note in `bank_code_check.register`. Production names the file since
+(`.railway/railway.ts`).
 
 **Estonia, Montenegro and Serbia, from their authorities (8 and 10 October 2026).** Three partial registers on
 the Greek model: private files named by `EE_REGISTER_PATH`, `ME_REGISTER_PATH` and `RS_REGISTER_PATH`
@@ -775,8 +760,8 @@ say yes to that use, and publishing the tables was not requested. A hit is `veri
 answer; without the variables nothing changes. The Estonian BIC is Eesti Pangaliit's, joined by us
 (`curated_map`); the Montenegrin and Serbian BICs are the central banks' (`national_register`). The Serbian list
 is a PDF read with `pdftotext` (poppler); its company registration number stays in the private file and is
-never served. Putting the files and the variables in production, and proving `EE382200221020145685`,
-`ME25510000012345678920` and `RS35160000012345678956` online, is the main session's step; nothing re-reads the
+never served. Production names the three files since (`.railway/railway.ts`); proof online: `EE382200221020145685`,
+`ME25510000012345678920` and `RS35160000012345678956`. Nothing in this repository re-reads the
 pages automatically (`--check` does it by hand). Details, dates and the codes left out on purpose:
 `docs/data-sources.md`, sections of 8 and 10 October 2026.
 

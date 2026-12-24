@@ -33,7 +33,7 @@ npm run build             # next build
 
 ## Deployment and its proof
 
-- **The API**: Railway builds and restarts it on every push to `main`, without waiting for CI. Its service settings (Dockerfile build, watched paths, health check, restart policy, volume mount) live in `.railway/railway.ts` since 20 November 2026, because Railway stops reading `railway.toml` on 1 December 2026. Railway does not read that file at deploy time: a change reaches production only through `railway config plan` (read the whole plan), then `railway config apply`, run from the repository root by the main session. Never apply a plan that announces anything "to destroy", that touches the volume (its size and region included) or its mount, or that changes the domain, the source or the number of replicas when that is not the purpose of the change (a wanted change of the number of replicas or of the size of the volume touches the price, and SQLite on a volume cannot take a second replica: it stays Claude-Alain's decision): the file describes the whole project, and what it omits is deleted. A variable that exists on Railway and is not named in the file is DELETED by the next apply (the plan says "Delete variable"): any variable set on Railway, `RESTRICTED_WITHDRAWN` included, is added to the file in the same move, by name with `preserve()`, never its value. `scripts/dockerfile-watch-patterns.test.ts` holds the file against the Dockerfile.
+- **The API**: Railway builds and restarts it on every push to `main`, without waiting for CI. Its service settings (Dockerfile build, watched paths, health check, restart policy, volume mount) live in `.railway/railway.ts` since 20 November 2026, because Railway stops reading `railway.toml` on 1 December 2026. Railway does not read that file at deploy time: a change reaches production only through `railway config plan` (read the whole plan), then `railway config apply`, run from the root of `~/ibanforge` by the session that merges the change. Never apply a plan that announces anything "to destroy", that touches the volume (its size and region included) or its mount, or that changes the domain, the source or the number of replicas when that is not the purpose of the change (a wanted change of the number of replicas or of the size of the volume touches the price, and SQLite on a volume cannot take a second replica: it stays Claude-Alain's decision): the file describes the whole project, and what it omits is deleted. A variable that exists on Railway and is not named in the file is DELETED by the next apply (the plan says "Delete variable"): any variable set on Railway, `RESTRICTED_WITHDRAWN` included, is added to the file in the same move, by name with `preserve()`, never its value. `scripts/dockerfile-watch-patterns.test.ts` holds the file against the Dockerfile.
 - **The site** (`frontend/`), on an Infomaniak server in Switzerland since 27 October 2026:
   `.github/workflows/deploy-site.yml` builds a container image on GitHub and ships it over an
   SSH key that accepts a single command; on the server it runs behind the entry gate. It
@@ -48,7 +48,7 @@ npm run build             # next build
 - The data centre's city is not established: write "Switzerland", never a city. Privacy
   Policy 1.9, DPA 1.7 and the Security and trust page describe the host, and
   `frontend/lib/trust.test.ts` keeps Vercel and Frankfurt out of them.
-- **The data robots**: five `refresh-*.yml`, each in three jobs: the work, read-only,
+- **The data robots**: the `refresh-*.yml`, each in three jobs: the work, read-only,
   installing with `--ignore-scripts`; the publication, the only job that may write, which
   runs no dependency code; the report. `scripts/workflow-hardening.test.ts` holds that
   shape, and the list of robots `deploy-site.yml` follows. Since 18 November 2026 the
@@ -74,39 +74,35 @@ sits at the root and under `frontend/`; never run `vercel` there.
   API refuses to start without `IP_HASH_SECRET` (or `SESSION_SECRET`), `CORS_ORIGIN`, and
   `X402_ENABLED=true` with `WALLET_ADDRESS` unless `IBANFORGE_FREE_MODE=true`.
 
-## Handing a pull request to the integrator
+## From a green pull request to production
 
-The main Claude Code session integrates automatically: a watcher on the integrator's Mac polls
-this repository every five minutes (no terminal needed, no tokens spent while nothing is ready)
-and starts an integration pass as soon as a pull request is ready; the pass takes each ready pull
-request in turn, reads the diff,
-merges it into `main` with the local checks (`next build` included), watches the deployment,
-proves the change online, records a milestone on the private roadmap and tells Claude-Alain.
-Since 11 November 2026 it proves the site only by the "Deploy site (VPS)" run of the commit
-and `x-site-version`: it has no Vercel path and no witness file any more. Nothing is asked of him unless a rule says it is his decision.
+Rule 1 of the map says who merges and on what conditions. What exists to do it:
 
-What makes a pull request *ready*:
+- `gh pr merge <N> --merge` (never `--squash`: `git revert -m 1` needs the merge commit), then
+  `git -C ~/ibanforge pull --ff-only`; or the private tool below (`prendre`, `fusionner`, `pousser`, `liberer`), which
+  merges in the main working tree and replays the local checks there unless told `--sans-controles`. While a pull request
+  carries `integrateur:en-cours`, do nothing with git in `~/ibanforge`: the tool resets that tree.
+- A branch up to date with `main` matters because nothing else tests the merged state before it is online: neither
+  Railway nor the site's workflow waits for CI.
+- Proof: `python3 ~/ibanforge/docs/internal/integration/integrateur.py preuves <merge sha> --zones api,site --attendu "<url>=<text>"`
+  waits for the CI of `main`, for the restart of the API, for the "Deploy site (VPS)" run and `x-site-version`, then
+  looks for a text that only exists after the change. Start it right after the merge: launched later, it no longer sees
+  the restart of the API. Give it only the zones that redeploy: the API for the `watchPatterns` of `.railway/railway.ts`,
+  the site for `frontend/` and `CHANGELOG.md`. Two merges pushed a few minutes apart: the second replaces the
+  served version before the first is proved.
+- Way back: `integrateur.py revenir <merge sha> --motif "…"` (revert and push) needs a local `main` that is clean and
+  equal to `origin/main`.
+- `controle` refuses Dependabot's pull requests (unknown author): their fixes are brought into a branch of ours. `hono`,
+  Stripe, x402 and `better-sqlite3` hold the keys, the money and the database: their bumps are read apart.
 
-- branch named `codex/<subject>-<yyyymmdd>`, base `main`, **not a draft**, all GitHub checks green;
-- a description in French that says what changed, what was tested (root check, frontend tests,
-  `next build`, browser checks) and, if the site is touched, **one thing to verify online after
-  publication** — a new sentence, a file with a content hash, a JSON field — that only exists after
-  the change;
-- the private folder `docs/internal/<subject>-<yyyy-mm-dd>/` with `PASSATION.md` and, when a
-  roadmap milestone is expected, `ETAPE-PROPOSEE.json` (`titre`, `statut`, `resume`, `rapport`,
-  `url_locale`, `version`, `integration`). The integrator registers it and stamps it
-  `enregistre_le`.
+**An agent that stops at the pull request** (Codex, the visibility pass): branch `codex/<subject>-<yyyymmdd>`, base
+`main`, not a draft, all checks green, a description in French that says what changed, what was tested and, if the
+site is touched, one text to look for online. The session that asked for the work merges it. Without one, a watcher on the
+Mac mini looks at GitHub every five minutes and files a request that Claude-Alain opens himself with a word (it starts
+nothing alone since 23 October 2026); the skill `/ibanforge-integrer` does the rest. The watcher sees `codex/` branches only.
 
-What the integrator answers with:
-
-| Label | Meaning | What to do |
-|---|---|---|
-| `integrateur:en-cours` | being merged, tested and published | nothing; do not push to that branch until the label goes |
-| `integrateur:a-corriger` | a public comment names what must change | push the fix on the same branch; the label is lifted automatically on the next pass |
-| `integrateur:attente-claude-alain` | prices, quotas, registers, legal texts, infrastructure: his decision | wait; he removes the label |
-
-The integrator never merges Dependabot, `vps-migration` or `registre-gr-*` branches: those belong
-to other circuits or other sessions. It never publishes a package: releases follow `RELEASING.md`.
-
-The mechanics live in `docs/internal/integration/integrateur.py` (private, on the Mac) and the
-judgement in the skill `/ibanforge-integrer` of the main Claude Code session.
+| Label | Meaning |
+|---|---|
+| `integrateur:en-cours` | being merged; do not push to that branch until the label goes |
+| `integrateur:a-corriger` | a public comment names what must change; push the fix on the same branch, the label is lifted on the next pass |
+| `integrateur:attente-claude-alain` | price, quota, register, legal text or infrastructure without a dated decision: his |
