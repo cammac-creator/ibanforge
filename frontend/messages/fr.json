@@ -2131,7 +2131,7 @@
     "title": "Obtenir une clé API gratuite",
     "subtitle": "Aucun e-mail nécessaire : 25 appels gratuits par mois, immédiatement. Donnez une adresse et nous portons cette même clé à 200 par mois. Sans carte bancaire dans les deux cas. La clé est affichée une seule fois.",
     "emailLabel": "E-mail (facultatif)",
-    "emailPlaceholder": "vous@entreprise.com",
+    "emailPlaceholder": "vous@example.com",
     "emailHint": "Une adresse ne sert qu’à porter cette même clé à 200 par mois, avec un code à 6 chiffres, et à vous envoyer au plus un mot du fondateur pour savoir si la clé vous sert, avec un lien pour ne plus rien recevoir. Elle n’est jamais obligatoire.",
     "submit": "Générer ma clé",
     "submitAnonymous": "Obtenir une clé sans e-mail",

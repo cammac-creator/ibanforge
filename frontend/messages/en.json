@@ -2131,7 +2131,7 @@
     "title": "Get your free API key",
     "subtitle": "No e-mail needed: 25 free calls a month, on the spot. Give an address and we raise the same key to 200 a month. No credit card either way. The key is shown only once.",
     "emailLabel": "Email (optional)",
-    "emailPlaceholder": "you@company.com",
+    "emailPlaceholder": "you@example.com",
     "emailHint": "An address is only used to raise this same key to 200 a month, with a 6-digit code, and to send you at most one note from the founder asking whether the key is useful to you, with a link to receive nothing more. It is never required.",
     "submit": "Generate my key",
     "submitAnonymous": "Get a key without an e-mail",

@@ -2131,7 +2131,7 @@
     "title": "Kostenlosen API-Schlüssel erhalten",
     "subtitle": "Keine E-Mail nötig: 25 kostenlose Aufrufe pro Monat, sofort. Geben Sie eine Adresse an, und wir heben denselben Schlüssel auf 200 pro Monat. In beiden Fällen ohne Kreditkarte. Der Schlüssel wird nur einmal angezeigt.",
     "emailLabel": "E-Mail (optional)",
-    "emailPlaceholder": "name@firma.de",
+    "emailPlaceholder": "name@example.com",
     "emailHint": "Eine Adresse dient nur dazu, denselben Schlüssel mit einem 6-stelligen Code auf 200 pro Monat zu heben und Ihnen höchstens eine Nachricht des Gründers zu schicken, die fragt, ob der Schlüssel Ihnen nützt, mit einem Link, um nichts mehr zu erhalten. Sie ist nie erforderlich.",
     "submit": "Schlüssel generieren",
     "submitAnonymous": "Schlüssel ohne E-Mail holen",
