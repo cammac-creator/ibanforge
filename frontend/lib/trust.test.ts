@@ -653,14 +653,19 @@ describe('Privacy Policy 1.16: the additional alert addresses a key holder may a
     // §9: a new limit on refunds binds an earlier customer 30 days after publication, not before.
     expect(enDoc).toMatch(/from January 28, 2027 \(30 days after publication\), to customers who accepted an earlier version \(§9\)/);
     expect(deDoc).toMatch(/ab dem 28\. Januar 2027 \(30 Tage nach Veröffentlichung\) für Kunden, die eine frühere Fassung akzeptiert haben \(Ziffer 9\)/);
+    // What only benefits the customer waits for nobody.
+    expect(enDoc).toMatch(/the correction of §2 and the refund of an audit that cannot be delivered apply immediately to everyone\./);
+    expect(deDoc).toMatch(/die Berichtigung von Ziffer 2 und die Erstattung eines Audits, das nicht geliefert werden kann, gelten sofort für alle\./);
 
     const enBody = enDoc.slice(enDoc.indexOf('## 1.'));
     const deBody = deDoc.slice(deDoc.indexOf('## 1.'));
     expect(enBody).not.toMatch(/no personal data/);
     expect(deBody).not.toMatch(/keine personenbezogenen Daten/);
-    expect(enBody).toMatch(/Its creation is recorded with a salted hash of the IP address and the user-agent/);
+    // The user-agent is stored as sent, only the IP address is hashed: the order of the words says so.
+    expect(enBody).toMatch(/Its creation is recorded with the user-agent and a salted hash of the IP address/);
+    expect(deBody).toMatch(/Seine Erstellung wird mit dem User-Agent und einem gesalzenen Hashwert der IP-Adresse festgehalten/);
     expect(read('privacy.mdx')).toMatch(/records of key creation, claim and revocation, with the salted IP hash and user-agent recorded for them/);
-    expect(enBody).toMatch(/- \*\*File audit\*\* .*If the workbook cannot be delivered, the payment is refunded in full\. Once it has been delivered, it is not refunded, except where the law requires it\./);
-    expect(deBody).toMatch(/- \*\*Datei-Audit:\*\* .*wird die Zahlung vollständig erstattet\. Nach der Lieferung wird sie nicht erstattet, außer wo das Gesetz es verlangt\./);
+    expect(enBody).toMatch(/- \*\*File audit\*\* .*If the workbook cannot be delivered, the payment is refunded in full\. Once the workbook has been delivered, the payment is not refunded, except where the law requires it\./);
+    expect(deBody).toMatch(/- \*\*Datei-Audit:\*\* .*wird die Zahlung vollständig erstattet\. Nach der Lieferung der Arbeitsmappe wird die Zahlung nicht erstattet, außer wo das Gesetz es verlangt\./);
   });
 });
