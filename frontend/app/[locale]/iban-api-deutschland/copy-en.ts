@@ -57,7 +57,7 @@ export const COPY_EN: GermanApiCopy = {
     items: [
       {
         title: 'The bank code file, with its date',
-        body: 'The Bundesbank allocates the Bankleitzahlen and updates its stock every quarter, in March, June, September and December. We re-read the file every month, last in {asOf}: {count} bank codes, {retired} of them marked for deletion. In every answer, as_of names the month of that reading, not a Bundesbank validity date.',
+        body: 'The Bundesbank allocates the Bankleitzahlen and updates its stock every quarter, in March, June, September and December. We re-read the file every week, last in {asOf}: {count} bank codes, {retired} of them marked for deletion. In every answer, as_of names the month of that reading, not a Bundesbank validity date.',
       },
       {
         title: 'A missing code carries weight',

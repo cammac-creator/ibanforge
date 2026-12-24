@@ -412,7 +412,7 @@ export function registerIndexMeta(locale: string, index: RegisterIndex, inForce 
       en: {
         title: 'BLZ lookup: German bank codes with bank and BIC',
         description:
-          'Which bank is behind a German Bankleitzahl (BLZ)? Every BLZ of the Deutsche Bundesbank register, with its bank, town, BIC and status. Refreshed monthly.',
+          'Which bank is behind a German Bankleitzahl (BLZ)? Every BLZ of the Deutsche Bundesbank register, with its bank, town, BIC and status. Refreshed weekly.',
       },
       fr: {
         title: 'Recherche de BLZ : codes bancaires allemands, banque et BIC',
@@ -422,7 +422,7 @@ export function registerIndexMeta(locale: string, index: RegisterIndex, inForce 
       de: {
         title: 'BLZ-Suche: Bankleitzahl, Bank und BIC nachschlagen',
         description:
-          'Welche Bank steckt hinter einer Bankleitzahl? Jede BLZ der Bankleitzahlendatei der Bundesbank mit Bank, Ort, BIC und Status. Monatlich aktualisiert.',
+          'Welche Bank steckt hinter einer Bankleitzahl? Jede BLZ der Bankleitzahlendatei der Bundesbank mit Bank, Ort, BIC und Status. Wöchentlich aktualisiert.',
       },
     },
     iid: {

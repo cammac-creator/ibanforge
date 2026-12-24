@@ -297,7 +297,7 @@ Les deux listes sont dans le [code source](https://github.com/cammac-creator/iba
 - **`not_applicable`** : la banque n'utilise pas de clé (méthode `09`), ou sa méthode n'en définit pas pour cette plage de numéros.
 - **`not_checked`** : le code banque n'est pas dans le fichier de la Bundesbank, ou sa méthode n'est pas contrôlée ici : la méthode `44`, où une règle IBAN remplace le numéro de compte par un numéro sans clé, et les méthodes qu'aucune banque n'utilise. Cela ne dit rien du bénéficiaire.
 
-Le bloc allemand porte aussi `method` (le code de méthode de la Bundesbank), `verified_by`, `source` (qui commence par la mention que la Bundesbank demande, « Quelle: Deutsche Bundesbank ») et `table_fetched_on` (le jour où la méthode de chaque code banque a été lue dans le fichier de la Bundesbank ; rafraîchie chaque mois).
+Le bloc allemand porte aussi `method` (le code de méthode de la Bundesbank), `verified_by`, `source` (qui commence par la mention que la Bundesbank demande, « Quelle: Deutsche Bundesbank ») et `table_fetched_on` (le jour où la méthode de chaque code banque a été lue dans le fichier de la Bundesbank ; rafraîchie chaque semaine).
 
 ```json
 {

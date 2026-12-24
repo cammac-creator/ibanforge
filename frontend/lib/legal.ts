@@ -95,8 +95,11 @@ export function getAllLegalDocs(locale: string = 'en'): LegalMeta[] {
  * twelve versions in one paragraph, nearly four phone screens before clause 1.
  *
  * Presentation only: not a word is added to, removed from or moved in the text,
- * and the note of the version in force stays open, because it is where a change
- * is given notice of. Two shapes exist: one paragraph where each older version
+ * and the note of the latest version stays open, because it is where a change is
+ * given notice of. Two things follow: before the day a new version applies, the
+ * note of the version still in force is among the folded ones; and publishing a
+ * version while the notice of the one before is still running would fold that
+ * notice, so wait for its day. Two shapes exist: one paragraph where each older version
  * starts with "Version 1.11 (" (the Terms), and one italic paragraph per
  * revision, "*Revision 1.15 (" or "*Änderung 1.15 (" (the other documents).
  */

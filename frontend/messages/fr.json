@@ -2131,7 +2131,7 @@
     "title": "Obtenir une clé API gratuite",
     "subtitle": "Aucun e-mail nécessaire : 25 appels gratuits par mois, immédiatement. Donnez une adresse et nous portons cette même clé à 200 par mois. Sans carte bancaire dans les deux cas. La clé est affichée une seule fois.",
     "emailLabel": "E-mail (facultatif)",
-    "emailPlaceholder": "vous@example.com",
+    "emailPlaceholder": "Votre adresse e-mail",
     "emailHint": "Une adresse ne sert qu’à porter cette même clé à 200 par mois, avec un code à 6 chiffres, et à vous envoyer au plus un mot du fondateur pour savoir si la clé vous sert, avec un lien pour ne plus rien recevoir. Elle n’est jamais obligatoire.",
     "submit": "Générer ma clé",
     "submitAnonymous": "Obtenir une clé sans e-mail",
@@ -3245,7 +3245,7 @@
         },
         "2": {
           "name": "Deutsche Bundesbank",
-          "body": "Le fichier des Bankleitzahlen est utilisé avec l'attribution dans les termes du registre lui-même — « Quelle: Deutsche Bundesbank » — et rafraîchi chaque mois."
+          "body": "Le fichier des Bankleitzahlen est utilisé avec l'attribution dans les termes du registre lui-même — « Quelle: Deutsche Bundesbank » — et rafraîchi chaque semaine."
         },
         "3": {
           "name": "Banque centrale européenne et Banco de España",
@@ -3865,7 +3865,7 @@
       },
       "structure": "Un IBAN allemand, c'est DE, deux chiffres de contrôle, la Bankleitzahl à huit chiffres, puis le numéro de compte à dix chiffres. La BLZ est ce que le registre peut garantir ; le numéro de compte, seule la banque le connaît.",
       "indexTitle": "Codes bancaires allemands (Bankleitzahlen)",
-      "indexIntro": "Chaque BLZ du registre de la Deutsche Bundesbank, avec l'établissement qu'elle nomme, le BIC apparié, son statut et la réponse exacte de l'API IBANforge. Nous relisons le fichier de la Bundesbank chaque mois.",
+      "indexIntro": "Chaque BLZ du registre de la Deutsche Bundesbank, avec l'établissement qu'elle nomme, le BIC apparié, son statut et la réponse exacte de l'API IBANforge. Nous relisons le fichier de la Bundesbank chaque semaine.",
       "integrateLink": "Contrôler les BLZ dans votre logiciel",
       "germanApiLink": "Quelle API pour les IBAN allemands ? La réponse, avec un comparatif",
       "countryLink": "Le format de l'IBAN allemand, avec l'exemple officiel"

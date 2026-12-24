@@ -297,7 +297,7 @@ The two lists are in the [source code](https://github.com/cammac-creator/ibanfor
 - **`not_applicable`**: the bank uses no check digit (method `09`), or its method defines none for that range of account numbers.
 - **`not_checked`**: the bank code is not in the Bundesbank file, or its method is not checked here: method `44`, where an IBAN rule replaces the account number with one that carries no check digit, and the methods no bank uses. This says nothing about the beneficiary.
 
-The German block also carries `method` (the Bundesbank method code), `verified_by`, `source` (opening with the credit line the Bundesbank asks for, "Quelle: Deutsche Bundesbank") and `table_fetched_on` (the day the method of each bank code was read from the Bundesbank file; refreshed every month).
+The German block also carries `method` (the Bundesbank method code), `verified_by`, `source` (opening with the credit line the Bundesbank asks for, "Quelle: Deutsche Bundesbank") and `table_fetched_on` (the day the method of each bank code was read from the Bundesbank file; refreshed every week).
 
 ```json
 {

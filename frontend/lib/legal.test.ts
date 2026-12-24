@@ -122,7 +122,7 @@ describe('the folded history of the legal texts', () => {
   });
 
   it.each(DOCS.filter(([, slug]) => ['terms', 'privacy', 'dpa'].includes(slug)))(
-    '%s/%s leaves the note of the version in force open, and folds the older ones',
+    '%s/%s leaves the note of the latest version open, and folds the older ones',
     (locale, slug) => {
       const { content } = getLegalDoc(slug, locale)!;
       const current = versionOf(content)!;

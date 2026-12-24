@@ -2032,6 +2032,11 @@
   color: var(--rv-t3);
 }
 
+/* A path of the API is one word: it never parts from its method. */
+.rv-colophon__sources code {
+  white-space: nowrap;
+}
+
 .rv-integ {
   margin-top: 18px;
   padding-top: 14px;
@@ -2047,7 +2052,7 @@
   flex-wrap: wrap;
   margin: 8px 0 0 calc(-1 * var(--rv-ecart));
   padding: 0;
-  clip-path: inset(-4px -4px -4px calc(var(--rv-ecart) - 4px));
+  clip-path: inset(-5px -5px -5px calc(var(--rv-ecart) - 5px));
   list-style: none;
   font-size: 14px;
   line-height: 24px;

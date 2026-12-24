@@ -72,7 +72,7 @@ Because the Bundesbank **is** the allocation authority for German bank codes, an
 
 - **We check the bank code, never the account or its holder.** A `verified` BLZ says the institution exists and names it; it says nothing about the ten digits that follow in the IBAN.
 - **Institution, not branch.** The BLZ identifies the institution. Branch-level detail is not derivable from a German IBAN, by us or anyone else.
-- **Freshness.** The Bundesbank updates its file every quarter and we re-read it every month, so a change appears after our next reading. Every answer gives the month of that reading in `as_of`.
+- **Freshness.** The Bundesbank updates its file every quarter and we re-read it every week, so a change appears after our next reading. Every answer gives the month of that reading in `as_of`.
 - **No street, by design.** See the table above: the register does not publish one.
 
 Related: [What "verified" means](/docs/iban-validate) · [Data sources & provenance](/docs/data-sources) · [IBAN to BIC](/docs/iban-to-bic) · [Austrian bank codes](/docs/at-bank-codes)
