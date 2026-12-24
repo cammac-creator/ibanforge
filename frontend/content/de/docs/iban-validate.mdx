@@ -297,7 +297,7 @@ Beide Listen stehen im [Quellcode](https://github.com/cammac-creator/ibanforge/b
 - **`not_applicable`**: Die Bank verwendet keine Prüfziffer (Methode `09`), oder ihre Methode definiert keine für diesen Kontonummernbereich.
 - **`not_checked`**: Die Bankleitzahl steht nicht in der Datei der Bundesbank, oder ihre Methode wird hier nicht geprüft: Methode `44`, bei der eine IBAN-Regel die Kontonummer durch eine ohne Prüfziffer ersetzt, und die Methoden, die keine Bank verwendet. Das sagt nichts über den Empfänger.
 
-Der deutsche Block trägt außerdem `method` (das Kennzeichen der Bundesbank), `verified_by`, `source` (beginnt mit dem Quellenvermerk, den die Bundesbank verlangt: „Quelle: Deutsche Bundesbank“) und `table_fetched_on` (der Tag, an dem die Methode jeder Bankleitzahl aus der Datei der Bundesbank gelesen wurde; monatlich aktualisiert).
+Der deutsche Block trägt außerdem `method` (das Kennzeichen der Bundesbank), `verified_by`, `source` (beginnt mit dem Quellenvermerk, den die Bundesbank verlangt: „Quelle: Deutsche Bundesbank“) und `table_fetched_on` (der Tag, an dem die Methode jeder Bankleitzahl aus der Datei der Bundesbank gelesen wurde; wöchentlich aktualisiert).
 
 ```json
 {

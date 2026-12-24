@@ -17,7 +17,7 @@
   },
   "footer": {
     "logo": "IBANforge",
-    "tagline": "Bank data API for developers and AI agents — IBAN, BIC, Swiss clearing, compliance.",
+    "tagline": "Bank data API for developers and AI agents: IBAN, BIC, national registers, compliance.",
     "column": {
       "product": "Product",
       "developers": "Developers",
@@ -60,7 +60,7 @@
       "trust": "Security & trust"
     },
     "copyright": "© {year} IBANforge.",
-    "dataLine": "Data: GLEIF · Quelle: Deutsche Bundesbank · EBA · NBP · Bank of England (List of Banks, 2026-11) — monthly · SwiftCodes/MIT — frozen copy, 2018 · SIX · OFAC · UN · EU · EPC — weekly"
+    "dataLine": "Data: GLEIF · EBA · NBP · Bank of England (List of Banks, 2026-11) — monthly · Quelle: Deutsche Bundesbank · SIX · OFAC · UN · EU · EPC — weekly · SwiftCodes/MIT — frozen copy, 2018"
   },
   "home": {
     "metadata": {
@@ -106,7 +106,7 @@
       "alt": "Not a developer? Check a supplier file without writing code"
     },
     "demo": {
-      "caption": "Answers recorded from the live API on 26 September 2026.",
+      "caption": "Answers from the live API, checked again on 24 December 2026.",
       "pause": "Pause the demo",
       "play": "Resume the demo",
       "valid": "Valid",
@@ -228,7 +228,7 @@
       "tryCta": "Try it now",
       "keyName": "Free key",
       "keyPrice": "Free",
-      "keyText": "Every endpoint, {claimed} requests a month once you claim the key with an e-mail. No card.",
+      "keyText": "Every endpoint, no card: {anonymous} requests a month without an e-mail, {claimed} once you confirm your address.",
       "keyCta": "Get a free key",
       "proName": "Pro",
       "proPrice": "$29",
@@ -254,7 +254,7 @@
       "q2": "Can I try it without signing up?",
       "a2": "Yes. Without any key, POST /v1/iban/validate answers up to {trialWeekly} validations a week from each address, in full.",
       "q3": "What does a free key give me?",
-      "a3": "Every endpoint. Creating the key needs no card and no e-mail; claiming it later with an e-mail address raises it to {claimed} requests a month.",
+      "a3": "Every endpoint. Creating the key needs no card and no e-mail: it then gives {anonymous} requests a month. Confirm an e-mail address later, and the same key goes up to {claimed} a month.",
       "q4": "Are the IBANs I send stored?",
       "a4": "Not by the validation: each IBAN is checked in memory and never written to storage. The file audit keeps its report, which carries your columns, 2 hours unpaid or 24 hours after payment, then deletes it. The privacy policy details the request metadata kept for up to 12 months."
     },
@@ -306,9 +306,9 @@
     },
     "deadline": {
       "cta": "Read the rules, rail by rail",
-      "check": "POST /v1/address/check says for free whether an address passes.",
+      "check": "POST /v1/address/check says for free whether an address meets these rules.",
       "window": "since 14 November 2026",
-      "windowLabel": "structured addresses · Swiss timetable"
+      "windowLabel": "structured addresses · Swiss rules in force"
     }
   },
   "pricing": {
@@ -2131,7 +2131,7 @@
     "title": "Get your free API key",
     "subtitle": "No e-mail needed: 25 free calls a month, on the spot. Give an address and we raise the same key to 200 a month. No credit card either way. The key is shown only once.",
     "emailLabel": "Email (optional)",
-    "emailPlaceholder": "you@company.com — leave empty for a key with no e-mail",
+    "emailPlaceholder": "Your e-mail address",
     "emailHint": "An address is only used to raise this same key to 200 a month, with a 6-digit code, and to send you at most one note from the founder asking whether the key is useful to you, with a link to receive nothing more. It is never required.",
     "submit": "Generate my key",
     "submitAnonymous": "Get a key without an e-mail",
@@ -2308,6 +2308,7 @@
     }
   },
   "legal": {
+    "history": "Earlier versions, and what each one changed",
     "index": {
       "title": "Legal",
       "subtitle": "The documents that govern the service: terms, privacy, data processing, operator identity."
@@ -3244,7 +3245,7 @@
         },
         "2": {
           "name": "Deutsche Bundesbank",
-          "body": "The Bankleitzahl file is used with the attribution in the register's own wording — “Quelle: Deutsche Bundesbank” — and refreshed monthly."
+          "body": "The Bankleitzahl file is used with the attribution in the register's own wording — “Quelle: Deutsche Bundesbank” — and refreshed weekly."
         },
         "3": {
           "name": "European Central Bank & Banco de España",
@@ -3864,7 +3865,7 @@
       },
       "structure": "A German IBAN is DE, two check digits, the eight-digit Bankleitzahl, then the ten-digit account number. The BLZ is what the register can vouch for; the account number is known only to the bank.",
       "indexTitle": "German bank codes (Bankleitzahlen)",
-      "indexIntro": "Every BLZ of the Deutsche Bundesbank register, with the institution it names, the BIC it pairs with it, its status and the exact answer of the IBANforge API. We re-read the Bundesbank file every month.",
+      "indexIntro": "Every BLZ of the Deutsche Bundesbank register, with the institution it names, the BIC it pairs with it, its status and the exact answer of the IBANforge API. We re-read the Bundesbank file every week.",
       "integrateLink": "Check bank codes in your software",
       "germanApiLink": "Which API for German IBANs? The answer, with a comparison",
       "countryLink": "The German IBAN format, with the official example"

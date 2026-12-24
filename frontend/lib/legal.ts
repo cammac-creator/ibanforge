@@ -88,3 +88,41 @@ export function getAllLegalDocs(locale: string = 'en'): LegalMeta[] {
     .filter((m): m is LegalMeta => Boolean(m))
     .sort((a, b) => a.order - b.order);
 }
+
+/**
+ * The history of a legal document, folded: the reader meets the current
+ * version's note, then the document. Until 24/12/2026 the Terms opened with
+ * twelve versions in one paragraph, nearly four phone screens before clause 1.
+ *
+ * Presentation only: not a word is added to, removed from or moved in the text,
+ * and the note of the latest version stays open, because it is where a change is
+ * given notice of. Two things follow: before the day a new version applies, the
+ * note of the version still in force is among the folded ones; and publishing a
+ * version while the notice of the one before is still running would fold that
+ * notice, so wait for its day. Two shapes exist: one paragraph where each older version
+ * starts with "Version 1.11 (" (the Terms), and one italic paragraph per
+ * revision, "*Revision 1.15 (" or "*Änderung 1.15 (" (the other documents).
+ */
+export function foldHistory(content: string, summary: string): string {
+  const end = content.search(/^## /m)
+  if (end < 0) return content
+  const intro = content.slice(0, end)
+  const paragraphs = intro.split("\n\n")
+  const fold = (older: string) => `<details>\n<summary>${summary}</summary>\n\n${older}\n\n</details>`
+
+  const revisions = paragraphs.flatMap((p, i) => (/^\*(?:Revision|Änderung) \d+\.\d+ \(/.test(p.trim()) ? [i] : []))
+  if (revisions.length > 1) {
+    const [, second] = revisions
+    const last = revisions[revisions.length - 1]
+    // Only an unbroken run is folded: anything between two revisions is text of the document.
+    if (last - second !== revisions.length - 2) return content
+    paragraphs.splice(second, revisions.length - 1, fold(paragraphs.slice(second, last + 1).join("\n\n")))
+    return paragraphs.join("\n\n") + content.slice(end)
+  }
+
+  const at = paragraphs.findIndex((p) => /\*\*[^*]*Version \d+\.\d+\.\*\*/.test(p))
+  const cut = at < 0 ? -1 : paragraphs[at].search(/ Version \d+\.\d+ \(/)
+  if (cut < 0) return content
+  paragraphs[at] = `${paragraphs[at].slice(0, cut)}\n\n${fold(paragraphs[at].slice(cut + 1))}`
+  return paragraphs.join("\n\n") + content.slice(end)
+}

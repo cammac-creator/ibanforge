@@ -5,7 +5,7 @@ import matter from 'gray-matter';
 import en from '@/messages/en.json';
 import de from '@/messages/de.json';
 import fr from '@/messages/fr.json';
-import { getAllLegalDocs, getLegalDoc, LEGAL_SLUGS, LEGAL_TRANSLATION_LOCALES } from './legal';
+import { foldHistory, getAllLegalDocs, getLegalDoc, LEGAL_SLUGS, LEGAL_TRANSLATION_LOCALES } from './legal';
 
 /**
  * The courtesy translations of the legal texts (since 2026-10-06).
@@ -106,5 +106,40 @@ describe('the privacy policy and the edge log of the API host', () => {
     }
     expect(read('privacy.mdx')).toContain('raw IP address, request path, status');
     expect(read('de/privacy.mdx')).toContain('rohe IP-Adresse, Anfragepfad, Status');
+  });
+});
+
+describe('the folded history of the legal texts', () => {
+  const words = (text: string) => text.split(/\s+/).filter(Boolean).join(' ');
+  const DOCS = ['en', 'de'].flatMap((locale) => LEGAL_SLUGS.map((slug) => [locale, slug] as const));
+
+  it.each(DOCS)('%s/%s keeps every word, in its order', (locale, slug) => {
+    const { content } = getLegalDoc(slug, locale)!;
+    const shown = foldHistory(content, 'HISTORY')
+      .replace('<details>\n<summary>HISTORY</summary>', '')
+      .replace('</details>', '');
+    expect(words(shown)).toBe(words(content));
+  });
+
+  it.each(DOCS.filter(([, slug]) => ['terms', 'privacy', 'dpa'].includes(slug)))(
+    '%s/%s leaves the note of the latest version open, and folds the older ones',
+    (locale, slug) => {
+      const { content } = getLegalDoc(slug, locale)!;
+      const current = versionOf(content)!;
+      const [open, folded] = foldHistory(content, 'HISTORY').split('<summary>HISTORY</summary>');
+      const [major, minor] = current.split('.').map(Number);
+      expect(open).toContain(current);
+      expect(open).not.toMatch(new RegExp(`(Version|Revision|Änderung) ${major}\\.${minor - 1} \\(`));
+      const history = folded.slice(0, folded.indexOf('</details>'));
+      expect(history).toContain(`${major}.${minor - 1} (`);
+      expect(history).not.toMatch(/^## /m);
+    },
+  );
+
+  it('changes nothing in a document with a single revision or none', () => {
+    for (const slug of ['sla', 'imprint']) {
+      const { content } = getLegalDoc(slug)!;
+      expect(foldHistory(content, 'HISTORY')).toBe(content);
+    }
   });
 });

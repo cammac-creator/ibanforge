@@ -57,7 +57,7 @@ export const COPY_DE: GermanApiCopy = {
     items: [
       {
         title: 'Die Bankleitzahlendatei, mit Datum',
-        body: 'Die Bundesbank vergibt die Bankleitzahlen und aktualisiert ihren Bestand vierteljährlich, im März, Juni, September und Dezember. Wir lesen die Datei jeden Monat neu, zuletzt im {asOf}: {count} Bankleitzahlen, {retired} davon zur Löschung vorgemerkt. as_of nennt in jeder Antwort den Monat dieser Lesung, nicht einen Gültigkeitstermin der Bundesbank.',
+        body: 'Die Bundesbank vergibt die Bankleitzahlen und aktualisiert ihren Bestand vierteljährlich, im März, Juni, September und Dezember. Wir lesen die Datei jede Woche neu, zuletzt im {asOf}: {count} Bankleitzahlen, {retired} davon zur Löschung vorgemerkt. as_of nennt in jeder Antwort den Monat dieser Lesung, nicht einen Gültigkeitstermin der Bundesbank.',
       },
       {
         title: 'Ein fehlender Code hat Gewicht',

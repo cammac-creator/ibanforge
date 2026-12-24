@@ -57,7 +57,7 @@ export const COPY_FR: GermanApiCopy = {
     items: [
       {
         title: 'Le fichier des codes, avec sa date',
-        body: 'La Bundesbank attribue les Bankleitzahlen et met à jour ses données chaque trimestre, en mars, juin, septembre et décembre. Nous relisons le fichier chaque mois, en dernier en {asOf} : {count} codes, dont {retired} marqués pour suppression. Dans chaque réponse, as_of nomme le mois de cette lecture, pas une date de validité de la Bundesbank.',
+        body: 'La Bundesbank attribue les Bankleitzahlen et met à jour ses données chaque trimestre, en mars, juin, septembre et décembre. Nous relisons le fichier chaque semaine, en dernier en {asOf} : {count} codes, dont {retired} marqués pour suppression. Dans chaque réponse, as_of nomme le mois de cette lecture, pas une date de validité de la Bundesbank.',
       },
       {
         title: 'Un code absent pèse lourd',

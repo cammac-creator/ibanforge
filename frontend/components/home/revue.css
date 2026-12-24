@@ -2032,19 +2032,27 @@
   color: var(--rv-t3);
 }
 
+/* A path of the API is one word: it never parts from its method. */
+.rv-colophon__sources code {
+  white-space: nowrap;
+}
+
 .rv-integ {
   margin-top: 18px;
   padding-top: 14px;
   border-top: 1px solid var(--rv-b1);
 }
 
-/* One wrapping row: each package keeps its mention, the lines break between packages. */
+/* One wrapping row: each package keeps its mention, the lines break between
+   packages. The dot stands before each package and the first of every line is
+   clipped away: on a phone, a dot used to end almost every line. */
 .rv-integ__liste {
+  --rv-ecart: 1.2em;
   display: flex;
   flex-wrap: wrap;
-  column-gap: 0.5em;
-  margin: 8px 0 0;
+  margin: 8px 0 0 calc(-1 * var(--rv-ecart));
   padding: 0;
+  clip-path: inset(-5px -5px -5px calc(var(--rv-ecart) - 5px));
   list-style: none;
   font-size: 14px;
   line-height: 24px;
@@ -2052,12 +2060,15 @@
 }
 
 .rv-integ__liste li {
+  position: relative;
+  padding-left: var(--rv-ecart);
   white-space: nowrap;
 }
 
-.rv-integ__liste li:not(:last-child)::after {
+.rv-integ__liste li::before {
   content: "·";
-  margin-left: 0.5em;
+  position: absolute;
+  left: 0.45em;
   color: var(--rv-t4);
 }
 

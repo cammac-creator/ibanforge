@@ -16,7 +16,7 @@ Dans ces pays, le jeu de référence consulté **est** le registre national : `n
 | Pays | Registre | Rafraîchissement | Ce qu'il publie au-delà du code |
 |---|---|---|---|
 | **CH / LI** | SIX BankMaster (IID / BC-Nummer) | hebdomadaire | adresse complète du siège, BIC, participation aux rails (SIC, euroSIC, CHF Instant), QR-IID |
-| **DE** | Deutsche Bundesbank, Bankleitzahlendatei | mensuel | nom, code postal + ville (le registre n'a pas de colonne rue), retrait + BLZ successeur |
+| **DE** | Deutsche Bundesbank, Bankleitzahlendatei | hebdomadaire | nom, code postal + ville (le registre n'a pas de colonne rue), retrait + BLZ successeur |
 | **AT** | Oesterreichische Nationalbank, SEPA-Zahlungsverkehrs-Verzeichnis | mensuel (la source republie quotidiennement) | adresse complète du siège, BIC, LEI |
 | **BE** | Banque nationale de Belgique, codes d'identification bancaire | mensuel | nom en quatre langues au plus — le fichier ne publie aucune adresse ; les créneaux réservés (*VRIJ*, *Onbeschikbaar*) sont traités comme non attribués |
 | **BG** | Bulgarian National Bank, registre des codes BAE | relu mensuellement (le registre, lui, est republié **à la demande** et non selon un calendrier — `as_of` porte sa date d'effet à lui, pas la nôtre) | le nom seul, en cyrillique tel que publié, plus le BIC du siège. Le verdict porte sur le **code banque de quatre lettres** (positions 5-8 de l'IBAN) : un code BAE couvre aussi les chiffres d'agence en positions 9-12, mais le registre n'énumère pas les agences de toutes les banques au même standard, donc ces chiffres ne servent jamais à refuser |

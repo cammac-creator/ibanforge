@@ -3199,7 +3199,7 @@ const buildRawSpec = () => ({
                 type: 'string',
                 format: 'date',
                 description:
-                  'DE only: the day the method table was read from the Bundesbank file (refreshed monthly), not a date the Bundesbank publishes.',
+                  'DE only: the day the method table was read from the Bundesbank file (refreshed weekly), not a date the Bundesbank publishes.',
               },
             },
           },

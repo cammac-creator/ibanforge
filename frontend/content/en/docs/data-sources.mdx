@@ -16,7 +16,7 @@ In these countries, the reference set consulted **is** the national register: `n
 | Country | Register | Refresh | What it publishes beyond the code |
 |---|---|---|---|
 | **CH / LI** | SIX BankMaster (IID / BC-Nummer) | weekly | full seat address, BIC, payment-rail participation (SIC, euroSIC, CHF Instant), QR-IID |
-| **DE** | Deutsche Bundesbank, Bankleitzahlendatei | monthly | name, postal code + town (the register has no street column), retirement + successor BLZ |
+| **DE** | Deutsche Bundesbank, Bankleitzahlendatei | weekly | name, postal code + town (the register has no street column), retirement + successor BLZ |
 | **AT** | Oesterreichische Nationalbank, SEPA-Zahlungsverkehrs-Verzeichnis | monthly (source republishes daily) | full seat address, BIC, LEI |
 | **BE** | Banque nationale de Belgique, bank identification codes | monthly | name in up to four languages — the file publishes no addresses; reserved slots (*VRIJ*, *Onbeschikbaar*) are treated as unallocated |
 | **BG** | Bulgarian National Bank, BAE register | re-read monthly (the register itself is republished **on request**, not on a calendar — `as_of` carries its own effective date, not ours) | name only, in Cyrillic as published, plus the head-office BIC. The verdict is made on the **four-letter bank code** (IBAN positions 5-8): a BAE code also covers the branch digits in positions 9-12, but the register does not enumerate every bank's branches to one standard, so branch digits are never used to deny |
