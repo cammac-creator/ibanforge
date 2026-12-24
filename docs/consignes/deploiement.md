@@ -93,7 +93,7 @@ Rule 1 of the map says who merges and on what conditions. What exists to do it:
 - Way back: `integrateur.py revenir <merge sha> --motif "…"` (revert and push) needs a local `main` that is clean and
   equal to `origin/main`.
 - `controle` refuses Dependabot's pull requests (unknown author): their fixes are brought into a branch of ours. `hono`,
-  Stripe, x402 and `better-sqlite3` hold the keys, the money and the database.
+  Stripe, x402 and `better-sqlite3` hold the keys, the money and the database: their bumps are read apart.
 
 **An agent that stops at the pull request** (Codex, the visibility pass): branch `codex/<subject>-<yyyymmdd>`, base
 `main`, not a draft, all checks green, a description in French that says what changed, what was tested and, if the

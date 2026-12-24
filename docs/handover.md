@@ -746,8 +746,8 @@ scope of the ABBL letter that led to the private Luxembourg file. Those branches
 be revived. The register now follows the Luxembourg model: a private file named by
 `GR_REGISTER_PATH` (`src/lib/gr-register.ts`, `scripts/seed-gr-register.ts`), a partial
 path in `enrich.ts` (a hit names the holder, a miss falls through to the composite map),
-the credit and the full note in `bank_code_check.register`. Dormant until the main session
-places the file and the variable in production.
+the credit and the full note in `bank_code_check.register`. Production names the file since
+(`.railway/railway.ts`).
 
 **Estonia, Montenegro and Serbia, from their authorities (8 and 10 October 2026).** Three partial registers on
 the Greek model: private files named by `EE_REGISTER_PATH`, `ME_REGISTER_PATH` and `RS_REGISTER_PATH`
@@ -760,8 +760,8 @@ say yes to that use, and publishing the tables was not requested. A hit is `veri
 answer; without the variables nothing changes. The Estonian BIC is Eesti Pangaliit's, joined by us
 (`curated_map`); the Montenegrin and Serbian BICs are the central banks' (`national_register`). The Serbian list
 is a PDF read with `pdftotext` (poppler); its company registration number stays in the private file and is
-never served. Putting the files and the variables in production, and proving `EE382200221020145685`,
-`ME25510000012345678920` and `RS35160000012345678956` online, is the main session's step; nothing re-reads the
+never served. Production names the three files since (`.railway/railway.ts`); proof online: `EE382200221020145685`,
+`ME25510000012345678920` and `RS35160000012345678956`. Nothing in this repository re-reads the
 pages automatically (`--check` does it by hand). Details, dates and the codes left out on purpose:
 `docs/data-sources.md`, sections of 8 and 10 October 2026.
 

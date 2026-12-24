@@ -3,7 +3,8 @@
 **24.12.2026** : la carte a été réécrite une seconde fois (faits et protections restent, recettes sortent) ; la version
 d'avant est `AGENTS-avant-20261224.md`. Le changement de fond est la règle 1 : la session Claude Code qui a écrit un
 changement le fusionne elle-même (audit du 24.12.2026), et ce que seul l'intégrateur portait est dans la carte, « Before a merge ».
-Ce qui suit décrit la réécriture du 19.12 ; là où il parle de « la session principale », la carte du jour a raison.
+Ce qui suit décrit la réécriture du 19.12 ; là où il parle de « la session principale »
+ou de la section « Who does what » (retirée), la carte du jour a raison.
 
 Réécriture du 19.12.2026 (audit des règles, « les quatre étages »). Rien n'est perdu : l'ancien texte est
 gardé mot pour mot à côté, `AGENTS-avant-20261219.md` (« A:n » = sa ligne n) et `CLAUDE-avant-20261219.md`

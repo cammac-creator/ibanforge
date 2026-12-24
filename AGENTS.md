@@ -6,10 +6,11 @@ sections 1-8 and 10; live state and his decisions: the project's private ETAT an
 
 ## The rules that are not negotiable
 
-1. Merging into `main` is putting online: the push deploys the API without waiting for CI, the site is built
-without the test suite, there is no staging, and GitHub lets a direct push through. Data robots apart, `main` only
-receives the merge commit of a pull request, its checks green on a branch up to date with `main`, accepted first by a
-reviewer with a fresh context (agent `relecteur`), since customers read and pay here (this file and `docs/consignes/`: after).
+1. Never push to `main` directly. A push there is putting online: it deploys the API without waiting for CI, the site is
+built without the test suite, there is no staging, and GitHub does not refuse it: this rule is the protection. Data robots
+and an emergency revert apart, `main` only receives the merge commit of a pull request, its checks green on a branch up to
+date with `main`, accepted first by a reviewer with a fresh context (agent `relecteur`), since customers read and pay here
+(this file and `docs/consignes/`: after).
 The Claude Code session that wrote the change, or had it written, merges it and proves it online; any other agent
 (Codex, the visibility pass) stops at a green pull request. If the API or the site breaks, revert at once (`git revert
 -m 1 <merge>`, hence no squash; a database migration does not rewind). The local `main` of `~/ibanforge` stays equal
@@ -64,8 +65,11 @@ Counting on production: numbers and closed lists only, never a grouping on a fre
 - `python3 ~/ibanforge/docs/internal/integration/integrateur.py controle <N>` (private, read-only) reads origin,
   author, checks, delay on `main` (`retard_sur_main`: 0), lockfiles, `data/bic.sqlite`, and searches the whole diff
   for addresses and secrets. It knows neither names nor every kind of key: read the diff for those.
-- A path it lists under `sensibles` (price, quota, legal text, register, `data/`, workflow, infrastructure) goes in only
-  if a dated decision of Claude-Alain covers that exact point; maintenance never covers a price, a quota or a legal text.
+- A change to a price, a quota, a legal text, a register, `data/`, a workflow or the infrastructure goes in only if a dated
+  decision of Claude-Alain covers that exact point; maintenance never covers a price, a quota or a legal text. The tool's
+  `sensibles` list helps but misses some: `src/lib/payment-links.ts` (prices), `src/lib/quota-*.ts`, `.railway/`,
+  `src/lib/restricted-family.ts`, `frontend/messages/`.
+- Dependabot's pull requests are not merged as they are: their bumps go through a branch of ours (`deploiement.md`).
 - `vps-migration` is never merged. The local branches `registre-gr-api`, `registre-gr-site` and `registre-gr-fix`
   (9 September) wrote the Greek codes into the public database: never merged, revived or pushed, even as a backup.
 
@@ -110,10 +114,11 @@ Counting on production: numbers and closed lists only, never a grouping on a fre
   agent approves one, not even through the API.
 - Delegated: fixing what is wrong or broken and security updates, told after with proof (20.11); data sources (30.11);
   the customer account, « il faut toujours que ce soit à l'avantage du client » (27.11); visibility, « continue à
-  développer dans le sens qu'il faut être plus visible […] vas-y de manière autonome » (23.12; the session read a new
-  page of that kind as included). Anything else new waits for his January review (20.11, « Rien de neuf : mesurer »).
-- Prospecting is bounded by its mandate of 04.11 (`AGENTS.md` of its private folder under `docs/internal/`), whose
-  one-off script `envois/envoyer.py` is never run again: it would mail third parties twice.
+  développer dans le sens qu'il faut être plus visible […] vas-y de manière autonome » (23.12; read by the session as
+  covering a new page of that kind, not the opening of an account). Anything else new waits for his January review
+  (20.11, « Rien de neuf : mesurer »).
+- The visibility and prospecting passes are bounded by their mandate of 04.11 (`AGENTS.md` of their private folder under
+  `docs/internal/`), whose one-off script `envois/envoyer.py` is never run again: it would mail third parties twice.
 - Every IBANforge mail leaves from an `@ibanforge.com` address (26.10.2026), never a personal mailbox, a reply to
   an old thread included; the CRM's send and draft routes refuse any other sender.
 
