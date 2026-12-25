@@ -2,6 +2,8 @@
 
 [![npm](https://img.shields.io/npm/v/ibanforge-mcp)](https://www.npmjs.com/package/ibanforge-mcp)
 [![License](https://img.shields.io/npm/l/ibanforge-mcp)](https://github.com/cammac-creator/ibanforge/blob/main/LICENSE)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-cammac-creator-ibanforge-dd4cbe2a/badge.svg)](https://www.tensorblock.co/mcp/servers/github-cammac-creator-ibanforge-dd4cbe2a)
+
 
 Official **Model Context Protocol (MCP) server** for [IBANforge](https://ibanforge.com?src=npm-mcp).
 
