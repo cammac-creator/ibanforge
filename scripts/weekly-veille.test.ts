@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
-import { conversionSection, statsSection, weekly } from './weekly-veille.js';
+import { describe, expect, it, vi } from 'vitest';
+import { conversionSection, getJSON, statsSection, weekly } from './weekly-veille.js';
 import type { BusinessSummary } from './weekly-veille.js';
 
 type Row = Parameters<typeof weekly>[0][number];
@@ -217,13 +217,39 @@ describe('the traffic block', () => {
 describe('veille sans clé payante', () => {
   it('ni le script ni le workflow ne lisent ANTHROPIC_API_KEY', () => {
     const script = readFileSync(new URL('./weekly-veille.ts', import.meta.url), 'utf8');
-    const workflow = readFileSync(new URL('../.github/workflows/weekly-veille.yml', import.meta.url), 'utf8');
+    const workflow = readFileSync(
+      new URL('../.github/workflows/weekly-veille.yml', import.meta.url),
+      'utf8',
+    );
     expect(script).not.toMatch(/ANTHROPIC_API_KEY|api\.anthropic\.com/);
     expect(workflow).not.toMatch(/ANTHROPIC_API_KEY/);
   });
 
   it('la mesure reco-IA, payante, ne tourne plus seule', () => {
-    const reco = readFileSync(new URL('../.github/workflows/weekly-reco-baseline.yml', import.meta.url), 'utf8');
+    const reco = readFileSync(
+      new URL('../.github/workflows/weekly-reco-baseline.yml', import.meta.url),
+      'utf8',
+    );
     expect(reco).not.toMatch(/^\s*schedule:/m);
+  });
+});
+
+describe('une lecture lente ne prive plus de rapport', () => {
+  const answer = (status: number): Response => new Response('{"ok":true}', { status });
+
+  it('rejoue une fois après un échec', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const f = vi.fn().mockRejectedValueOnce(new Error('timeout')).mockResolvedValue(answer(200));
+    expect(await getJSON('/stats', 1000, 1, f)).toEqual({ ok: true });
+    expect(f).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
+  });
+
+  it('abandonne au second échec, avec la route et le statut', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const f = vi.fn().mockImplementation(async () => answer(502));
+    await expect(getJSON('/stats', 1000, 1, f)).rejects.toThrow('GET /stats → HTTP 502');
+    expect(f).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
   });
 });

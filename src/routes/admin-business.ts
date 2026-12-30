@@ -17,6 +17,7 @@
 import { Hono } from 'hono';
 import { timingSafeEqual } from 'node:crypto';
 import { getStatsDB } from '../lib/db.js';
+import { readStats } from '../lib/stats-offload.js';
 import { isInternal } from '../lib/lifecycle-radar.js';
 import {
   buildBusinessSummary,
@@ -69,7 +70,7 @@ export const CLIENT_CALLS_SQL = `SELECT key_prefix, COUNT(*) AS calls, COUNT(DIS
   WHERE key_prefix IS NOT NULL AND created_at >= datetime('now', ?)
   GROUP BY +key_prefix`;
 
-adminBusiness.get('/admin/business-summary', (c) => {
+adminBusiness.get('/admin/business-summary', async (c) => {
   if (!checkAuth(c.req.header('Authorization'))) {
     return c.json(
       { error: 'unauthorized', message: 'Admin endpoints require Bearer STATS_TOKEN.' },
@@ -81,6 +82,11 @@ adminBusiness.get('/admin/business-summary', (c) => {
   const windowDays =
     Number.isFinite(raw) && raw > 0 ? Math.min(raw, MAX_WINDOW_DAYS) : DEFAULT_WINDOW_DAYS;
 
+  return c.json(await readStats('readBusinessSummary', windowDays));
+});
+
+/** Le résumé lui-même, calculé dans le fil de lecture (src/lib/stats-offload.ts). */
+export function readBusinessSummary(windowDays: number) {
   const db = getStatsDB();
   const now = new Date();
   const month = now.toISOString().slice(0, 7);
@@ -227,7 +233,7 @@ adminBusiness.get('/admin/business-summary', (c) => {
       ? Math.round(((Date.now() - Date.parse(radarLastRun)) / 3_600_000) * 10) / 10
       : null;
 
-  return c.json({
+  return {
     radar: {
       last_run_at: radarLastRun,
       hours_since: hoursSinceRadar,
@@ -255,5 +261,5 @@ adminBusiness.get('/admin/business-summary', (c) => {
       'concentration, and traffic split (402 and catalog reads separated out). ' +
       'Accounts are identified by key prefix and email domain only — never an address. ' +
       'Window via ?days=N (1-90, default 7).',
-  });
-});
+  };
+}

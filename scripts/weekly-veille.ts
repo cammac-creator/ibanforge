@@ -152,13 +152,31 @@ function requireEnv(): void {
   }
 }
 
-async function getJSON<T>(path: string, timeoutMs = 20_000): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    headers: { Authorization: `Bearer ${STATS_TOKEN}` },
-    signal: AbortSignal.timeout(timeoutMs),
-  });
-  if (!res.ok) throw new Error(`GET ${path} → HTTP ${res.status}`);
-  return (await res.json()) as T;
+/**
+ * Une lecture, rejouée une fois après une pause : le rapport du 28.12.2026 n'est
+ * jamais parti parce qu'une seule lecture lente avait suffi à l'arrêter.
+ */
+export async function getJSON<T>(
+  path: string,
+  timeoutMs = 60_000,
+  pauseMs = 10_000,
+  fetchImpl: typeof fetch = fetch,
+): Promise<T> {
+  const once = async (): Promise<T> => {
+    const res = await fetchImpl(`${API_BASE}${path}`, {
+      headers: { Authorization: `Bearer ${STATS_TOKEN}` },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) throw new Error(`GET ${path} → HTTP ${res.status}`);
+    return (await res.json()) as T;
+  };
+  try {
+    return await once();
+  } catch (err) {
+    console.warn(`[veille] ${path} : ${(err as Error).message}, second essai`);
+    await new Promise((r) => setTimeout(r, pauseMs));
+    return once();
+  }
 }
 
 function fmtPct(now: number, prev: number): string {
@@ -387,13 +405,16 @@ async function optional<T>(label: string, path: string, timeoutMs?: number): Pro
 async function main(): Promise<void> {
   requireEnv();
   console.log('[veille] fetching stats…');
-  const [stats, history, business, revenue] = await Promise.all([
-    getJSON<Stats>('/stats'),
-    getJSON<DayRow[]>(`/stats/history?period=${HISTORY_DAYS}`),
-    optional<BusinessSummary>('business summary', `/admin/business-summary?days=${WINDOW}`),
-    // The on-chain scan walks Base in chunks and regularly takes ~20 s.
-    optional<Revenue>('on-chain revenue', '/admin/revenue', 90_000),
-  ]);
+  // L'une après l'autre : lancées ensemble, elles attendaient les unes derrière les
+  // autres côté serveur et dépassaient toutes leur délai (28 et 30.12.2026).
+  const stats = await getJSON<Stats>('/stats');
+  const history = await getJSON<DayRow[]>(`/stats/history?period=${HISTORY_DAYS}`);
+  const business = await optional<BusinessSummary>(
+    'business summary',
+    `/admin/business-summary?days=${WINDOW}`,
+  );
+  // The on-chain scan walks Base in chunks and regularly takes ~20 s.
+  const revenue = await optional<Revenue>('on-chain revenue', '/admin/revenue', 90_000);
   const w = weekly(history);
   const conversionBlock = conversionSection(business);
   const statsBlock = statsSection(stats, w, business, revenue);

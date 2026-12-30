@@ -51,12 +51,8 @@ import {
 import { getStatsDB } from '../lib/db.js';
 import { getKeyReport } from '../lib/key-report.js';
 import { exportPaidState } from '../lib/backup.js';
-import {
-  getClientProfiles,
-  clientProfileWindow,
-  getBotProfiles,
-  extractClientIp,
-} from '../lib/stats.js';
+import { clientProfileWindow, extractClientIp } from '../lib/stats.js';
+import { readStats } from '../lib/stats-offload.js';
 import { isDisposableDomain } from '../lib/disposable-domains.js';
 import {
   DAILY_KEY_CREATION_LIMIT,
@@ -74,7 +70,6 @@ import {
   takeFreeKeyMailSlot,
   unauthenticatedMailAllowed,
 } from '../lib/key-creation-guard.js';
-import { getActivation } from '../lib/activation.js';
 import { recordEvent } from '../lib/events.js';
 import { getVisibility, recordVisibility, isVisibilityState } from '../lib/visibility.js';
 import {
@@ -2667,7 +2662,7 @@ apiKeys.get('/v1/admin/client-hours', (c) => {
  * Separate from /v1/admin/client-activity, which stays as-is: that one feeds the
  * sparkline on the Contacts page and is fetched on every render of it.
  */
-apiKeys.get('/v1/admin/client-profiles', (c) => {
+apiKeys.get('/v1/admin/client-profiles', async (c) => {
   if (!authorizeAdmin(c)) {
     return c.json({ error: 'unauthorized' }, 401);
   }
@@ -2714,7 +2709,7 @@ apiKeys.get('/v1/admin/client-profiles', (c) => {
 
   return c.json({
     ...clientProfileWindow(days, now),
-    profiles: getClientProfiles(days, now),
+    profiles: await readStats('getClientProfiles', days, now),
     months_by_key: monthsByKey,
     quota_warned_by_key: warnedByKey,
   });
@@ -2726,13 +2721,13 @@ apiKeys.get('/v1/admin/client-profiles', (c) => {
  * counter stays at zero — any per-key reading shows a paying customer as
  * unused). Two periods only: the dashboard's own selector offers 30 and 90.
  */
-apiKeys.get('/v1/admin/activation', (c) => {
+apiKeys.get('/v1/admin/activation', async (c) => {
   if (!authorizeAdmin(c)) {
     return c.json({ error: 'unauthorized' }, 401);
   }
   const daysParam = parseInt(c.req.query('days') ?? '30', 10);
   const days = daysParam === 90 ? 90 : 30;
-  return c.json(getActivation(days));
+  return c.json(await readStats('getActivation', days));
 });
 
 /**
@@ -3239,7 +3234,7 @@ apiKeys.get('/v1/admin/digest', (c) => {
  * MCP registries, x402 probes, agent directories and the odd human with curl.
  * Keyed by user agent, which is what survives an IP_HASH_SECRET rotation.
  */
-apiKeys.get('/v1/admin/bot-profiles', (c) => {
+apiKeys.get('/v1/admin/bot-profiles', async (c) => {
   if (!authorizeAdmin(c)) {
     return c.json({ error: 'unauthorized' }, 401);
   }
@@ -3247,7 +3242,11 @@ apiKeys.get('/v1/admin/bot-profiles', (c) => {
   const days = Number.isNaN(daysParam) ? 90 : Math.max(1, Math.min(365, daysParam));
   const minParam = parseInt(c.req.query('min') ?? '5', 10);
   const min = Number.isNaN(minParam) ? 5 : Math.max(1, Math.min(1000, minParam));
-  return c.json({ period_days: days, min_requests: min, bots: getBotProfiles(days, min) });
+  return c.json({
+    period_days: days,
+    min_requests: min,
+    bots: await readStats('getBotProfiles', days, min),
+  });
 });
 
 /**
