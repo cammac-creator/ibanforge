@@ -2431,7 +2431,11 @@
             "keep": "Tant que votre clé existe. Effacée du registre actif sur demande ; les sauvegardes qui la contiennent encore expirent dans les 90 jours."
           },
           "6": {
-            "what": "Sauvegardes de l'état des comptes : clés en empreintes, adresses e-mail, quotas, crédits, achats",
+            "what": "D'où vient une demande de clé : première page de la visite, nom du site d'origine, étiquette de campagne, type de page ou canal de création de la clé",
+            "keep": "Avec la clé, et 12 mois au plus après la dernière utilisation d'une clé qui n'est plus active. Effacée plus tôt avec votre adresse e-mail, sur demande. Le type de page ou le canal par lequel la clé a été créée reste avec la fiche de la clé jusqu'à ce que vous demandiez l'effacement de votre adresse ou de votre clé. Les sauvegardes qui contiennent encore ces données expirent dans les 90 jours."
+          },
+          "7": {
+            "what": "Sauvegardes de l'état des comptes : clés en empreintes, adresses e-mail, provenance de la demande de clé, quotas, crédits, achats",
             "keep": "Chaque nuit sur un serveur d'Infomaniak en Suisse, 30 jours de copies ; copies mensuelles sur un ordinateur de l'exploitant en Suisse, les trois dernières gardées. Aucun IBAN envoyé à la validation, aucun journal des requêtes. La restauration est testée."
           }
         },

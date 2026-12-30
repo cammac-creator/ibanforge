@@ -2431,7 +2431,11 @@
             "keep": "As long as your key exists. Deleted from the live record on request; backups that still hold it age out within 90 days."
           },
           "6": {
-            "what": "Backups of the account state: keys as hashes, e-mail addresses, quotas, credits, purchase records",
+            "what": "Where a key request comes from: first page of the visit, name of the referring website, campaign label, page type or channel through which the key was created",
+            "keep": "With the key, and at most 12 months after the last use of a key that is no longer active. Deleted earlier with your e-mail address on request. The page type or channel through which the key was created stays with the record of the key until you ask for your address or your key to be deleted. Backups that still hold these data age out within 90 days."
+          },
+          "7": {
+            "what": "Backups of the account state: keys as hashes, e-mail addresses, origin of the key request, quotas, credits, purchase records",
             "keep": "Every night to a server of Infomaniak in Switzerland, 30 days of copies; monthly copies on a computer of the operator in Switzerland, the last three kept. No IBAN submitted for validation, no request log. The restore is tested."
           }
         },

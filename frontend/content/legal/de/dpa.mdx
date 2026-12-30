@@ -2,12 +2,14 @@
 title: "Auftragsverarbeitungsvertrag (AVV)"
 description: "Vorunterzeichneter Auftragsverarbeitungsvertrag (Art. 28 DSGVO / DSG) für Kunden, die die IBANforge-API einbinden: Rollen, Umfang der Verarbeitung, Unterauftragsverarbeiter, TOM."
 order: 3
-updated: "2026-11-24"
+updated: "2026-12-30"
 ---
 
 # Auftragsverarbeitungsvertrag (AVV)
 
-**Stand: 24. November 2026 · Version 1.9**
+**Stand: 30. Dezember 2026 · Version 1.10**
+
+*Änderung 1.10 (30. Dezember 2026): Ziffer 4.8 nennt nun die Herkunft einer Schlüsselanfrage unter den Daten, die die Sicherungen des Kontostands enthalten, wie es Ziffer 2 der Datenschutzerklärung seit deren Änderung 1.18 tut. Diese Daten betreffen die Anfrage des Schlüssels, nie eine vom Verantwortlichen übermittelte Kennung. Es kommt kein Unterauftragsverarbeiter hinzu, daher gilt die in Ziffer 5 für einen neuen Unterauftragsverarbeiter vorgesehene Mitteilung per E-Mail nicht; die Änderung wird im Changelog angekündigt. Version 1.10 beschreibt eine bereits bestehende Verarbeitung und gilt daher sofort für jeden Verantwortlichen.*
 
 *Änderung 1.9 (24. November 2026): Ziffer 5 und Anhang II beschreiben nun auch, wie es die Ziffern 1 und 3 der Datenschutzerklärung seit deren Änderungen 1.12 und 1.15 tun, die kurze Beschreibung der Organisation hinter einem Schlüssel, welche die API von einem Modell bei Anthropic PBC nach einem Zeitplan für die eigene Kundenliste des Auftragsverarbeiters erstellen lässt. Sie wird aus dem öffentlichen Text der Website unter der Domain der E-Mail-Adresse des Schlüssels geschrieben oder, wenn diese Adresse keine Domain einer Organisation nennt, aus dem der Website, welche die aufrufende Software in ihrem User-Agent nennt; E-Mail-Adressen und IBAN, die diese Seiten in ihrer üblichen Schreibweise zeigen, werden unkenntlich gemacht, bevor das Modell den Text liest. Die API gibt dem Modell weder die E-Mail-Adresse des Schlüssels noch eine vom Verantwortlichen übermittelte Kennung. Es kommt kein Unterauftragsverarbeiter hinzu, daher gilt die in Ziffer 5 für einen neuen Unterauftragsverarbeiter vorgesehene Mitteilung per E-Mail nicht; die Änderung wird im Changelog angekündigt. Version 1.9 beschreibt eine bereits bestehende Verarbeitung und gilt daher sofort für jeden Verantwortlichen.*
 
@@ -58,7 +60,7 @@ Der Dienst wird von seinem Inhaber betrieben; es gibt keine Beschäftigten mit Z
 - **4.5** Zugang zur Produktion nur für den Betreiber, mit starker Authentifizierung; Geheimnisse liegen im Geheimnisspeicher des API-Hosters und, für die Website, in einer Datei auf ihrem Server, die nur das Konto des Betreibers lesen kann.
 - **4.6** Öffentliche Statusseite und überwachte Fehlerraten.
 - **4.7** **Löschung der Telemetrie nach Vertragsende, standardmäßig:** Anfrage-Metadaten (Telemetrie), die den API-Schlüsseln eines Kunden zuzuordnen sind, werden **30 Tage nach Ende** des Vertrags oder nach Deaktivierung des letzten Schlüssels des Kunden automatisch gelöscht, ohne dass es eines Antrags bedarf. Ein Schlüsselwechsel löst diese Löschung nicht aus (die Kundenbeziehung besteht fort). Die Beziehung besteht fort, solange ein Schlüssel aktiv ist; der Widerruf Ihres letzten Schlüssels oder ein entsprechender Antrag beendet sie und setzt die Löschfrist in Gang. Siehe Anhang I.6.
-- **4.8** **Sicherung:** Der Kontostand wird jede Nacht auf einen Server von Infomaniak in der Schweiz gesichert, der 30 Tage an Kopien aufbewahrt; monatliche Kopien, von denen die letzten drei aufbewahrt werden, liegen auf einem vom Auftragsverarbeiter betriebenen Rechner in der Schweiz. Der Kontostand umfasst die API-Schlüssel (als Hashwerte) und die mit ihnen verbundenen E-Mail-Adressen, Kontingente, Guthaben, monatliche Nutzungszähler, Kaufbelege (Zahlungsreferenzen, E-Mail-Adresse des Zahlenden und bei USDC die zahlende Wallet-Adresse und den Transaktions-Hash) sowie die Einträge zur Erstellung, Beanspruchung und zum Widerruf von Schlüsseln, mit dem dafür erfassten gesalzenen IP-Hash und User-Agent. Die Wiederherstellung wird getestet. Übermittelte Kennungen und das Anfrageprotokoll sind nicht Teil der Sicherungen.
+- **4.8** **Sicherung:** Der Kontostand wird jede Nacht auf einen Server von Infomaniak in der Schweiz gesichert, der 30 Tage an Kopien aufbewahrt; monatliche Kopien, von denen die letzten drei aufbewahrt werden, liegen auf einem vom Auftragsverarbeiter betriebenen Rechner in der Schweiz. Der Kontostand umfasst die API-Schlüssel (als Hashwerte) und die mit ihnen verbundenen E-Mail-Adressen, die Herkunft der Schlüsselanfrage ([Ziffer 1 der Datenschutzerklärung](/de/legal/privacy)), Kontingente, Guthaben, monatliche Nutzungszähler, Kaufbelege (Zahlungsreferenzen, E-Mail-Adresse des Zahlenden und bei USDC die zahlende Wallet-Adresse und den Transaktions-Hash) sowie die Einträge zur Erstellung, Beanspruchung und zum Widerruf von Schlüsseln, mit dem dafür erfassten gesalzenen IP-Hash und User-Agent. Die Wiederherstellung wird getestet. Übermittelte Kennungen und das Anfrageprotokoll sind nicht Teil der Sicherungen.
 
 ## 5. Unterauftragsverarbeiter
 
