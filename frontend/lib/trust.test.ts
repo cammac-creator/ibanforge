@@ -659,9 +659,9 @@ describe('Privacy Policy 1.16: the additional alert addresses a key holder may a
     // The exception to the 12 months, in sections 1 and 4 and on the page.
     expect(enDoc.match(/stays with the record of the key, without a fixed limit/g)).toHaveLength(3);
     expect(deDoc.match(/ohne feste Frist beim Datensatz des Schlüssels/g)).toHaveLength(3);
-    expect(en.legal.trust.retention.rows['6'].keep).toMatch(/at most 12 months .* stays with the record of the key until that request/);
-    expect(de.legal.trust.retention.rows['6'].keep).toMatch(/höchstens 12 Monate .* bleibt bis zu diesem Antrag/);
-    expect(fr.legal.trust.retention.rows['6'].keep).toMatch(/12 mois au plus .* jusqu'à cette demande/);
+    expect(en.legal.trust.retention.rows['6'].keep).toMatch(/at most 12 months .* stays with the record of the key until you ask/);
+    expect(de.legal.trust.retention.rows['6'].keep).toMatch(/höchstens 12 Monate .* bleibt beim Datensatz des Schlüssels, bis Sie/);
+    expect(fr.legal.trust.retention.rows['6'].keep).toMatch(/12 mois au plus .* jusqu'à ce que vous demandiez/);
   });
 
   // Claude-Alain's decision of 27 November 2026, confirmed on 28 November: a subscription's allowance

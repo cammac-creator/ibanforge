@@ -2431,8 +2431,8 @@
             "keep": "As long as your key exists. Deleted from the live record on request; backups that still hold it age out within 90 days."
           },
           "6": {
-            "what": "Where a key request comes from: first page of the visit, name of the referring website, campaign label",
-            "keep": "With the key, and at most 12 months after the last use of a key that is no longer active. Deleted earlier with your e-mail address on request. The page type or channel through which the key was created stays with the record of the key until that request. Backups that still hold these data age out within 90 days."
+            "what": "Where a key request comes from: first page of the visit, name of the referring website, campaign label, page type or channel through which the key was created",
+            "keep": "With the key, and at most 12 months after the last use of a key that is no longer active. Deleted earlier with your e-mail address on request. The page type or channel through which the key was created stays with the record of the key until you ask for your address or your key to be deleted. Backups that still hold these data age out within 90 days."
           },
           "7": {
             "what": "Backups of the account state: keys as hashes, e-mail addresses, origin of the key request, quotas, credits, purchase records",
