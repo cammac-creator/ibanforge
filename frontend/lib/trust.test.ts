@@ -643,16 +643,16 @@ describe('Privacy Policy 1.16: the additional alert addresses a key holder may a
   // Claude-Alain's decision of 24 December 2026. The terms said an anonymous key carries "no personal
   // data at all", while the privacy policy says its creation is recorded with the salted IP hash and
   // the user-agent; and the file audit, sold on /audit, had no refund rule.
-  it('is terms revision 1.13, dated December 29, 2026: what a key records, and the file audit clause', () => {
+  it('is terms revision 1.13, dated December 30, 2026: what a key records, and the file audit clause', () => {
     const enDoc = read('terms.mdx');
     const deDoc = read('de/terms.mdx');
-    expect(enDoc).toContain('updated: "2026-12-29"');
-    expect(enDoc).toContain('**Last updated: December 29, 2026 · Version 1.13.**');
-    expect(deDoc).toContain('updated: "2026-12-29"');
-    expect(deDoc).toContain('**Stand: 29. Dezember 2026 · Version 1.13.**');
+    expect(enDoc).toContain('updated: "2026-12-30"');
+    expect(enDoc).toContain('**Last updated: December 30, 2026 · Version 1.13.**');
+    expect(deDoc).toContain('updated: "2026-12-30"');
+    expect(deDoc).toContain('**Stand: 30. Dezember 2026 · Version 1.13.**');
     // §9: a new limit on refunds binds an earlier customer 30 days after publication, not before.
-    expect(enDoc).toMatch(/from January 28, 2027 \(30 days after publication\), to customers who accepted an earlier version \(§9\)/);
-    expect(deDoc).toMatch(/ab dem 28\. Januar 2027 \(30 Tage nach Veröffentlichung\) für Kunden, die eine frühere Fassung akzeptiert haben \(Ziffer 9\)/);
+    expect(enDoc).toMatch(/from January 29, 2027 \(30 days after publication\), to customers who accepted an earlier version \(§9\)/);
+    expect(deDoc).toMatch(/ab dem 29\. Januar 2027 \(30 Tage nach Veröffentlichung\) für Kunden, die eine frühere Fassung akzeptiert haben \(Ziffer 9\)/);
     // What only benefits the customer waits for nobody.
     expect(enDoc).toMatch(/the correction of §2 and the refund of an audit that cannot be delivered apply immediately to everyone\./);
     expect(deDoc).toMatch(/die Berichtigung von Ziffer 2 und die Erstattung eines Audits, das nicht geliefert werden kann, gelten sofort für alle\./);
