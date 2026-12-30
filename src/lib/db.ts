@@ -866,9 +866,9 @@ function openStatsDB(): DatabaseType.Database {
       CREATE INDEX IF NOT EXISTS idx_device_attempts_at ON device_code_attempts(hit, created_at);
       -- Where each signup came from (src/lib/signup-attribution.ts): the campaign
       -- tag our links carry, whether a browser was involved, and what that
-      -- browser knew on arrival. No retention: a path, a host and labels are
-      -- not personal data, and the question "which surface produces signups"
-      -- is asked over months, not days.
+      -- browser knew on arrival. Kept with the key, then purged twelve months
+      -- after its lineage last lived (purgeSignupAttribution), and erased on
+      -- request (scripts/forget-customer.cjs): privacy policy 1.17.
       CREATE TABLE IF NOT EXISTS signup_attribution (
         key_prefix TEXT PRIMARY KEY,
         created_at TEXT DEFAULT (datetime('now')),

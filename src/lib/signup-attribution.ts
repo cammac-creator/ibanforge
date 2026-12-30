@@ -1,6 +1,6 @@
 import { getStatsDB } from './db.js';
 import { fillLineageEntry } from './lineage-facts.js';
-import { isDoorOrigin } from './key-origins.js';
+import { KEY_ORIGIN_DOORS, isDoorOrigin } from './key-origins.js';
 
 /**
  * Where a signup came from.
@@ -70,6 +70,52 @@ export function recordSignupAttribution(
   // bougent pas : `INSERT OR REPLACE` peut les remplacer plus tard, et le
   // contrat interdit d'appeler « première campagne » ce qui n'en est pas une.
   fillLineageEntry(keyPrefix);
+}
+
+/**
+ * La provenance d'une clé part avec elle (politique 1.17, §1 et §4) : plus aucune clé
+ * active dans la lignée, et aucun signe de vie depuis `months` mois. Même règle que
+ * `purgeLineageFacts`, à appeler APRÈS elle : les faits de lignée portent le dernier
+ * usage, et une rotation laisse la provenance sur l'ancien préfixe.
+ *
+ * L'étiquette de campagne est aussi recopiée sur la clé (`api_keys.source`), dont la
+ * ligne reste : elle y est effacée. Une PORTE (`site-docs`, `stripe-pack`…) n'est pas
+ * une provenance du visiteur mais la façon dont la clé est née ; elle reste.
+ */
+export function purgeSignupAttribution(months = 12): number {
+  const age = `-${Math.max(1, Math.floor(months))} months`;
+  const db = getStatsDB();
+  /** Vrai quand la lignée de la clé `k` ne vit plus. */
+  const extinct = `NOT EXISTS (
+      SELECT 1 FROM api_keys a
+       WHERE a.active = 1
+         AND COALESCE(a.lineage_hash, a.key_hash) = COALESCE(k.lineage_hash, k.key_hash))
+    AND NOT EXISTS (
+      SELECT 1 FROM lineage_facts f
+       WHERE f.lineage_hash = COALESCE(k.lineage_hash, k.key_hash)
+         AND COALESCE(f.last_success_at, f.birth_at) >= datetime('now', ?))`;
+  const doors = Object.keys(KEY_ORIGIN_DOORS);
+  return db.transaction(() => {
+    const rows = db
+      .prepare(
+        `DELETE FROM signup_attribution
+          WHERE created_at < datetime('now', ?)
+            AND NOT EXISTS (SELECT 1 FROM api_keys k
+                             WHERE k.key_prefix = signup_attribution.key_prefix
+                               AND NOT (${extinct}))`,
+      )
+      .run(age, age).changes;
+    const tags = db
+      .prepare(
+        `UPDATE api_keys AS k SET source = NULL
+          WHERE k.source IS NOT NULL
+            AND k.source NOT IN (${doors.map(() => '?').join(',')})
+            AND k.created_at < datetime('now', ?)
+            AND ${extinct}`,
+      )
+      .run(...doors, age, age).changes;
+    return rows + tags;
+  })();
 }
 
 export interface SignupSources {

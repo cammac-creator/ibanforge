@@ -66,9 +66,14 @@ console.log(
   execute ? 'MODE: EXECUTE (rows will be deleted)\n' : 'MODE: dry run (pass --execute to delete)\n',
 );
 
-const keys = db.prepare('SELECT key_prefix, key_hash FROM api_keys WHERE email = ?').all(email);
+const keys = db
+  .prepare(
+    'SELECT key_prefix, key_hash, COALESCE(lineage_hash, key_hash) AS lineage FROM api_keys WHERE email = ?',
+  )
+  .all(email);
 const prefixes = keys.map((k) => k.key_prefix);
 const hashes = keys.map((k) => k.key_hash);
+const lineages = [...new Set(keys.map((k) => k.lineage))];
 
 const inList = (n) => Array(n).fill('?').join(',');
 const hasTable = (name) =>
@@ -88,8 +93,24 @@ if (prefixes.length) {
     `FROM operations WHERE key_prefix IN (${inList(prefixes.length)})`,
     prefixes,
   ]);
+  // La provenance de la demande de clé (politique 1.17, §1) : page d'arrivée, site
+  // référent, campagne. Sa copie vit dans les faits de lignée, effacés plus bas.
+  if (hasTable('signup_attribution')) {
+    targets.push([
+      'signup_attribution',
+      `FROM signup_attribution WHERE key_prefix IN (${inList(prefixes.length)})`,
+      prefixes,
+    ]);
+  }
 }
 if (hashes.length) {
+  if (hasTable('lineage_facts')) {
+    targets.push([
+      'lineage_facts',
+      `FROM lineage_facts WHERE lineage_hash IN (${inList(lineages.length)})`,
+      lineages,
+    ]);
+  }
   targets.push([
     'api_usage',
     `FROM api_usage WHERE key_hash IN (${inList(hashes.length)})`,
