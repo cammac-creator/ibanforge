@@ -1,21 +1,7 @@
 import { Hono, type Context } from 'hono';
 import { isStatsAuthorized } from '../lib/admin-auth.js';
-import {
-  getStats,
-  getStatsHistory,
-  getStatsPulse,
-  getHourlyStats,
-  getErrorStats,
-  getPatternStats,
-  getStatusByPath,
-  getBusinessFunnel,
-  getSourceStats,
-  getRejectionStats,
-  getCohortFootprint,
-  getTrafficTrend,
-  getMcpToolStats,
-  getMcpSourceFamilies,
-} from '../lib/stats.js';
+import { getStatsPulse, getRejectionStats, getTrafficTrend } from '../lib/stats.js';
+import { readStats } from '../lib/stats-offload.js';
 import { getEvents } from '../lib/events.js';
 import { getAnswerSources, type AnswerSourcesReport } from '../lib/answer-sources.js';
 import { getEntryCount } from '../lib/bic-lookup.js';
@@ -164,7 +150,7 @@ function answerSourcesOrNull(): AnswerSourcesReport | null {
   }
 }
 
-stats.get('/stats', (c) => {
+stats.get('/stats', async (c) => {
   if (!checkAuth(c.req.header('Authorization'))) {
     return c.json({ error: 'unauthorized', message: 'Stats require authentication.' }, 403);
   }
@@ -172,7 +158,7 @@ stats.get('/stats', (c) => {
   try {
     const rejected = rejectAnyQuery(c.req.query());
     if (rejected) return c.json({ error: rejected.error, message: rejected.message }, 400);
-    const overview = getStats();
+    const overview = await readStats('getStats');
     const bicEntries = getEntryCount();
     return c.json({
       ...overview,
@@ -231,7 +217,7 @@ stats.get('/stats/payment-attempts', (c) => {
   }
 });
 
-stats.get('/stats/history', (c) => {
+stats.get('/stats/history', async (c) => {
   if (!checkAuth(c.req.header('Authorization'))) {
     return c.json({ error: 'unauthorized', message: 'Stats require authentication.' }, 403);
   }
@@ -240,14 +226,14 @@ stats.get('/stats/history', (c) => {
     const window = readWindow(c.req.query(), 7);
     if (!window.ok) return c.json({ error: window.error, message: window.message }, 400);
     const days = window.days;
-    const history = getStatsHistory(days);
+    const history = await readStats('getStatsHistory', days);
     return c.json(history);
   } catch (err) {
     return statsUnavailable(c, '/stats/history', err);
   }
 });
 
-stats.get('/stats/hourly', (c) => {
+stats.get('/stats/hourly', async (c) => {
   if (!checkAuth(c.req.header('Authorization'))) {
     return c.json({ error: 'unauthorized', message: 'Stats require authentication.' }, 403);
   }
@@ -257,13 +243,13 @@ stats.get('/stats/hourly', (c) => {
     const window = readWindow(c.req.query(), 7);
     if (!window.ok) return c.json({ error: window.error, message: window.message }, 400);
     const days = window.days;
-    return c.json(getHourlyStats(days));
+    return c.json(await readStats('getHourlyStats', days));
   } catch (err) {
     return statsUnavailable(c, '/stats/hourly', err);
   }
 });
 
-stats.get('/stats/errors', (c) => {
+stats.get('/stats/errors', async (c) => {
   if (!checkAuth(c.req.header('Authorization'))) {
     return c.json({ error: 'unauthorized', message: 'Stats require authentication.' }, 403);
   }
@@ -272,7 +258,7 @@ stats.get('/stats/errors', (c) => {
     const window = readWindow(c.req.query(), 30);
     if (!window.ok) return c.json({ error: window.error, message: window.message }, 400);
     const days = window.days;
-    return c.json(getErrorStats(days));
+    return c.json(await readStats('getErrorStats', days));
   } catch (err) {
     return statsUnavailable(c, '/stats/errors', err);
   }
@@ -314,7 +300,7 @@ stats.get('/stats/rejections', (c) => {
   }
 });
 
-stats.get('/stats/business-funnel', (c) => {
+stats.get('/stats/business-funnel', async (c) => {
   if (!checkAuth(c.req.header('Authorization'))) {
     return c.json({ error: 'unauthorized', message: 'Stats require authentication.' }, 403);
   }
@@ -323,7 +309,7 @@ stats.get('/stats/business-funnel', (c) => {
     const window = readWindow(c.req.query(), 30);
     if (!window.ok) return c.json({ error: window.error, message: window.message }, 400);
     const days = window.days;
-    return c.json({ period_days: days, rows: getBusinessFunnel(days) });
+    return c.json({ period_days: days, rows: await readStats('getBusinessFunnel', days) });
   } catch (err) {
     return statsUnavailable(c, '/stats/business-funnel', err);
   }
@@ -334,20 +320,20 @@ stats.get('/stats/business-funnel', (c) => {
  * every indicator, read from the rows the business views exclude. Off the public
  * page on purpose — surfaced only in the dashboard's discreet case-study panel.
  */
-stats.get('/stats/cohort-footprint', (c) => {
+stats.get('/stats/cohort-footprint', async (c) => {
   if (!checkAuth(c.req.header('Authorization'))) {
     return c.json({ error: 'unauthorized', message: 'Stats require authentication.' }, 403);
   }
   try {
     const rejected = rejectAnyQuery(c.req.query());
     if (rejected) return c.json({ error: rejected.error, message: rejected.message }, 400);
-    return c.json(getCohortFootprint());
+    return c.json(await readStats('getCohortFootprint'));
   } catch (err) {
     return statsUnavailable(c, '/stats/cohort-footprint', err);
   }
 });
 
-stats.get('/stats/status-by-path', (c) => {
+stats.get('/stats/status-by-path', async (c) => {
   if (!checkAuth(c.req.header('Authorization'))) {
     return c.json({ error: 'unauthorized', message: 'Stats require authentication.' }, 403);
   }
@@ -356,13 +342,13 @@ stats.get('/stats/status-by-path', (c) => {
     const window = readWindow(c.req.query(), 30);
     if (!window.ok) return c.json({ error: window.error, message: window.message }, 400);
     const days = window.days;
-    return c.json({ period_days: days, rows: getStatusByPath(days) });
+    return c.json({ period_days: days, rows: await readStats('getStatusByPath', days) });
   } catch (err) {
     return statsUnavailable(c, '/stats/status-by-path', err);
   }
 });
 
-stats.get('/stats/patterns', (c) => {
+stats.get('/stats/patterns', async (c) => {
   if (!checkAuth(c.req.header('Authorization'))) {
     return c.json({ error: 'unauthorized', message: 'Stats require authentication.' }, 403);
   }
@@ -371,7 +357,7 @@ stats.get('/stats/patterns', (c) => {
     const window = readWindow(c.req.query(), 30);
     if (!window.ok) return c.json({ error: window.error, message: window.message }, 400);
     const days = window.days;
-    return c.json(getPatternStats(days));
+    return c.json(await readStats('getPatternStats', days));
   } catch (err) {
     return statsUnavailable(c, '/stats/patterns', err);
   }
@@ -410,14 +396,14 @@ stats.get('/stats/events', (c) => {
  * `/mcp:tools-call` pour tous les outils, exprès, pour que les compteurs
  * existants continuent de le reconnaître.
  */
-stats.get('/stats/mcp-tools', (c) => {
+stats.get('/stats/mcp-tools', async (c) => {
   if (!checkAuth(c.req.header('Authorization'))) {
     return c.json({ error: 'unauthorized', message: 'Stats require authentication.' }, 403);
   }
   try {
     const window = readWindow(c.req.query(), 30);
     if (!window.ok) return c.json({ error: window.error, message: window.message }, 400);
-    return c.json(getMcpToolStats(window.days));
+    return c.json(await readStats('getMcpToolStats', window.days));
   } catch (err) {
     return statsUnavailable(c, '/stats/mcp-tools', err);
   }
@@ -432,20 +418,20 @@ stats.get('/stats/mcp-tools', (c) => {
  * La réponse ne porte que des comptes et des parts, jamais une empreinte ni
  * une adresse (src/routes/stats.mcp-sources.test.ts).
  */
-stats.get('/stats/mcp-sources', (c) => {
+stats.get('/stats/mcp-sources', async (c) => {
   if (!checkAuth(c.req.header('Authorization'))) {
     return c.json({ error: 'unauthorized', message: 'Stats require authentication.' }, 403);
   }
   try {
     const window = readWindow(c.req.query(), 30);
     if (!window.ok) return c.json({ error: window.error, message: window.message }, 400);
-    return c.json(getMcpSourceFamilies(window.days));
+    return c.json(await readStats('getMcpSourceFamilies', window.days));
   } catch (err) {
     return statsUnavailable(c, '/stats/mcp-sources', err);
   }
 });
 
-stats.get('/stats/sources', (c) => {
+stats.get('/stats/sources', async (c) => {
   if (!checkAuth(c.req.header('Authorization'))) {
     return c.json({ error: 'unauthorized', message: 'Stats require authentication.' }, 403);
   }
@@ -453,7 +439,7 @@ stats.get('/stats/sources', (c) => {
     const window = readWindow(c.req.query(), 30);
     if (!window.ok) return c.json({ error: window.error, message: window.message }, 400);
     const days = window.days;
-    return c.json(getSourceStats(days));
+    return c.json(await readStats('getSourceStats', days));
   } catch (err) {
     return statsUnavailable(c, '/stats/sources', err);
   }

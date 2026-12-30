@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { timingSafeEqual } from 'node:crypto';
 import { getStatsDB } from '../lib/db.js';
+import { readStats } from '../lib/stats-offload.js';
 
 const adminScanners = new Hono();
 
@@ -40,7 +41,7 @@ interface DrillRow {
   count: number;
 }
 
-adminScanners.get('/admin/scanners', (c) => {
+adminScanners.get('/admin/scanners', async (c) => {
   if (!checkAuth(c.req.header('Authorization'))) {
     return c.json(
       { error: 'unauthorized', message: 'Admin endpoints require Bearer STATS_TOKEN.' },
@@ -52,41 +53,51 @@ adminScanners.get('/admin/scanners', (c) => {
   const limit = Math.max(1, Math.min(200, parseInt(c.req.query('limit') ?? '50', 10)));
   const focusIpHash = c.req.query('ip_hash');
 
+  return c.json(
+    focusIpHash
+      ? await readStats('readScannerBreakdown', days, focusIpHash)
+      : await readStats('readScanners', days, limit),
+  );
+});
+
+/** Le détail d'une source, calculé dans le fil de lecture (src/lib/stats-offload.ts). */
+export function readScannerBreakdown(days: number, focusIpHash: string) {
   const db = getStatsDB();
+  const breakdown = db
+    .prepare(
+      `SELECT method, path, status, COUNT(*) as count
+       FROM request_log
+       WHERE created_at >= datetime('now', ?)
+         AND ip_hash = ?
+       GROUP BY method, path, status
+       ORDER BY count DESC
+       LIMIT 30`,
+    )
+    .all(`-${days} days`, focusIpHash) as DrillRow[];
 
-  if (focusIpHash) {
-    const breakdown = db
-      .prepare(
-        `SELECT method, path, status, COUNT(*) as count
-         FROM request_log
-         WHERE created_at >= datetime('now', ?)
-           AND ip_hash = ?
-         GROUP BY method, path, status
-         ORDER BY count DESC
-         LIMIT 30`,
-      )
-      .all(`-${days} days`, focusIpHash) as DrillRow[];
+  const summary = db
+    .prepare(
+      `SELECT user_agent, client_kind, COUNT(*) as total,
+              MIN(created_at) as first_seen, MAX(created_at) as last_seen
+       FROM request_log
+       WHERE created_at >= datetime('now', ?)
+         AND ip_hash = ?
+       GROUP BY user_agent, client_kind
+       ORDER BY total DESC`,
+    )
+    .all(`-${days} days`, focusIpHash);
 
-    const summary = db
-      .prepare(
-        `SELECT user_agent, client_kind, COUNT(*) as total,
-                MIN(created_at) as first_seen, MAX(created_at) as last_seen
-         FROM request_log
-         WHERE created_at >= datetime('now', ?)
-           AND ip_hash = ?
-         GROUP BY user_agent, client_kind
-         ORDER BY total DESC`,
-      )
-      .all(`-${days} days`, focusIpHash);
+  return {
+    period_days: days,
+    ip_hash: focusIpHash,
+    user_agents: summary,
+    paths: breakdown,
+  };
+}
 
-    return c.json({
-      period_days: days,
-      ip_hash: focusIpHash,
-      user_agents: summary,
-      paths: breakdown,
-    });
-  }
-
+/** La liste des sources, calculée dans le même fil. */
+export function readScanners(days: number, limit: number) {
+  const db = getStatsDB();
   const rows = db
     .prepare(
       `SELECT
@@ -144,7 +155,7 @@ adminScanners.get('/admin/scanners', (c) => {
     )
     .all(`-${days} days`) as SignedAgentRow[];
 
-  return c.json({
+  return {
     period_days: days,
     total_requests_with_ip: totalLogged,
     total_requests_without_ip: totalAnonymous,
@@ -173,7 +184,7 @@ adminScanners.get('/admin/scanners', (c) => {
       last_seen: r.last_seen,
     })),
     docs: 'Pass Bearer STATS_TOKEN. Aggregates request_log by (ip_hash, user_agent) over the last N days (1-30, default 7). Add ?ip_hash=... to drill into paths/methods for one source. IPs are salted-SHA256 truncated; never reversible. signed_agents counts Web Bot Auth (RFC 9421) headers by the ORIGIN of the JWKS directory announced in Signature-Agent, plus two sentinels: "unnamed" (signed, no directory) and "malformed" (Signature-Agent present but not an https URL). An EMPTY list is the correct answer today and not a fault: no known agent signs its requests in 2026, and this list exists to catch the day one starts.',
-  });
-});
+  };
+}
 
 export { adminScanners };

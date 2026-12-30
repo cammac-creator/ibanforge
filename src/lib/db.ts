@@ -51,7 +51,20 @@ const BIC_DB_PATH = process.env.BIC_DB_PATH ?? resolve(__dirname, '../../data/bi
 
 let bicDB: DatabaseType.Database | null = null;
 
+/**
+ * Vrai dans le fil de lecture des statistiques seulement (src/lib/stats-worker.ts,
+ * 30.12.2026). Ce fil a sa propre copie de ce module : il ouvre `stats.sqlite` en
+ * lecture seule, sans migration, et n'ouvre rien d'autre (la surcouche privée se
+ * construit une fois, dans le fil principal).
+ */
+let statsReaderOnly = false;
+
+export function useStatsReaderConnection(): void {
+  statsReaderOnly = true;
+}
+
 export function getBicDB(): DatabaseType.Database {
+  if (statsReaderOnly) throw new Error('bic_database_not_served_in_stats_reader');
   if (!bicDB) {
     const Db = loadDatabaseSync();
     // Sans RESTRICTED_BIC_OVERLAY_PATH, c'est BIC_DB_PATH lui-même. Avec, une
@@ -208,6 +221,11 @@ export function getStatsDB(): DatabaseType.Database {
 function openStatsDB(): DatabaseType.Database {
   if (!statsDB) {
     const Db = loadDatabaseSync();
+    if (statsReaderOnly) {
+      statsDB = new Db(STATS_DB_PATH, { readonly: true, fileMustExist: true });
+      statsDB.pragma('busy_timeout = 5000');
+      return statsDB;
+    }
     statsDB = new Db(STATS_DB_PATH);
     // Concurrent reads + better write throughput. WAL is critical because
     // multiple request handlers write to stats.sqlite simultaneously
