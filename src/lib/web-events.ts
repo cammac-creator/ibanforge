@@ -115,6 +115,18 @@ export function recordServerEvent(name: ServerEventName): void {
   });
 }
 
+/**
+ * Les 90 jours promis (politique 1.17, §4 et §6), tenus chaque jour par src/index.ts. La
+ * purge au fil des écritures ci-dessous ne suffit pas : son compteur repart de zéro à
+ * chaque redémarrage.
+ */
+export function purgeWebEvents(): number {
+  ensureTable();
+  return getStatsDB()
+    .prepare(`DELETE FROM web_events WHERE created_at < datetime('now', ?)`)
+    .run(`-${RETENTION_DAYS} days`).changes;
+}
+
 let sinceLastPrune = 0;
 export function recordWebEvent(event: WebEvent): void {
   ensureTable();
@@ -125,9 +137,7 @@ export function recordWebEvent(event: WebEvent): void {
   // every few hundred rows, let the old ones go
   if (++sinceLastPrune >= 200) {
     sinceLastPrune = 0;
-    db.prepare(`DELETE FROM web_events WHERE created_at < datetime('now', ?)`).run(
-      `-${RETENTION_DAYS} days`,
-    );
+    purgeWebEvents();
   }
 }
 

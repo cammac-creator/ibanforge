@@ -66,9 +66,23 @@ console.log(
   execute ? 'MODE: EXECUTE (rows will be deleted)\n' : 'MODE: dry run (pass --execute to delete)\n',
 );
 
-const keys = db.prepare('SELECT key_prefix, key_hash FROM api_keys WHERE email = ?').all(email);
+const keys = db
+  .prepare(
+    'SELECT key_prefix, key_hash, COALESCE(lineage_hash, key_hash) AS lineage FROM api_keys WHERE email = ?',
+  )
+  .all(email);
 const prefixes = keys.map((k) => k.key_prefix);
 const hashes = keys.map((k) => k.key_hash);
+const lineages = [...new Set(keys.map((k) => k.lineage))];
+// Toutes les clés de ces lignées, y compris celles d'avant une rotation : une clé née
+// anonyme puis réclamée laisse sa provenance sur son ancien préfixe, sans adresse.
+const inLineages = `COALESCE(lineage_hash, key_hash) IN (${lineages.map(() => '?').join(',')})`;
+const lineagePrefixes = lineages.length
+  ? db
+      .prepare(`SELECT key_prefix FROM api_keys WHERE ${inLineages}`)
+      .all(...lineages)
+      .map((k) => k.key_prefix)
+  : [];
 
 const inList = (n) => Array(n).fill('?').join(',');
 const hasTable = (name) =>
@@ -88,8 +102,24 @@ if (prefixes.length) {
     `FROM operations WHERE key_prefix IN (${inList(prefixes.length)})`,
     prefixes,
   ]);
+  // La provenance de la demande de clé (politique 1.17, §1) : page d'arrivée, site
+  // référent, campagne. Sa copie vit dans les faits de lignée, effacés plus bas.
+  if (hasTable('signup_attribution')) {
+    targets.push([
+      'signup_attribution',
+      `FROM signup_attribution WHERE key_prefix IN (${inList(lineagePrefixes.length)})`,
+      lineagePrefixes,
+    ]);
+  }
 }
 if (hashes.length) {
+  if (hasTable('lineage_facts')) {
+    targets.push([
+      'lineage_facts',
+      `FROM lineage_facts WHERE lineage_hash IN (${inList(lineages.length)})`,
+      lineages,
+    ]);
+  }
   targets.push([
     'api_usage',
     `FROM api_usage WHERE key_hash IN (${inList(hashes.length)})`,
@@ -202,7 +232,19 @@ if (hasTable('orphan_mail')) {
 // est EFFACÉE de sa ligne, la ligne reste. C'est une pièce de l'argent (un
 // paiement, son montant, la clé créditée), que la comptabilité garde comme
 // Stripe garde la sienne ; l'adresse n'y servait que de contact de service.
+// Dernier élément : ce qui est effacé de la ligne.
 const anonymise = [];
+// Les anciennes clés de la lignée gardent leur ligne, sans l'étiquette de campagne ni la
+// porte : sinon la migration recréerait un fait de lignée qui les porte.
+if (lineages.length) {
+  anonymise.push([
+    'api_keys (rotated)',
+    `FROM api_keys WHERE ${inLineages} AND email <> ? AND source IS NOT NULL`,
+    `UPDATE api_keys SET source = NULL WHERE ${inLineages} AND email <> ?`,
+    [...lineages, email],
+    'origin of the key request',
+  ]);
+}
 if (hasTable('key_purchases')) {
   anonymise.push([
     'key_purchases',
@@ -234,9 +276,9 @@ for (const [label, where, params] of targets) {
   total += n;
   console.log(`${label.padEnd(16)} ${n} row(s)`);
 }
-for (const [label, where, , params] of anonymise) {
+for (const [label, where, , params, what = 'payer address'] of anonymise) {
   const n = db.prepare(`SELECT COUNT(*) AS n ${where}`).get(...params).n;
-  console.log(`${label.padEnd(16)} ${n} row(s) keep their line, the payer address is erased`);
+  console.log(`${label.padEnd(16)} ${n} row(s) keep their line, the ${what} is erased`);
 }
 if (keys.length) {
   console.log(`\nKeys involved: ${prefixes.map((p) => `${p}…`).join(', ')}`);
@@ -252,9 +294,9 @@ const run = db.transaction(() => {
     const res = db.prepare(`DELETE ${where}`).run(...params);
     console.log(`deleted ${String(res.changes).padStart(5)}  ${label}`);
   }
-  for (const [label, , update, params] of anonymise) {
+  for (const [label, , update, params, what = 'payer address'] of anonymise) {
     const res = db.prepare(update).run(...params);
-    console.log(`erased  ${String(res.changes).padStart(5)}  ${label} (payer address)`);
+    console.log(`erased  ${String(res.changes).padStart(5)}  ${label} (${what})`);
   }
 });
 run();

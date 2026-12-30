@@ -19,7 +19,9 @@ const API = process.env.NEXT_PUBLIC_API_URL || "https://api.ibanforge.com"
 
 function send(name: string, locale: string) {
   try {
-    if (navigator.doNotTrack === "1") return
+    // Les deux façons de demander à ne pas être suivi, comme page-view-beacon.tsx : la politique
+    // (1.17, section 6) promet que rien ne part.
+    if (navigator.doNotTrack === "1" || (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true) return
     // Not a person: a driven browser (our own deployment checks, Playwright,
     // Selenium) or a Lighthouse run. Nearly every line of the first day of
     // measurement was ours. The fold demo bails on the same flag.

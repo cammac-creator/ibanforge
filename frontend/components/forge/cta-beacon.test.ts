@@ -67,7 +67,7 @@ describe('la balise de clic', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it.each([{ webdriver: true }, { doNotTrack: '1' }])('respecte aussi %j', (flags) => {
+  it.each([{ webdriver: true }, { doNotTrack: '1' }, { globalPrivacyControl: true }])('respecte aussi %j', (flags) => {
     mount(humanAgent, flags);
     click();
     station(0);

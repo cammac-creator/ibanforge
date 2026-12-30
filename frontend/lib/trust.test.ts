@@ -606,18 +606,36 @@ describe('Privacy Policy 1.16: the additional alert addresses a key holder may a
     expect(deDoc).toMatch(/- Zusätzliche Adressen für Warnhinweise: bis der Schlüsselinhaber sie entfernt, bis der Schlüssel keine monatliche Zuteilung mehr hat \(Ende eines Abonnements\), oder 30 Tage nachdem der Schlüssel widerrufen oder gelöscht wurde; eine Adresse, die ihren Code nie bestätigt, wird innerhalb von zwei Tagen gelöscht\./);
   });
 
-  it('is policy revision 1.16, dated November 27, 2026, applying immediately; the DPA is unchanged', () => {
+  it('keeps policy revision 1.16, dated November 27, 2026, applying immediately; the DPA is unchanged', () => {
     const enDoc = read('privacy.mdx');
     const deDoc = read('de/privacy.mdx');
-    expect(enDoc).toContain('updated: "2026-11-27"');
-    expect(enDoc).toContain('**Last updated: November 27, 2026 · Version 1.16**');
     expect(enDoc).toContain('*Revision 1.16 (November 27, 2026):');
     expect(enDoc).toMatch(/so this revision applies immediately\.\*/);
-    expect(deDoc).toContain('updated: "2026-11-27"');
-    expect(deDoc).toContain('**Stand: 27. November 2026 · Version 1.16**');
     expect(deDoc).toContain('*Änderung 1.16 (27. November 2026):');
     expect(deDoc).toMatch(/die Änderung gilt daher sofort\.\*/);
     expect(read('dpa.mdx')).toContain('**Last updated: November 24, 2026 · Version 1.9**');
+  });
+
+  // Claude-Alain's agreement of 30 December 2026 ("oui immédiatement"): the origin of a key request,
+  // the counted clicks and what the tab keeps were in the code and not in the policy. The durations
+  // are held by src/lib/privacy-1-17.test.ts.
+  it('is policy revision 1.17, dated December 30, 2026: origin of a key request, counted clicks, browser storage', () => {
+    const enDoc = read('privacy.mdx');
+    const deDoc = read('de/privacy.mdx');
+    expect(enDoc).toContain('updated: "2026-12-30"');
+    expect(enDoc).toContain('**Last updated: December 30, 2026 · Version 1.17**');
+    expect(deDoc).toContain('updated: "2026-12-30"');
+    expect(deDoc).toContain('**Stand: 30. Dezember 2026 · Version 1.17**');
+    expect(enDoc).toMatch(/only shortens how long data are kept, so it applies immediately\.\*/);
+    expect(deDoc).toMatch(/verkürzt nur die Aufbewahrung; sie gilt daher sofort\.\*/);
+    expect(enDoc).toMatch(/\| \*\*Where a key request comes from\*\* .*at most \*\*12 months\*\* after the last use of a key that is no longer active/);
+    expect(deDoc).toMatch(/\| \*\*Woher eine Schlüsselanfrage kommt\*\* .*höchstens \*\*12 Monate\*\* nach der letzten Nutzung eines nicht mehr aktiven Schlüssels/);
+    expect(enDoc).toMatch(/- Counted clicks on the website \(section 6\): \*\*90 days\*\*, then automatically deleted\./);
+    expect(deDoc).toMatch(/- Gezählte Klicks auf der Website \(Ziffer 6\): \*\*90 Tage\*\*, danach automatisch gelöscht\./);
+    expect(enDoc).toMatch(/Nothing is sent if your browser asks not to be tracked\./);
+    expect(deDoc).toMatch(/Nichts wird gesendet, wenn Ihr Browser verlangt, nicht verfolgt zu werden\./);
+    expect(enDoc).toMatch(/stay in your browser until you close the tab\./);
+    expect(deDoc).toMatch(/bleiben in Ihrem Browser, bis Sie den Tab schließen\./);
   });
 
   // Claude-Alain's decision of 27 November 2026, confirmed on 28 November: a subscription's allowance
