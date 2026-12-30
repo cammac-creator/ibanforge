@@ -2431,7 +2431,11 @@
             "keep": "Solange Ihr Schlüssel besteht. Auf Antrag aus dem aktiven Datenbestand gelöscht; Sicherungen, die sie noch enthalten, laufen innerhalb von 90 Tagen aus."
           },
           "6": {
-            "what": "Sicherungen des Kontostands: Schlüssel als Hashwerte, E-Mail-Adressen, Kontingente, Guthaben, Kaufbelege",
+            "what": "Woher eine Schlüsselanfrage kommt: erste Seite des Besuchs, Name der verweisenden Website, Kampagnenbezeichnung",
+            "keep": "Mit dem Schlüssel und höchstens 12 Monate nach der letzten Nutzung eines nicht mehr aktiven Schlüssels. Auf Antrag früher gelöscht, zusammen mit Ihrer E-Mail-Adresse. Die Seitenart oder der Kanal, über den der Schlüssel erstellt wurde, bleibt bis zu diesem Antrag beim Datensatz des Schlüssels. Sicherungen, die diese Daten noch enthalten, laufen innerhalb von 90 Tagen aus."
+          },
+          "7": {
+            "what": "Sicherungen des Kontostands: Schlüssel als Hashwerte, E-Mail-Adressen, Herkunft der Schlüsselanfrage, Kontingente, Guthaben, Kaufbelege",
             "keep": "Jede Nacht auf einen Server von Infomaniak in der Schweiz, 30 Tage an Kopien; monatliche Kopien auf einem Rechner des Betreibers in der Schweiz, die letzten drei aufbewahrt. Keine zur Validierung übermittelte IBAN, kein Anfrageprotokoll. Die Wiederherstellung wird getestet."
           }
         },

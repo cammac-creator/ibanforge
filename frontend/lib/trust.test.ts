@@ -236,7 +236,7 @@ describe('the operator and the promises the page repeats', () => {
     }
     expect(en.legal.trust.processors.rows.infomaniak.role).toContain('nightly backup');
     expect(en.legal.trust.retention.rows['5'].keep).toContain('age out within 90 days');
-    expect(en.legal.trust.retention.rows['6'].keep).toContain('the last three kept');
+    expect(en.legal.trust.retention.rows['7'].keep).toContain('the last three kept');
     // Audit and inspection, and the e-mail before a new sub-processor.
     expect(dpa).toContain('may carry out an audit, including an inspection, once per calendar year at most');
     expect(dpa).not.toContain('on-site audits are replaced');
@@ -580,14 +580,11 @@ describe("Privacy Policy 1.15 and DPA 1.9: the description of a customer's organ
     expect(deDoc).toMatch(/führt nichts Neues ein; sie gilt daher sofort\.\*/);
     const enDpa = read('dpa.mdx');
     const deDpa = read('de/dpa.mdx');
-    expect(enDpa).toContain('updated: "2026-11-24"');
-    expect(enDpa).toContain('**Last updated: November 24, 2026 · Version 1.9**');
+    // The DPA's `updated:` header and version line moved to revision 1.10 (block below).
     expect(enDpa).toContain('*Revision 1.9 (November 24, 2026):');
     expect(enDpa).toMatch(
       /No sub-processor is added, so the notice by e-mail that Clause 5 provides for a new sub-processor does not apply/,
     );
-    expect(deDpa).toContain('updated: "2026-11-24"');
-    expect(deDpa).toContain('**Stand: 24. November 2026 · Version 1.9**');
     expect(deDpa).toContain('*Änderung 1.9 (24. November 2026):');
     expect(deDpa).toMatch(/Es kommt kein Unterauftragsverarbeiter hinzu/);
   });
@@ -606,26 +603,24 @@ describe('Privacy Policy 1.16: the additional alert addresses a key holder may a
     expect(deDoc).toMatch(/- Zusätzliche Adressen für Warnhinweise: bis der Schlüsselinhaber sie entfernt, bis der Schlüssel keine monatliche Zuteilung mehr hat \(Ende eines Abonnements\), oder 30 Tage nachdem der Schlüssel widerrufen oder gelöscht wurde; eine Adresse, die ihren Code nie bestätigt, wird innerhalb von zwei Tagen gelöscht\./);
   });
 
-  it('keeps policy revision 1.16, dated November 27, 2026, applying immediately; the DPA is unchanged', () => {
+  it('keeps policy revision 1.16, dated November 27, 2026, applying immediately', () => {
     const enDoc = read('privacy.mdx');
     const deDoc = read('de/privacy.mdx');
     expect(enDoc).toContain('*Revision 1.16 (November 27, 2026):');
     expect(enDoc).toMatch(/so this revision applies immediately\.\*/);
     expect(deDoc).toContain('*Änderung 1.16 (27. November 2026):');
     expect(deDoc).toMatch(/die Änderung gilt daher sofort\.\*/);
-    expect(read('dpa.mdx')).toContain('**Last updated: November 24, 2026 · Version 1.9**');
   });
 
   // Claude-Alain's agreement of 30 December 2026 ("oui immédiatement"): the origin of a key request,
   // the counted clicks and what the tab keeps were in the code and not in the policy. The durations
   // are held by src/lib/privacy-1-17.test.ts.
-  it('is policy revision 1.17, dated December 30, 2026: origin of a key request, counted clicks, browser storage', () => {
+  it('keeps policy revision 1.17, dated December 30, 2026: origin of a key request, counted clicks, browser storage', () => {
     const enDoc = read('privacy.mdx');
     const deDoc = read('de/privacy.mdx');
-    expect(enDoc).toContain('updated: "2026-12-30"');
-    expect(enDoc).toContain('**Last updated: December 30, 2026 · Version 1.17**');
-    expect(deDoc).toContain('updated: "2026-12-30"');
-    expect(deDoc).toContain('**Stand: 30. Dezember 2026 · Version 1.17**');
+    // The `updated:` header and the version line moved to revision 1.18 (block below).
+    expect(enDoc).toContain('*Revision 1.17 (December 30, 2026):');
+    expect(deDoc).toContain('*Änderung 1.17 (30. Dezember 2026):');
     expect(enDoc).toMatch(/only shortens how long data are kept, so it applies immediately\.\*/);
     expect(deDoc).toMatch(/verkürzt nur die Aufbewahrung; sie gilt daher sofort\.\*/);
     expect(enDoc).toMatch(/\| \*\*Where a key request comes from\*\* .*at most \*\*12 months\*\* after the last use of a key that is no longer active/);
@@ -636,6 +631,37 @@ describe('Privacy Policy 1.16: the additional alert addresses a key holder may a
     expect(deDoc).toMatch(/Nichts wird gesendet, wenn Ihr Browser verlangt, nicht verfolgt zu werden\./);
     expect(enDoc).toMatch(/stay in your browser until you close the tab\./);
     expect(deDoc).toMatch(/bleiben in Ihrem Browser, bis Sie den Tab schließen\./);
+  });
+
+  // Claude-Alain's go of 30 December 2026: the backups hold the origin of a key request
+  // (`api_keys.source` and `lineage_facts`, both in PAID_STATE_TABLES), and the list of their
+  // contents did not say so; the door a key was born through outlives the 12 months.
+  it('is policy revision 1.18 and DPA revision 1.10, dated December 30, 2026: the origin of a key request in the backups', () => {
+    const enDoc = read('privacy.mdx');
+    const deDoc = read('de/privacy.mdx');
+    const enDpa = read('dpa.mdx');
+    const deDpa = read('de/dpa.mdx');
+    for (const doc of [enDoc, deDoc, enDpa, deDpa]) expect(doc).toContain('updated: "2026-12-30"');
+    expect(enDoc).toContain('**Last updated: December 30, 2026 · Version 1.18**');
+    expect(deDoc).toContain('**Stand: 30. Dezember 2026 · Version 1.18**');
+    expect(enDpa).toContain('**Last updated: December 30, 2026 · Version 1.10**');
+    expect(deDpa).toContain('**Stand: 30. Dezember 2026 · Version 1.10**');
+    // The list of what the backups hold, in the four texts and on the page.
+    for (const doc of [enDoc, enDpa]) {
+      expect(doc).toMatch(/The account state covers the API keys \(as hashes\) and the e-mail addresses attached to them, the origin of the key request/);
+    }
+    for (const doc of [deDoc, deDpa]) {
+      expect(doc).toMatch(/Der Kontostand umfasst die API-Schlüssel \(als Hashwerte\) und die mit ihnen verbundenen E-Mail-Adressen, die Herkunft der Schlüsselanfrage/);
+    }
+    expect(en.legal.trust.retention.rows['7'].what).toContain('origin of the key request');
+    expect(de.legal.trust.retention.rows['7'].what).toContain('Herkunft der Schlüsselanfrage');
+    expect(fr.legal.trust.retention.rows['7'].what).toContain('provenance de la demande de clé');
+    // The exception to the 12 months, in sections 1 and 4 and on the page.
+    expect(enDoc.match(/stays with the record of the key, without a fixed limit/g)).toHaveLength(3);
+    expect(deDoc.match(/ohne feste Frist beim Datensatz des Schlüssels/g)).toHaveLength(3);
+    expect(en.legal.trust.retention.rows['6'].keep).toMatch(/at most 12 months .* stays with the record of the key until that request/);
+    expect(de.legal.trust.retention.rows['6'].keep).toMatch(/höchstens 12 Monate .* bleibt bis zu diesem Antrag/);
+    expect(fr.legal.trust.retention.rows['6'].keep).toMatch(/12 mois au plus .* jusqu'à cette demande/);
   });
 
   // Claude-Alain's decision of 27 November 2026, confirmed on 28 November: a subscription's allowance

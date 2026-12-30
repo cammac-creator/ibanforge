@@ -48,7 +48,7 @@ export async function generateMetadata({
 }
 
 const GLANCE = ["operator", "region", "ibans", "notice"] as const;
-const RETENTION_ROWS = ["0", "1", "2", "3", "4", "5", "6"] as const;
+const RETENTION_ROWS = ["0", "1", "2", "3", "4", "5", "6", "7"] as const;
 const NOT_HAVE = ["0", "1", "2"] as const;
 
 /** Vérifications publiques, une par ligne d’hébergement. */

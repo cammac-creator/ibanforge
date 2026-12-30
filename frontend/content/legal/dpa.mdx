@@ -2,12 +2,14 @@
 title: "Data Processing Agreement"
 description: "Pre-signed DPA (art. 28 GDPR / FADP) for customers who embed the IBANforge API — roles, processing scope, sub-processors, TOMs."
 order: 3
-updated: "2026-11-24"
+updated: "2026-12-30"
 ---
 
 # Data Processing Agreement (DPA)
 
-**Last updated: November 24, 2026 · Version 1.9**
+**Last updated: December 30, 2026 · Version 1.10**
+
+*Revision 1.10 (December 30, 2026): Clause 4.8 now names the origin of a key request among the data the backups of the account state hold, as section 2 of the Privacy Policy does since its revision 1.18. These data concern the request for the key, never an identifier the Controller submits. No sub-processor is added, so the notice by e-mail that Clause 5 provides for a new sub-processor does not apply; the change is announced in the changelog. Version 1.10 describes processing that already takes place, so it applies immediately to every Controller.*
 
 *Revision 1.9 (November 24, 2026): Clause 5 and Annex II now also describe, as sections 1 and 3 of the Privacy Policy do since its revisions 1.12 and 1.15, the short description of the organisation behind a key that the API has a model at Anthropic PBC prepare on a schedule, for the Processor's own list of customers. It is written from the public text of the website at the domain of the key's e-mail address or, when that address names no organisation's domain, of the website that the software calling the API names in its user-agent; e-mail addresses and IBANs that these pages show in their usual written form are masked before the model reads the text. The API does not give the model the e-mail address of the key, nor any identifier the Controller submits. No sub-processor is added, so the notice by e-mail that Clause 5 provides for a new sub-processor does not apply; the change is announced in the changelog. Version 1.9 describes processing that already takes place, so it applies immediately to every Controller.*
 
@@ -58,7 +60,7 @@ The Service is operated by its owner; no employees have access to production dat
 - **4.5** Access to production restricted to the operator with strong authentication; secrets held in the API host's secret store and, for the website, in a file on its server that only the operator's account can read.
 - **4.6** Public status page and monitored error rates.
 - **4.7** **Telemetry deletion after termination, by default:** request metadata (telemetry) attributable to a customer's API keys is automatically deleted **30 days after termination** of the agreement or deactivation of the customer's last key — without requiring a request. A key rotation does not trigger this deletion (the customer relationship continues). The relationship continues as long as a key is active; revoking your last key, or requesting it, ends the relationship and starts the deletion period. See Annex I.6.
-- **4.8** **Backup:** the account state is backed up every night to a server of Infomaniak in Switzerland, which keeps 30 days of copies; monthly copies, the last three kept, are held on a computer operated by the Processor in Switzerland. The account state covers the API keys (as hashes) and the e-mail addresses attached to them, quotas, credit balances, monthly usage counts, purchase records (payment references, payer e-mail, and for USDC the paying wallet address and transaction hash), and the records of key creation, claim and revocation, with the salted IP hash and user-agent recorded for them. The restore is tested. Submitted identifiers and the request log are not part of the backups.
+- **4.8** **Backup:** the account state is backed up every night to a server of Infomaniak in Switzerland, which keeps 30 days of copies; monthly copies, the last three kept, are held on a computer operated by the Processor in Switzerland. The account state covers the API keys (as hashes) and the e-mail addresses attached to them, the origin of the key request ([Privacy Policy §1](/legal/privacy)), quotas, credit balances, monthly usage counts, purchase records (payment references, payer e-mail, and for USDC the paying wallet address and transaction hash), and the records of key creation, claim and revocation, with the salted IP hash and user-agent recorded for them. The restore is tested. Submitted identifiers and the request log are not part of the backups.
 
 ## 5. Sub-processors
 
