@@ -54,10 +54,10 @@ function monthKeys(now: Date, count: number): string[] {
 }
 
 /*
- * Les deux comptes par groupe sur request_log, exportés pour que l'essai lise le
- * plan de ces requêtes-là. Le `+` devant la colonne regroupée retire à SQLite
- * l'envie de prendre l'index de cette colonne, qui lui fait relire TOUT le journal
- * au lieu de la seule fenêtre demandée (même piège que getStatusByPath).
+ * Les trois comptes sur request_log, exportés pour que l'essai lise le plan de
+ * ces requêtes-là. Le `+` devant une colonne de regroupement retire à SQLite
+ * l'envie de prendre l'index de cette colonne, qui lui fait relire TOUT le
+ * journal au lieu de la seule fenêtre demandée (même piège que getStatusByPath).
  */
 export const PATH_COUNTS_SQL = `SELECT path, COUNT(*) AS count
    FROM request_log
@@ -66,8 +66,14 @@ export const PATH_COUNTS_SQL = `SELECT path, COUNT(*) AS count
 
 export const CLIENT_CALLS_SQL = `SELECT key_prefix, COUNT(*) AS calls, COUNT(DISTINCT date(created_at)) AS active_days
    FROM request_log
-  WHERE key_prefix IS NOT NULL AND created_at >= datetime('now', ?)
+  WHERE +key_prefix IS NOT NULL AND created_at >= datetime('now', ?)
   GROUP BY +key_prefix`;
+
+/** Six mois : ici l'index (key_prefix, created_at) suffit à tout lire. */
+export const MONTHLY_CALLS_SQL = `SELECT key_prefix, substr(created_at, 1, 7) AS month, COUNT(*) AS calls
+   FROM request_log
+  WHERE key_prefix IS NOT NULL AND created_at >= ?
+  GROUP BY 1, 2`;
 
 adminBusiness.get('/admin/business-summary', (c) => {
   if (!checkAuth(c.req.header('Authorization'))) {
@@ -150,14 +156,11 @@ adminBusiness.get('/admin/business-summary', (c) => {
     m.set(u.month, u.count);
   }
 
-  const callRows = db
-    .prepare(
-      `SELECT key_prefix, substr(created_at, 1, 7) AS month, COUNT(*) AS calls
-         FROM request_log
-        WHERE key_prefix IS NOT NULL AND created_at >= ?
-        GROUP BY 1, 2`,
-    )
-    .all(`${months[0]}-01`) as Array<{ key_prefix: string; month: string; calls: number }>;
+  const callRows = db.prepare(MONTHLY_CALLS_SQL).all(`${months[0]}-01`) as Array<{
+    key_prefix: string;
+    month: string;
+    calls: number;
+  }>;
   const byPrefix = new Map<string, Map<string, number>>();
   for (const r of callRows) {
     let m = byPrefix.get(r.key_prefix);

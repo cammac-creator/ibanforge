@@ -1077,6 +1077,11 @@ function openStatsDB(): DatabaseType.Database {
         'CREATE INDEX IF NOT EXISTS idx_request_log_key_prefix ON request_log(key_prefix)',
       );
     }
+    // Les appels par clé et par mois du bilan commercial, lus sur l'index seul.
+    // Partiel : les lignes sans clé n'y entrent pas.
+    statsDB.exec(
+      'CREATE INDEX IF NOT EXISTS idx_request_log_key_date ON request_log(key_prefix, created_at) WHERE key_prefix IS NOT NULL',
+    );
     // key_creations gained the client library string and minted prefix after the
     // table already existed in production; add them forward-only. Rows written
     // before this migration keep NULL for both.
@@ -1770,6 +1775,24 @@ function openStatsDB(): DatabaseType.Database {
         internal_sig TEXT NOT NULL,
         row          TEXT,
         computed_at  TEXT NOT NULL
+      );
+    `);
+    // Les jours clos du journal des requêtes (22.12.2026) : voir
+    // src/lib/request-days.ts. Des jours et des nombres seulement ; table dérivée,
+    // qui se reconstruit seule si on la vide.
+    statsDB.exec(`
+      CREATE TABLE IF NOT EXISTS request_log_days (
+        day    TEXT PRIMARY KEY,
+        total  INTEGER NOT NULL,
+        s1xx   INTEGER NOT NULL,
+        s2xx   INTEGER NOT NULL,
+        s3xx   INTEGER NOT NULL,
+        s4xx   INTEGER NOT NULL,
+        s5xx   INTEGER NOT NULL,
+        served INTEGER NOT NULL,
+        p50    INTEGER,
+        p95    INTEGER,
+        p99    INTEGER
       );
     `);
     migrateBulletinA2(statsDB);

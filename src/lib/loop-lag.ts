@@ -44,6 +44,7 @@
  * chronométrée ainsi : sa durée compterait l'attente du réseau, pas le blocage.
  */
 import { monitorEventLoopDelay } from 'node:perf_hooks';
+import { kvGet, kvSet } from './forum-radar-server.js';
 import { opsFail, opsOk } from './ops-alert.js';
 
 /**
@@ -78,6 +79,18 @@ export const LOOP_BLOCK_ALERT_SNAPSHOTS = LOOP_BLOCK_ALERT_AFTER_MS / LOOP_LAG_R
 
 export const LOOP_BLOCK_ALERT_KEY = 'loop:blocked';
 
+/**
+ * La seconde alerte (22.12.2026) : des gels COURTS et RÉPÉTÉS. Celle du dessus demande
+ * cinq minutes sans interruption, que des gels brefs séparés par du calme n'atteignent
+ * jamais, quel que soit leur nombre. Ici on les compte sur 24 h. Un gel apparaît dans deux relevés
+ * consécutifs (voir plus haut) : seul le premier d'une suite de relevés gelés compte. La
+ * liste des instants vit dans `kv_state`, pour survivre à un redéploiement.
+ */
+export const LOOP_STALLS_ALERT_KEY = 'loop:stalls';
+export const LOOP_STALLS_WINDOW_MS = 24 * 60 * 60_000;
+export const LOOP_STALLS_ALERT_COUNT = 12;
+export const LOOP_STALLS_STATE_KEY = 'ops:loop-stalls';
+
 /** Une tâche de fond qui garde la boucle plus de 100 ms est écrite au journal. */
 export const BACKGROUND_TASK_LOG_MS = 100;
 
@@ -110,6 +123,8 @@ interface Monitor {
   /** L'histogramme lu au prochain relevé. */
   next: 0 | 1;
   last: LoopLagSnapshot | null;
+  /** Le relevé précédent voyait déjà un gel : le même, sans doute. */
+  stalled: boolean;
   timer: ReturnType<typeof setInterval>;
   now: () => number;
 }
@@ -128,6 +143,34 @@ function read(h: LoopHistogram, coveredMs: number): LoopLagSnapshot {
   // Un histogramme vide rend un percentile absurde : aucun chiffre plutôt qu'un faux.
   if (h.count === 0) return { p99_ms: null, max_ms: null, window_s };
   return { p99_ms: toMs(h.percentile(99)), max_ms: toMs(h.max), window_s };
+}
+
+function judgeStalls(newStall: boolean, now: number): void {
+  try {
+    const raw = kvGet(LOOP_STALLS_STATE_KEY);
+    const seen = raw ? (JSON.parse(raw) as number[]) : [];
+    const recent = seen.filter((t) => t > now - LOOP_STALLS_WINDOW_MS);
+    if (newStall) recent.push(now);
+    // Borné : au-delà du seuil, le nombre exact n'apprend plus rien de plus.
+    const kept = recent.slice(-10 * LOOP_STALLS_ALERT_COUNT);
+    if (newStall || kept.length !== seen.length) {
+      kvSet(LOOP_STALLS_STATE_KEY, JSON.stringify(kept));
+    }
+    if (kept.length >= LOOP_STALLS_ALERT_COUNT) {
+      void opsFail(
+        LOOP_STALLS_ALERT_KEY,
+        `Boucle d'événements : ${kept.length} gels d'au moins ${LOOP_BLOCK_ALERT_MS} ms en ` +
+          `${LOOP_STALLS_WINDOW_MS / 3_600_000} h. Chacun est court, mais les appels en cours attendent.`,
+      );
+    } else {
+      void opsOk(
+        LOOP_STALLS_ALERT_KEY,
+        `Gels de la boucle redescendus sous ${LOOP_STALLS_ALERT_COUNT} en 24 h.`,
+      );
+    }
+  } catch (err) {
+    console.error('[loop] compte des gels :', err instanceof Error ? err.message : err);
+  }
 }
 
 function judge(snap: LoopLagSnapshot, slowest: SlowTask | null): void {
@@ -169,6 +212,11 @@ export function rotateLoopLagWindow(): LoopLagSnapshot | null {
   m.next = i === 0 ? 1 : 0;
   m.last = snap;
   judge(snap, slowest);
+  if (snap.max_ms !== null) {
+    const stalled = snap.max_ms >= LOOP_BLOCK_ALERT_MS;
+    judgeStalls(stalled && !m.stalled, now);
+    m.stalled = stalled;
+  }
   return snap;
 }
 
@@ -200,6 +248,7 @@ export function startLoopLagMonitor(options: LoopLagOptions = {}): void {
     slowest: [null, null],
     next: 0,
     last: null,
+    stalled: false,
     timer,
     now,
   };

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import type Database from 'better-sqlite3';
 import { IBAN_LENGTHS } from './countries.js';
 import { getStatsDB } from './db.js';
+import { forgetRequestDays, historyLookback, readRequestDays } from './request-days.js';
 import { isInternalEmail, registerInternalEmailFn } from './internal-accounts.js';
 import {
   ANTHROPIC_OUTBOUND_READ_ON,
@@ -1318,11 +1319,18 @@ export function getStats(): StatsOverview {
     )
     .all() as Array<{ path: string; count: number; avg_ms: number }>;
 
-  const requestsByStatus = db
-    .prepare(
-      "SELECT CASE WHEN status >= 200 AND status < 300 THEN '2xx' WHEN status >= 300 AND status < 400 THEN '3xx' WHEN status >= 400 AND status < 500 THEN '4xx' ELSE '5xx' END as status_group, COUNT(*) as count FROM request_log GROUP BY status_group ORDER BY status_group",
-    )
-    .all() as Array<{ status_group: string; count: number }>;
+  // Jours clos déjà comptés (src/lib/request-days.ts) : mêmes groupes que
+  // l'ancien CASE, où tout ce qui n'est ni 2xx, ni 3xx, ni 4xx tombe en « 5xx ».
+  const groups = { '2xx': 0, '3xx': 0, '4xx': 0, '5xx': 0 };
+  for (const d of readRequestDays().values()) {
+    groups['2xx'] += d.s2xx;
+    groups['3xx'] += d.s3xx;
+    groups['4xx'] += d.s4xx;
+    groups['5xx'] += d.s1xx + d.s5xx;
+  }
+  const requestsByStatus = Object.entries(groups)
+    .filter(([, count]) => count > 0)
+    .map(([status_group, count]) => ({ status_group, count }));
 
   const requestsToday = db
     .prepare(
@@ -1558,43 +1566,15 @@ export function getStatsHistory(days: number = 7): Array<{
     )
     .all(days - 1) as Array<{ date: string; revenue_usdc: number }>;
 
-  // Total HTTP requests from request_log, broken down by status group.
-  // The window is widened by 8 weeks beyond the requested period: the extra
-  // days never leave this function, they only feed the expected band (a
-  // 7-day view has no same-weekday history of its own to compare against).
-  const reqRows = db
-    .prepare(
-      `
-    SELECT date(created_at) as date, COUNT(*) as total_requests,
-      SUM(CASE WHEN status >= 200 AND status < 300 THEN 1 ELSE 0 END) as s2xx,
-      SUM(CASE WHEN status >= 300 AND status < 400 THEN 1 ELSE 0 END) as s3xx,
-      SUM(CASE WHEN status >= 400 AND status < 500 THEN 1 ELSE 0 END) as s4xx,
-      SUM(CASE WHEN status >= 500 THEN 1 ELSE 0 END) as s5xx
-    FROM request_log
-    WHERE created_at >= datetime('now', '-' || ? || ' days')
-    GROUP BY date(created_at)
-  `,
-    )
-    .all(days + 56) as Array<{
-    date: string;
-    total_requests: number;
-    s2xx: number;
-    s3xx: number;
-    s4xx: number;
-    s5xx: number;
-  }>;
+  // Total HTTP requests and served latency from request_log, one row per closed
+  // day (src/lib/request-days.ts), today read live. The window is widened by 8
+  // weeks beyond the requested period: the extra days never leave this function,
+  // they only feed the expected band (a 7-day view has no same-weekday history of
+  // its own to compare against). A day without traffic is absent, not zero.
+  const logDays = [...readRequestDays(historyLookback(days)).values()].filter((d) => d.total > 0);
 
   /**
    * Daily median and 95th percentile of served latency.
-   *
-   * Computed with window functions rather than by pulling every response_ms
-   * into JS: the row count grows without bound and this feeds a page that
-   * revalidates every five minutes.
-   *
-   * Only SERVED requests count. A 402 answered in two milliseconds because the
-   * paywall refused it is not evidence that the service is fast, and letting
-   * refusals into this figure would make the number improve every time a key
-   * farm hammers the door.
    */
   const MIN_SAMPLES_FOR_PERCENTILE = 20;
   /**
@@ -1608,47 +1588,19 @@ export function getStatsHistory(days: number = 7): Array<{
    * answer is the gap the page already knows how to render.
    */
   const MIN_SAMPLES_FOR_P99 = 100;
-  const latRows = db
-    .prepare(
-      `
-    WITH ranked AS (
-      SELECT date(created_at) AS d, response_ms,
-             ROW_NUMBER() OVER (PARTITION BY date(created_at) ORDER BY response_ms) AS rn,
-             COUNT(*)     OVER (PARTITION BY date(created_at)) AS n
-        FROM request_log
-       WHERE response_ms IS NOT NULL
-         AND status < 400
-         AND created_at >= datetime('now', '-' || ? || ' days')
-    )
-    SELECT d AS date, n,
-           MAX(CASE WHEN rn = MAX(1, CAST(n * 0.50 AS INTEGER)) THEN response_ms END) AS p50,
-           MAX(CASE WHEN rn = MAX(1, CAST(n * 0.95 AS INTEGER)) THEN response_ms END) AS p95,
-           MAX(CASE WHEN rn = MAX(1, CAST(n * 0.99 AS INTEGER)) THEN response_ms END) AS p99
-      FROM ranked
-     GROUP BY d
-  `,
-    )
-    .all(days) as Array<{
-    date: string;
-    n: number;
-    p50: number | null;
-    p95: number | null;
-    p99: number | null;
-  }>;
-
   const latMap = new Map(
-    latRows.map((r) => [
-      r.date,
+    logDays.map((r) => [
+      r.day,
       {
-        ...(r.n >= MIN_SAMPLES_FOR_PERCENTILE
-          ? { p50: r.p50 ?? null, p95: r.p95 ?? null }
+        ...(r.served >= MIN_SAMPLES_FOR_PERCENTILE
+          ? { p50: r.p50, p95: r.p95 }
           : { p50: null, p95: null }),
-        p99: r.n >= MIN_SAMPLES_FOR_P99 ? (r.p99 ?? null) : null,
+        p99: r.served >= MIN_SAMPLES_FOR_P99 ? r.p99 : null,
       },
     ]),
   );
 
-  const reqMap = new Map(reqRows.map((r) => [r.date, r]));
+  const reqMap = new Map(logDays.map((d) => [d.day, { ...d, total_requests: d.total }]));
 
   // Expected band per date: min/max of the totals of up to 8 PRIOR dates
   // sharing its weekday. Under 3 samples the band is null — a band drawn
@@ -1680,11 +1632,7 @@ export function getStatsHistory(days: number = 7): Array<{
   // on every date of a window: a 7-day status page then grew an 8th column.
   const cutoff = new Date(Date.now() - (days - 1) * 86_400_000).toISOString().slice(0, 10);
   const allDates = [
-    ...new Set([
-      ...opsRows.map((r) => r.date),
-      ...reqRows.map((r) => r.date),
-      ...revRows.map((r) => r.date),
-    ]),
+    ...new Set([...opsRows.map((r) => r.date), ...reqMap.keys(), ...revRows.map((r) => r.date)]),
   ]
     .filter((d) => d >= cutoff)
     .sort();
@@ -2765,9 +2713,16 @@ export function getPatternStats(days: number = 30): PatternStatsResponse {
  */
 export function purgeOldRequestLog(months: number = 12): number {
   const db = getStatsDB();
-  let purged = db
-    .prepare(`DELETE FROM request_log WHERE created_at < datetime('now', '-' || ? || ' months')`)
-    .run(months).changes;
+  let purged = db.transaction(() => {
+    const changes = db
+      .prepare(`DELETE FROM request_log WHERE created_at < datetime('now', '-' || ? || ' months')`)
+      .run(months).changes;
+    // Les jours rangés suivent le journal, jour du seuil compris.
+    db.prepare(`DELETE FROM request_log_days WHERE day <= date('now', '-' || ? || ' months')`).run(
+      months,
+    );
+    return changes;
+  })();
   purged += db
     .prepare(`DELETE FROM operations WHERE created_at < datetime('now', '-' || ? || ' months')`)
     .run(months).changes;
@@ -2834,9 +2789,21 @@ export function purgeTerminatedKeyTelemetry(days: number = 30): number {
              OR NOT EXISTS (SELECT 1 FROM api_keys a WHERE a.email = k.email AND a.active = 1)
            )`;
   // Both per-request tables carry key_prefix; DPA 4.7 covers them equally.
-  let purged = db
-    .prepare(`DELETE FROM request_log WHERE key_prefix IN (${terminatedKeys})`)
-    .run(days, ...PLACEHOLDER_EMAILS).changes;
+  let purged = db.transaction(() => {
+    // Les jours touchés d'abord : après la suppression, on ne les connaît plus.
+    const touched = db
+      .prepare(
+        `SELECT DISTINCT date(created_at) AS day FROM request_log WHERE key_prefix IN (${terminatedKeys})`,
+      )
+      .all(days, ...PLACEHOLDER_EMAILS) as Array<{ day: string }>;
+    forgetRequestDays(
+      db,
+      touched.map((r) => r.day),
+    );
+    return db
+      .prepare(`DELETE FROM request_log WHERE key_prefix IN (${terminatedKeys})`)
+      .run(days, ...PLACEHOLDER_EMAILS).changes;
+  })();
   purged += db
     .prepare(`DELETE FROM operations WHERE key_prefix IN (${terminatedKeys})`)
     .run(days, ...PLACEHOLDER_EMAILS).changes;

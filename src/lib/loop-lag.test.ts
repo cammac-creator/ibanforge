@@ -17,6 +17,10 @@ import {
   LOOP_BLOCK_ALERT_SNAPSHOTS,
   LOOP_LAG_RESOLUTION_MS,
   LOOP_LAG_ROTATE_MS,
+  LOOP_STALLS_ALERT_COUNT,
+  LOOP_STALLS_ALERT_KEY,
+  LOOP_STALLS_STATE_KEY,
+  LOOP_STALLS_WINDOW_MS,
   loopLagHealth,
   rotateLoopLagWindow,
   startLoopLagMonitor,
@@ -116,6 +120,9 @@ describe('l’alerte de blocage, par un faux minuteur', () => {
       getStatsDB()
         .prepare('DELETE FROM kv_state WHERE key LIKE ?')
         .run(`ops:%:${LOOP_BLOCK_ALERT_KEY}`);
+      getStatsDB()
+        .prepare('DELETE FROM kv_state WHERE key LIKE ? OR key = ?')
+        .run(`ops:%:${LOOP_STALLS_ALERT_KEY}`, LOOP_STALLS_STATE_KEY);
     } catch {
       /* table absente : rien à nettoyer */
     }
@@ -196,5 +203,39 @@ describe('l’alerte de blocage, par un faux minuteur', () => {
     await nextSnapshot();
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatch(/retention, \d+ ms/);
+  });
+
+  it('des gels courts et répétés alertent, redémarrage compris, puis se referment', async () => {
+    vi.useFakeTimers({
+      toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'Date'],
+    });
+    const state = { maxMs: 15 };
+    const start = () => startLoopLagMonitor({ createHistogram: () => fakeHistogram(state) });
+    /** Un gel tel que la mesure le voit : deux relevés de suite, puis le calme. */
+    const stall = async () => {
+      state.maxMs = 3_000;
+      await nextSnapshot();
+      await nextSnapshot();
+      state.maxMs = 15;
+      await nextSnapshot();
+    };
+    start();
+    for (let i = 0; i < LOOP_STALLS_ALERT_COUNT - 2; i++) await stall();
+    // Un redéploiement : le compte reste.
+    start();
+    await stall();
+    expect(sent).toEqual([]);
+    await stall();
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toContain(LOOP_STALLS_ALERT_KEY);
+    expect(sent[0]).toContain(`${LOOP_STALLS_ALERT_COUNT} gels`);
+    await stall();
+    expect(sent).toHaveLength(1);
+    // Une fenêtre entière sans gel : résolue, une fois.
+    vi.setSystemTime(Date.now() + LOOP_STALLS_WINDOW_MS);
+    await nextSnapshot();
+    await nextSnapshot();
+    expect(sent).toHaveLength(2);
+    expect(sent[1]).toMatch(/résolu/);
   });
 });
