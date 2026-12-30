@@ -1,6 +1,7 @@
 import { Worker } from 'node:worker_threads';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { closeAll, getStatsDB } from './db.js';
+import Database from 'better-sqlite3';
+import { checkpointStatsWal, closeAll, getStatsDB } from './db.js';
 import { recordOperation } from './stats.js';
 import { createStatsReader, type StatsReader } from './stats-offload.js';
 import { STATS_READERS, type StatsReaderName } from './stats-readers.js';
@@ -156,6 +157,36 @@ describe('quand le fil manque', () => {
     );
     await expect(stuck.read('getStats')).rejects.toThrow('dépasse 400 ms');
     log.mockRestore();
+  });
+
+  it('le délai compte la lecture, pas son attente en file', async () => {
+    const slow = createStatsReader(
+      () =>
+        new Worker(
+          `const { parentPort } = require('node:worker_threads');
+           parentPort.on('message', ({ id }) => setTimeout(() => parentPort.postMessage({ id, value: id }), 250));
+           parentPort.postMessage({ ready: true });`,
+          { eval: true },
+        ),
+      600,
+    );
+    const all = await Promise.all([1, 2, 3, 4].map(() => slow.read('getStats')));
+    expect(all).toEqual([1, 2, 3, 4]);
+    await slow.stop();
+  });
+
+  it('un lecteur en cours ne fait pas attendre l’entretien du journal WAL', () => {
+    recordOperation('iban_validate', 'BE', true, 0);
+    const other = new Database(process.env.STATS_DB_PATH as string, { readonly: true });
+    other.exec('BEGIN');
+    other.prepare('SELECT COUNT(*) FROM operations').get();
+    recordOperation('iban_validate', 'BE', true, 0);
+    const t = Date.now();
+    expect(checkpointStatsWal()).toBe(false);
+    expect(Date.now() - t).toBeLessThan(1000);
+    other.close();
+    expect(checkpointStatsWal()).toBe(true);
+    expect(getStatsDB().pragma('busy_timeout', { simple: true })).toBe(5000);
   });
 
   it('une erreur de lecture revient telle quelle, le fil reste en service', async () => {

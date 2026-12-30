@@ -14,7 +14,7 @@
  * - Le fil démarre à la première lecture et reste ouvert ; il ne retient pas l'arrêt.
  * - S'il ne DÉMARRE pas, la lecture se fait sur le fil principal, comme avant, et la
  *   cause est écrite au journal ; nouvel essai dix minutes plus tard.
- * - S'il meurt PENDANT une lecture, celle-ci échoue (500 de la route) et le suivant
+ * - S'il meurt PENDANT une lecture, celle-ci échoue (500 de la route) et la suivante
  *   repart d'un fil neuf : la rejouer sur le fil principal y ferait la même panne.
  * - Depuis les sources TypeScript (développement, essais), tout se lit sur place.
  */
@@ -33,11 +33,11 @@ export interface StatsReader {
   stop(): Promise<void>;
 }
 
-interface Pending {
-  request: StatsReadRequest;
+interface Waiting {
+  name: StatsReaderName;
+  args: unknown[];
   resolve: (value: unknown) => void;
   reject: (err: Error) => void;
-  timer: NodeJS.Timeout;
 }
 
 async function readInline(name: StatsReaderName, args: unknown[]): Promise<unknown> {
@@ -54,7 +54,18 @@ export function createStatsReader(
   let ready = false;
   let retryAt = 0;
   let nextId = 1;
-  const pending = new Map<number, Pending>();
+  // Une lecture à la fois : le délai compte la lecture, pas son attente en file, et une
+  // panne n'emporte que la lecture en cours.
+  const queue: Waiting[] = [];
+  let current: { id: number; read: Waiting; timer: NodeJS.Timeout } | null = null;
+
+  function takeCurrent(): Waiting | null {
+    if (!current) return null;
+    clearTimeout(current.timer);
+    const { read } = current;
+    current = null;
+    return read;
+  }
 
   function lost(from: Worker, cause: string, wanted = false): void {
     if (from !== worker) return;
@@ -67,13 +78,12 @@ export function createStatsReader(
         `[stats] fil de lecture ${wasReady ? 'arrêté' : 'non démarré, lecture sur place'} : ${cause}`,
       );
     }
-    const waiting = [...pending.values()];
-    pending.clear();
-    for (const p of waiting) {
-      clearTimeout(p.timer);
-      if (wasReady) p.reject(new Error(`stats reader stopped: ${cause}`));
-      else readInline(p.request.name, p.request.args).then(p.resolve, p.reject);
+    const read = takeCurrent();
+    if (read) {
+      if (wasReady) read.reject(new Error(`stats reader stopped: ${cause}`));
+      else queue.unshift(read);
     }
+    next();
   }
 
   function start(create: () => Worker): Worker {
@@ -87,47 +97,56 @@ export function createStatsReader(
         ready = true;
         return;
       }
-      const p = pending.get(reply.id);
-      if (!p) return;
-      pending.delete(reply.id);
-      clearTimeout(p.timer);
-      if ('error' in reply) p.reject(new Error(reply.error));
-      else p.resolve(reply.value);
+      if (reply.id !== current?.id) return;
+      const read = takeCurrent();
+      if ('error' in reply) read?.reject(new Error(reply.error));
+      else read?.resolve(reply.value);
+      next();
     });
     w.on('error', (err) => lost(w, err instanceof Error ? err.message : String(err)));
     w.on('exit', (code) => lost(w, `exit ${code}`));
     return w;
   }
 
-  function send(target: Worker, name: StatsReaderName, args: unknown[]): Promise<unknown> {
-    return new Promise((resolve, reject) => {
-      const request: StatsReadRequest = { id: nextId++, name, args };
-      // Une lecture qui n'en finit pas garderait le fil pour elle : on l'arrête, et
-      // toutes les lectures en attente échouent avec elle.
+  /** Le fil en service, ou un neuf ; `null` quand il faut lire sur place. */
+  function available(): Worker | null {
+    if (worker || !spawn || Date.now() < retryAt) return worker;
+    try {
+      return start(spawn);
+    } catch (err) {
+      retryAt = Date.now() + RESTART_AFTER_MS;
+      console.error(
+        '[stats] fil de lecture non démarré, lecture sur place :',
+        err instanceof Error ? err.message : String(err),
+      );
+      return null;
+    }
+  }
+
+  function next(): void {
+    while (!current && queue.length > 0) {
+      const target = available();
+      const read = queue.shift() as Waiting;
+      if (!target) {
+        readInline(read.name, read.args).then(read.resolve, read.reject);
+        continue;
+      }
+      const id = nextId++;
       const timer = setTimeout(() => {
-        lost(target, `${name} dépasse ${timeoutMs} ms`);
+        lost(target, `${read.name} dépasse ${timeoutMs} ms`);
         void target.terminate();
       }, timeoutMs);
-      pending.set(request.id, { request, resolve, reject, timer });
-      target.postMessage(request);
-    });
+      current = { id, read, timer };
+      target.postMessage({ id, name: read.name, args: read.args } satisfies StatsReadRequest);
+    }
   }
 
   return {
-    async read<N extends StatsReaderName>(name: N, ...args: Args<N>): Promise<Result<N>> {
-      let target = worker;
-      if (!target && spawn && Date.now() >= retryAt) {
-        try {
-          target = start(spawn);
-        } catch (err) {
-          retryAt = Date.now() + RESTART_AFTER_MS;
-          console.error(
-            '[stats] fil de lecture non démarré, lecture sur place :',
-            err instanceof Error ? err.message : String(err),
-          );
-        }
-      }
-      return (target ? send(target, name, args) : readInline(name, args)) as Promise<Result<N>>;
+    read<N extends StatsReaderName>(name: N, ...args: Args<N>): Promise<Result<N>> {
+      return new Promise<unknown>((resolve, reject) => {
+        queue.push({ name, args, resolve, reject });
+        next();
+      }) as Promise<Result<N>>;
     },
     async stop() {
       const w = worker;

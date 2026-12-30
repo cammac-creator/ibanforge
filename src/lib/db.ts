@@ -167,12 +167,20 @@ export function purgeStatsPreMigrationCopies(): PurgeResult {
  * Returns true when the checkpoint completed without being blocked.
  */
 export function checkpointStatsWal(): boolean {
+  // TRUNCATE attend les lecteurs jusqu'à `busy_timeout`, sur le fil principal. Depuis le
+  // fil de lecture des statistiques (30.12.2026) il peut y en avoir un : on n'attend
+  // presque pas, le prochain passage tronquera.
+  let db: DatabaseType.Database | null = null;
   try {
-    const [row] = getStatsDB().pragma('wal_checkpoint(TRUNCATE)') as Array<{ busy: number }>;
+    db = getStatsDB();
+    db.pragma('busy_timeout = 50');
+    const [row] = db.pragma('wal_checkpoint(TRUNCATE)') as Array<{ busy: number }>;
     return row?.busy === 0;
   } catch (err) {
     console.error('[db] WAL checkpoint failed:', err instanceof Error ? err.message : err);
     return false;
+  } finally {
+    if (db?.open) db.pragma('busy_timeout = 5000');
   }
 }
 
