@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { generateApiKey, validateApiKey } from './api-keys.js';
+import { claimKey, generateApiKey, rotateApiKey, validateApiKey } from './api-keys.js';
 import { closeAll, getStatsDB } from './db.js';
 import { purgeLineageFacts } from './lineage-facts.js';
 import { purgeSignupAttribution, recordSignupAttribution } from './signup-attribution.js';
@@ -110,6 +110,30 @@ describe('la provenance d’une demande de clé (politique 1.17)', () => {
     expect(source(mine)).toBeUndefined();
     expect(origin(theirs)).toBeDefined();
     expect(facts(theirs)).toBeDefined();
+  });
+});
+
+describe('une clé née anonyme, tournée, puis réclamée', () => {
+  it('perd sa provenance sur tous ses préfixes, et la migration ne la recrée pas', () => {
+    const born = generateApiKey(null, undefined, 'campagne-inventee')!;
+    recordSignupAttribution(born.key_prefix, 'campagne-inventee', { landing: '/docs' });
+    const next = rotateApiKey(born.api_key)!;
+    const nextHash = validateApiKey(next.api_key).keyHash as string;
+    const email = `p117-${RUN}-reclamee@alpha.example.net`;
+    claimKey(nextHash, 'email_code', { email });
+    expect(origin({ prefix: born.key_prefix })).toBeDefined();
+
+    execFileSync(
+      process.execPath,
+      [resolve(__dirname, '../../scripts/forget-customer.cjs'), email, '--execute'],
+      { env: process.env, encoding: 'utf8' },
+    );
+    expect(origin({ prefix: born.key_prefix })).toBeUndefined();
+    expect(source({ hash: born.key_hash })).toBeNull();
+    closeAll();
+    const again = facts({ hash: born.key_hash }) as Record<string, unknown> | undefined;
+    expect(again?.entry_landing ?? null).toBeNull();
+    expect(again?.birth_source ?? null).toBeNull();
   });
 });
 

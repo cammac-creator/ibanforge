@@ -13,7 +13,7 @@ import catalogue from '@/data/onboarding.json';
  * The operator's complaint, verbatim in intent: a generated draft must be
  * "adapted to the client's context", not a generic pitch. The composer cannot
  * know the live usage, so the facts are fetched here, server-side, and
- * appended to `context` after redaction: signup source, quota consumption,
+ * appended to `context` after redaction: quota consumption,
  * paywall refusals, endpoints, countries, stack. The writer upstream is told
  * these are the ONLY usable facts, numbers copied exactly.
  *
@@ -283,7 +283,8 @@ async function enrichWithUsageFacts(body: unknown): Promise<unknown> {
       .map((k) => String(k.created_at ?? ''))
       .filter(Boolean)
       .sort()[0];
-    const sources = [...new Set(mine.map((k) => String(k.source ?? '')).filter(Boolean))];
+    // La provenance de la clé (`source`) n'entre pas dans ce texte, qui part à un modèle : la
+    // politique 1.17 ne lui donne qu'un usage, savoir quelles pages et quels sites amènent du monde.
 
     const byCountry = new Map<string, number>();
     const byEndpoint = new Map<string, number>();
@@ -310,7 +311,7 @@ async function enrichWithUsageFacts(body: unknown): Promise<unknown> {
 
     const lines = [
       'API usage facts for this contact, from live IBANforge data. Ground the mail in them, use ONLY these facts, copy numbers exactly, never infer beyond them:',
-      `- keys: ${mine.length}${created ? ` (first created ${created})` : ''}${sources.length ? `, signup source: ${sources.join(', ')}` : ''}`,
+      `- keys: ${mine.length}${created ? ` (first created ${created})` : ''}`,
       paidKeys.length
         ? `- PAYING CUSTOMER: bought a prepaid credit pack of ${creditsTotal} calls; ${creditsLeft} credits remaining (${creditsTotal - creditsLeft} already consumed). Do not sell them what they already own; thank them and help them get value from it.`
         : '',

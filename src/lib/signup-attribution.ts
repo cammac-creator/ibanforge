@@ -80,7 +80,8 @@ export function recordSignupAttribution(
  *
  * L'étiquette de campagne est aussi recopiée sur la clé (`api_keys.source`), dont la
  * ligne reste : elle y est effacée. Une PORTE (`site-docs`, `stripe-pack`…) n'est pas
- * une provenance du visiteur mais la façon dont la clé est née ; elle reste.
+ * une provenance du visiteur mais la façon dont la clé est née ; elle reste. L'âge s'y lit
+ * sur la lignée et non sur la ligne : une rotation donne à la copie une date neuve.
  */
 export function purgeSignupAttribution(months = 12): number {
   const age = `-${Math.max(1, Math.floor(months))} months`;
@@ -110,10 +111,9 @@ export function purgeSignupAttribution(months = 12): number {
         `UPDATE api_keys AS k SET source = NULL
           WHERE k.source IS NOT NULL
             AND k.source NOT IN (${doors.map(() => '?').join(',')})
-            AND k.created_at < datetime('now', ?)
             AND ${extinct}`,
       )
-      .run(...doors, age, age).changes;
+      .run(...doors, age).changes;
     return rows + tags;
   })();
 }

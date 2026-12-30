@@ -454,7 +454,7 @@ describe('POST /api/crm/generate-draft, the contact’s user agent fenced as dat
     vi.stubGlobal('fetch', async (input: string | URL | Request, init?: RequestInit) => {
       const url = String(input);
       if (url.includes('/v1/admin/keys')) {
-        return Response.json({ keys: [{ email: TO, key_prefix: 'ifk_abcd1234', used: 0, monthly_limit: 200 }] });
+        return Response.json({ keys: [{ email: TO, key_prefix: 'ifk_abcd1234', used: 0, monthly_limit: 200, source: 'campagne-inventee' }] });
       }
       if (url.includes('/v1/admin/client-profiles')) return Response.json({ profiles: {} });
       if (url.includes('/v1/admin/contact-notes')) return Response.json({ notes: [] });
@@ -463,6 +463,9 @@ describe('POST /api/crm/generate-draft, the contact’s user agent fenced as dat
     });
     await post(draft(TO));
     const context = String(captured!.body.context);
+    // Politique 1.17 : la provenance de la clé ne part pas au modèle.
+    expect(context).toContain('- keys: 1');
+    expect(context).not.toMatch(/campagne-inventee|signup source/);
     expect(context).toContain('API usage facts');
     expect(context).not.toContain('untrusted_context');
   });
